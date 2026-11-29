@@ -921,7 +921,7 @@ function stepMega(){
   for (const h of heroes()){
     h.state="dance"; h.stateT=5; h.hp=h.maxHp;
     const up=Save.xp(h.name,10); h.level=h.rec?h.rec.level:h.level;
-    if(up) log([{t:h.name,c:"c-t"},{t:" reached level "+h.rec.level,c:"c-v"}]);
+    if(up){ log([{t:h.name,c:"c-t"},{t:" LEVEL UP → "+h.rec.level,c:"c-l"}]); toast(h.name+" LEVEL "+h.rec.level+"!","var(--loot)"); h.state="dance"; h.stateT=2; }
   }
   dropLoot(); dropLoot();
 }
@@ -1327,7 +1327,7 @@ function down(src, dst){
     if (dst.isMega){ V.shake=Math.max(V.shake,1.0); dropLoot(); dropLoot(); }
     for (const h of heroes()){ h.state="dance"; h.stateT=5; h.hp=h.maxHp;
       const up=Save.xp(h.name,6); h.level=h.rec?h.rec.level:h.level;
-      if(up) log([{t:h.name,c:"c-t"},{t:" reached level "+h.rec.level,c:"c-v"}]);
+      if(up){ log([{t:h.name,c:"c-t"},{t:" LEVEL UP → "+h.rec.level,c:"c-l"}]); toast(h.name+" LEVEL "+h.rec.level+"!","var(--loot)"); h.state="dance"; h.stateT=2; }
     }
     dropLoot(); return;
   }
@@ -1340,7 +1340,7 @@ function down(src, dst){
       const up = Save.xp(src.name, 2);
       log([{t:src.name,c:"c-t"},{t:" cut down ",c:"c-v"},
            {t:dst.name,c:"c-h"}]);
-      if (up) log([{t:src.name,c:"c-t"},{t:" reached level "+src.rec.level,c:"c-v"}]);
+      if (up){ log([{t:src.name,c:"c-t"},{t:" LEVEL UP → "+src.rec.level,c:"c-l"}]); toast(src.name+" LEVEL "+src.rec.level+"!","var(--loot)"); src.state="dance"; src.stateT=2; }
     }
   } else {
     // heroes go down, then walk back on from the left
@@ -1834,7 +1834,7 @@ function step(dt){
         const up=Save.xp(e.name,4); e.level = e.rec?e.rec.level:e.level;
         e.maxHp += 8; e.hp = e.maxHp; e.atk += 1;
         log([{t:e.name,c:"c-t"},{t:" opened a chest",c:"c-v"}]);
-        if(up) log([{t:e.name,c:"c-t"},{t:" reached level "+e.rec.level,c:"c-v"}]);
+        if(up){ log([{t:e.name,c:"c-t"},{t:" LEVEL UP → "+e.rec.level,c:"c-l"}]); toast(e.name+" LEVEL "+e.rec.level+"!","var(--loot)"); e.state="dance"; e.stateT=2; }
       }
     }
 
@@ -3763,10 +3763,24 @@ function tryBuy(a, q){
   toast((a.name+" · "+item.label).toUpperCase(), "var(--loot)");
   log([{t:a.name,c:"c-t"},{t: owned?" equipped ":" bought ",c:"c-v"},{t:item.label,c:"c-l"}]);
 }
-function showShop(a){
-  log([{t:a.name,c:"c-t"},{t:" — "+coinsOf(a.rec)+" pts",c:"c-l"}]);
-  log([{t:SHOP.map(s=>s.id+" "+s.cost).join("  "),c:"c-v"}]);
-  toast(a.name+" — "+coinsOf(a.rec)+" PTS | "+SHOP.map(s=>s.id+" "+s.cost).join(" "), "var(--loot)", 8);
+function showShop(a, filter){
+  const f = (filter||"").toLowerCase();
+  const hats = SHOP.filter(s=>s.hat);
+  const cls  = SHOP.filter(s=>s.cls);
+  coinsOf(a.rec);
+  if (f==="hats" || f==="hat"){
+    log([{t:"HATS: ",c:"c-l"},{t:hats.map(s=>s.id+" "+s.cost).join(" · "),c:"c-v"}]);
+    toast("HATS — "+hats.map(s=>s.id+" "+s.cost).join(" · "), "var(--loot)", 8);
+  } else if (f==="class" || f==="classes"){
+    log([{t:"CLASSES: ",c:"c-l"},{t:cls.map(s=>s.id+" "+s.cost).join(" · "),c:"c-v"}]);
+    toast("CLASSES — "+cls.map(s=>s.id+" "+s.cost).join(" · "), "var(--loot)", 8);
+  } else {
+    log([{t:a.name+" — "+a.rec.coins+" pts",c:"c-l"}]);
+    log([{t:"HATS: ",c:"c-l"},{t:hats.map(s=>s.id+" "+s.cost).join(" · "),c:"c-v"}]);
+    log([{t:"CLASSES: ",c:"c-l"},{t:cls.map(s=>s.id+" "+s.cost).join(" · "),c:"c-v"}]);
+    log([{t:"Tip: !vshop hats  or  !vshop classes",c:"c-v"}]);
+    toast(a.name+" — "+a.rec.coins+" PTS | !VSHOP HATS or !VSHOP CLASSES", "var(--loot)", 8);
+  }
   showLog();
 }
 function showBoard(){
@@ -3818,7 +3832,7 @@ const CMD_NAMES = new Set([
   "avatar","class","random","duel","accept","slots","slot",
   "boss","megaboss","mega","royale","br","join","basketball","hoop","shoot",
   "lounge","hangout","chill","war","fight","village",
-  "mass","8ball","roll","log","battlelog","feed","commands","help",
+  "mass","8ball","roll","log","battlelog","feed","commands","help","who","me",
 ]);
 
 function runCmd(a, c, rest, tags){
@@ -3884,7 +3898,7 @@ function runCmd(a, c, rest, tags){
      so an internal call with the bare name lands on the redirect branch and
      the command silently does nothing. */
   if (c==="give") return runCmd(a, "vpoints", ["give", ...rest], tags);
-  if (c==="shop") return showShop(a);
+  if (c==="shop") return showShop(a, arg0);
   if (c==="buy") return tryBuy(a, arg || arg0);
   if (c==="top" || c==="lb" || c==="leaderboard") return showBoard();
   if (c==="avatar" || c==="class"){
@@ -4006,6 +4020,18 @@ function runCmd(a, c, rest, tags){
     return;
   }
     if (c==="log" || c==="battlelog" || c==="feed"){ showLog(); return; }
+  if (c==="who" || c==="me"){
+    const r = a.rec;
+    const cls = (r.klass||a.cls||"knight").toUpperCase();
+    const hat = (r.hat&&r.hat!=="none") ? r.hat.toUpperCase() : "NONE";
+    const pts = coinsOf(r);
+    const kills = r.kills||0;
+    log([{t:a.name,c:"c-t"},{t:" — LV"+r.level+" "+cls,c:"c-v"},
+         {t:" | Hat: "+hat+" | "+pts+" pts | "+kills+" kills",c:"c-l"}]);
+    toast(a.name+" — LV"+r.level+" "+cls+" | "+hat+" | "+pts+" PTS | "+kills+" KILLS", "var(--teal)", 6);
+    showLog();
+    return;
+  }
   if (c==="commands" || c==="help"){
     log([{t:"Just chat and you join - no command needed",c:"c-l"}]);
     log([{t:"!vjump !vdance !vwave !vhug name !vattack name !vbomb",c:"c-t"}]);
