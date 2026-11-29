@@ -3235,8 +3235,8 @@ function log(parts){
   [...rows.children].forEach((x,i)=>x.classList.toggle("dimmed", i>3));
 }
 let toastT=0;
-function toast(txt,col){ const e=$("toast"); e.textContent=txt; e.style.color=col;
-  e.classList.add("on"); toastT=2.6; }
+function toast(txt,col,dur){ const e=$("toast"); e.textContent=txt; e.style.color=col;
+  e.classList.add("on"); toastT=dur||2.6; }
 function hud(dt){
   const h=heroes().length, m=mobs().length;
   $("nHero").textContent=h; $("nMob").textContent=m;
@@ -3766,15 +3766,15 @@ function tryBuy(a, q){
 function showShop(a){
   log([{t:a.name,c:"c-t"},{t:" — "+coinsOf(a.rec)+" pts",c:"c-l"}]);
   log([{t:SHOP.map(s=>s.id+" "+s.cost).join("  "),c:"c-v"}]);
-  toast(a.name+" — "+coinsOf(a.rec)+" PTS | "+SHOP.map(s=>s.id+" "+s.cost).join(" "), "var(--loot)");
+  toast(a.name+" — "+coinsOf(a.rec)+" PTS | "+SHOP.map(s=>s.id+" "+s.cost).join(" "), "var(--loot)", 8);
   showLog();
 }
 function showBoard(){
   const top=Object.values(Save.d).filter(r=>(r.coins||0)>0)
     .sort((a,b)=>(b.coins||0)-(a.coins||0)).slice(0,5);
-  if (!top.length){ log([{t:"Nobody has points yet",c:"c-v"}]); toast("No points yet","var(--hp)"); return; }
+  if (!top.length){ log([{t:"Nobody has points yet",c:"c-v"}]); toast("No points yet","var(--hp)", 5); return; }
   top.forEach((r,i)=>log([{t:(i+1)+". "+r.name,c:"c-t"},{t:"  "+r.coins,c:"c-l"}]));
-  toast("TOP: "+top.map((r,i)=>(i+1)+"."+r.name+" "+r.coins).join(" "), "var(--loot)");
+  toast("TOP: "+top.map((r,i)=>(i+1)+"."+r.name+" "+r.coins).join(" "), "var(--loot)", 8);
   showLog();
 }
 function massDo(what){
@@ -3877,7 +3877,7 @@ function runCmd(a, c, rest, tags){
       return;
     }
     log([{t:a.name,c:"c-t"},{t:" — "+coinsOf(a.rec)+" loyalty pts",c:"c-l"}]);
-    toast(a.name+" — "+coinsOf(a.rec)+" PTS", "var(--loot)");
+    toast(a.name+" — "+coinsOf(a.rec)+" PTS", "var(--loot)", 5);
     return;
   }
   /* Delegates through the v form on purpose: runCmd normalises at its top,
@@ -4013,7 +4013,7 @@ function runCmd(a, c, rest, tags){
     log([{t:"!vstats !vroll 2d6 !v8ball !vlog",c:"c-v"}]);
     log([{t:"!vavatar mage !vcolor red !vhat !vhideavatar !vlounge !vwar",c:"c-v"}]);
     log([{t:"!vboss !vmegaboss !vroyale !vbasketball — broadcaster and mods",c:"c-b"}]);
-    toast("COMMANDS IN THE LOG ↓", "var(--teal)");
+    toast("COMMANDS IN THE LOG ↓", "var(--teal)", 6);
     showLog();
   }
 }
