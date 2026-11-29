@@ -149,8 +149,9 @@ button:hover{filter:brightness(1.12)}
 #status{margin-top:15px;font-family:var(--log);font-size:17px;line-height:1.45;
   color:var(--dim);min-height:22px;white-space:pre-wrap}
 #status b{color:var(--teal);font-weight:400} #status .bad{color:var(--horde)}
-#hint{position:fixed;right:12px;bottom:10px;font-size:9px;letter-spacing:.08em;
-  color:rgba(143,179,173,.45);pointer-events:none}
+#hint{position:fixed;right:16px;bottom:12px;font-size:11px;letter-spacing:.08em;
+  color:rgba(143,179,173,.65);pointer-events:none;
+  text-shadow:0 1px 6px rgba(0,0,0,.8);transition:opacity .4s}
 @media (prefers-reduced-motion:reduce){#feed .row{animation:none;opacity:1;transform:none}}
 </style>
 </head>
@@ -751,7 +752,26 @@ function joinHero(name, chatColor){
   a.spriteKey = a.cls;
   if (rec.klass){ a.cls = rec.klass; a.spriteKey = rec.klass; }
   a.abcd  = rnd(0.5, a.ab.cd*0.5);
+  a.isNew = true;
   V.ents.push(a);
+
+  /* ── FIRST-JOIN WELCOME ──
+     A new hero gets a visible entrance so the streamer and chat notice
+     someone joined. Returning regulars (high msg count) get a quieter
+     re-entry. This is the single biggest engagement driver: the streamer
+     sees the toast, calls out the viewer by name, and suddenly the
+     overlay is a conversation piece instead of background furniture. */
+  if (rec.msgs <= 1){
+    toast("⚔️ "+name+" JOINED THE VILLAGE!", "var(--teal)", 4);
+    log([{t:"⚔️ ",c:"c-l"},{t:name,c:"c-t"},{t:" joined the village!",c:"c-v"}]);
+    fx({k:"ring", x:a.x, y:a.y, r0:5, r1:60, col:"#2de6c8", w:4, life:0.7});
+    fx({k:"burst", x:a.x, y:a.y, r1:40, col:"#2de6c8", life:0.5});
+    a.state = "dance"; a.stateT = 2.0;
+  } else if (rec.msgs <= 5){
+    toast(name+" IS BACK", "var(--teal)", 2.6);
+    fx({k:"spark", x:a.x, y:a.y, col:"#2de6c8", life:0.5});
+  }
+
   return a;
 }
 
@@ -1341,6 +1361,13 @@ function down(src, dst){
       log([{t:src.name,c:"c-t"},{t:" cut down ",c:"c-v"},
            {t:dst.name,c:"c-h"}]);
       if (up){ log([{t:src.name,c:"c-t"},{t:" LEVEL UP → "+src.rec.level,c:"c-l"}]); toast(src.name+" LEVEL "+src.rec.level+"!","var(--loot)"); src.state="dance"; src.stateT=2; }
+      /* Kill milestones — celebrate round numbers so viewers feel progress */
+      const k = src.rec.kills;
+      if (k===10) toast("🗡️ "+src.name+" — 10 KILLS!", "var(--teal)", 4);
+      else if (k===25) toast("⚔️ "+src.name+" — 25 KILLS! WARRIOR", "var(--teal)", 4);
+      else if (k===50) toast("🔥 "+src.name+" — 50 KILLS! VETERAN", "var(--loot)", 5);
+      else if (k===100) toast("💀 "+src.name+" — 100 KILLS! LEGEND", "var(--boss)", 6);
+      else if (k>0 && k%100===0) toast("👑 "+src.name+" — "+k+" KILLS!", "var(--boss)", 6);
     }
   } else {
     // heroes go down, then walk back on from the left
@@ -3195,11 +3222,16 @@ const rows=$("rows"); const MAXROWS=7;
    question they actually have. The first line matters most: a lot of
    people assume they need a command to take part, and they do not. */
 const HINTS=[
-  "just chat - you join the village automatically",
-  "!vjump  !vdance  !vwave  !vhug name  !vattack name",
-  "!vhelp - every command  ·  !vlog - show the battle log",
-  "!vshop - spend the points you earn by chatting",
-  "!vduel name 10  ·  !vslots 10",
+  "💬 just chat — your hero spawns automatically",
+  "try !vdance or !vjump — your hero does it on screen",
+  "!vshop hats — spend points on gear  ·  !vwho — see your stats",
+  "!vattack name — smack someone  ·  !vhug name — hug them",
+  "!vduel name 10 — wager points in a 1v1  ·  !vslots 10",
+  "!v8ball will I win?  ·  !vroll 2d6 — roll dice",
+  "!vhelp — see every command on screen",
+  "🎒 !vshop classes — 18 classes to unlock",
+  "type !vwho to see your level, class and kills",
+  "⚔️ boss fights come from channel point rewards",
 ];
 /* The log is hidden by default because at the player size most people
    watch at, 21px text on a 1920 canvas renders around 7px - unreadable
