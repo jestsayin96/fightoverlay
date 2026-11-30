@@ -576,6 +576,7 @@ const ABILITIES = [
   {id:"frost",    label:"Frost Nova",      col:"#9fe8ff", cd:11, dmg:15},
   {id:"venom",    label:"Venom Cloud",     col:"#9ef01a", cd:14, dmg:7},
   {id:"mend",     label:"Mending Light",   col:"#5affc8", cd:16, dmg:0},
+  {id:"triage",   label:"Mass Triage",     col:"#40ff90", cd:13, dmg:0},
   {id:"crescent", label:"Crescent Slash",  col:"#ff4d6d", cd:8,  dmg:26},
 ];
 const METEOR = {id:"meteor", label:"Meteor", col:"#ff5a1f", cd:26, dmg:95};
@@ -594,7 +595,7 @@ const MOB_ABILITIES = [
 /* what you cast decides what you look like */
 const CLASS_OF = {
   fireball:"mage", chain:"mage", frost:"mage",
-  smite:"paladin", mend:"cleric",
+  smite:"paladin", mend:"cleric", triage:"medic",
   whirl:"barbarian", venom:"rogue", crescent:"knight", meteor:"mage",
 };
 
@@ -1204,6 +1205,26 @@ function cast(e, foe){
       fx({k:"ring",x:e.x,y:e.y-16,r0:10,r1:200,col:ab.col,life:.6,w:3});
       if(healed) log([{t:e.name,c:"c-t"},{t:" mends "+healed+" "+
         (healed===1?"ally":"allies"),c:"c-v"}]);
+      break; }
+    case "triage":{
+      /* Mass Triage — the medic's signature. Heals more targets than mend
+         and for more HP, but with a shorter cooldown so it fires often.
+         The medic is THE support class: weaker attack, stronger heal. */
+      const hurt = V.ents
+        .filter(h=>h.alive && h.side===e.side && h.state!=="down" &&
+                   h.hp < h.maxHp && Math.abs(h.x-e.x) < 320)
+        .sort((a,b)=> a.hp/a.maxHp - b.hp/b.maxHp)
+        .slice(0, 6);
+      let healed=0;
+      for(const h of hurt){
+        h.hp = Math.min(h.maxHp, h.hp + 38); healed++;
+        fx({k:"spark",x:h.x,y:h.y-30,col:ab.col,life:.7});
+        num(h.x, h.y-40, "+38", "#40ff90");
+      }
+      fx({k:"ring",x:e.x,y:e.y-16,r0:10,r1:260,col:ab.col,life:.7,w:4});
+      fx({k:"burst",x:e.x,y:e.y-20,r1:50,col:ab.col,life:.5});
+      if(healed) log([{t:e.name,c:"c-t"},{t:" triages "+healed+" "+
+        (healed===1?"ally":"allies"),c:"c-l"}]);
       break; }
     case "meteor":
       if(foe){
@@ -2034,7 +2055,8 @@ const SPRITE_DIR="sprites/";
 
 const HERO_SPRITES = ["knight","paladin","mage","cleric","rogue","barbarian",
                       "ranger","necromancer","samurai","monk","bard","druid",
-                      "warlock","berserker","crossbowman","priest","pirate","ninja"];
+                      "warlock","berserker","crossbowman","priest","pirate","ninja",
+                      "medic"];
 /* Every monster is drawn for this project. Mixing in a third-party pack
    had put 30px monsters shoulder to shoulder with 52px ones. They are kept apart
    by silhouette first and colour second, so a line of them does not read
@@ -2252,6 +2274,10 @@ defSprite("pirate",
 defSprite("ninja",
   {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
   {cw:80, ch:80, ax:40, ay:74, fh:56, dir:"sprites/ninja/"});
+
+defSprite("medic",
+  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
+  {cw:80, ch:80, ax:40, ay:74, fh:60, dir:"sprites/medic/"});
 
 /* ── NEW MONSTERS ── */
 defSprite("mob_spider",
@@ -3567,6 +3593,7 @@ const SHOP = [
   {id:"priest", cost:40, cls:"priest", label:"Priest"},
   {id:"pirate", cost:40, cls:"pirate", label:"Pirate"},
   {id:"ninja", cost:50, cls:"ninja", label:"Ninja"},
+  {id:"medic", cost:45, cls:"medic", label:"Medic"},
 ];
 const SLOT_FACES = ["JEST","GOLD","SKUL","GEM","BOSS"];
 let slotShow = null;
