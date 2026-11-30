@@ -3459,13 +3459,31 @@ function drawBackdrop(c){
   c.fillStyle=g; c.fillRect(0,0,1920,1080);
 }
 
-/* drawStructures — placeholder for sprite-based Age of War bases.
-   Will use proper pixel-art castle/village sprites once provided.
-   Must stay within the fight strip (y ≈ 1020–1080). */
+/* ── Age of War bases — pixel-art sprites drawn in Pixelwright ── */
+const BASE_IMGS = { village: new Image(), demon: new Image() };
+BASE_IMGS.village.src = "sprites/bases/village.png";
+BASE_IMGS.demon.src   = "sprites/bases/demon.png";
+BASE_IMGS.village.onload = ()=>{ BASE_IMGS.village.ready = true; };
+BASE_IMGS.demon.onload   = ()=>{ BASE_IMGS.demon.ready = true; };
+
 function drawStructures(c){
-  /* TODO: load sprite-based village (left) and demon castle (right)
-     once proper CC0 pixel art is uploaded. For now, nothing drawn
-     so the overlay stays clean. */
+  /* Village gate (left) — anchored to the left edge, feet on the ground */
+  if (BASE_IMGS.village.ready){
+    c.save();
+    c.globalAlpha = 0.7;
+    c.drawImage(BASE_IMGS.village, 0, T.stripTop - 60, 240, 120);
+    c.restore();
+  }
+  /* Demon castle (right) — anchored to the right edge, mirrored */
+  if (BASE_IMGS.demon.ready){
+    c.save();
+    c.globalAlpha = 0.7;
+    /* Flip horizontally so the tower faces inward */
+    c.translate(1920, 0);
+    c.scale(-1, 1);
+    c.drawImage(BASE_IMGS.demon, 0, T.stripTop - 60, 240, 120);
+    c.restore();
+  }
 }
 
 function render(){
