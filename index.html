@@ -2239,15 +2239,12 @@ const MOB_SPRITES   = ["goblin","skelet","orc_warrior","imp",
                        "scorpion","wolf","beetle","harpy","toad","bandit",
                        "shade","golem","serpent","gargoyle","worm",
                        "flamesprite","iceelem","scarecrow","mimic",
-                       /* 50+ Monsters Pack (CC0 isaiah658) */
-                       "m1","m3","m5","m8","m10","m12","m15","m17",
-                       "m19","m20","m22","m24","m25","m28","m31","m37",
-                       "m39","m42","m45","m48","m50","m52","m55","m56",
-                       /* SpriteCanvas CC0 (fully animated) */
+                       /* SpriteCanvas CC0 (fully animated, side-view) */
                        "sc_goblin","sc_golem","sc_mushroom","sc_slime"];
-const BOSS_SPRITES  = ["demon","ogre","bigzombie","dragon","lich","minotaur",
-                       /* 50+ Monsters Pack alt-color bosses */
-                       "m5","m20","m24","m37","m42","m50"];
+/* 50+ Monsters Pack sprites are front-facing (camera view), not side-view.
+   Kept in sprites/monsters50/ for future use (bestiary, portraits) but
+   removed from battle rotation so only side-view monsters appear. */
+const BOSS_SPRITES  = ["demon","ogre","bigzombie","dragon","lich","minotaur"];
 const MEGA_SPRITES  = ["hydra","deathknight"];
 
 const SPRITES = {};
