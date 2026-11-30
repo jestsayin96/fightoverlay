@@ -64,15 +64,23 @@ holder, and only the copyright holder, may sell, relicense or redraw it. For
 everyone else it is the most restricted art in the project, not the least:
 there is no permissive upstream license to fall back on. See LICENSE.
 
-That goal is now fully met. All six hero classes, all eight monsters and
-all three bosses are original. No 0x72 sprite is loaded on the field, and
-no name is held back waiting to be redrawn — the replacement is complete.
-## Sprites
+All original hero, monster and boss sprites remain fully owned. The CC0
+packs below carry no copyleft risk — they are public domain, with no
+share-alike, no attribution required, and no restrictions at all.
 
-Every sprite shipped in this repository is listed in the table above, and
+## CC0 third-party art
+
+| Asset | Author | Source | License | Notes |
+|---|---|---|---|---|
+| `sprites/monsters50/mon*.png` (24 files) | isaiah658 | [50+ Monsters Pack 2D](https://opengameart.org/content/50-monsters-pack-2d-version-10) | **CC0** | 64x64 front-facing sprites. 24 picks from the 56-monster normal-color set. |
+| `sprites/monsters50/boss*.png` (6 files) | isaiah658 | Same pack, alternative color palette | **CC0** | Alt-color variants used as boss sprites. |
+| `sprites/loot/*.png` (13 files) | Dungeon Crawl Stone Soup contributors | [DCSS tiles via OpenGameArt](https://opengameart.org/content/dungeon-crawl-32x32-tiles) | **CC0** | 32x32 item icons for the loot drop system. |
+
+## Original sprites
+
+Every original sprite shipped in this repository is listed in the table above, and
 every row of it says the same thing: drawn from scratch in Pixelwright for
-this project, no third-party rights. There is no second table, because
-there is no other source.
+this project, no third-party rights.
 
 ### Removed: all third-party and generated art
 

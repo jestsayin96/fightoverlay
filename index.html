@@ -962,12 +962,40 @@ function retire(e){ e.alive=false; e.fading=V.t; }
    meant the viewer who spent the points usually watched someone else open
    it. It is theirs now - for a while. The reservation has to expire, or a
    chest bought by someone who then leaves chat sits on the field forever. */
+/* ── LOOT ITEMS — what drops from chests ── */
+const LOOT_ITEMS = [
+  {id:"sword",    label:"Ancient Sword",   stat:"atk", bonus:3, col:"#ffb224", icon:"sprites/loot/sword.png"},
+  {id:"axe",      label:"Battle Axe",      stat:"atk", bonus:4, col:"#ff7a18", icon:"sprites/loot/axe.png"},
+  {id:"blade",    label:"Blessed Blade",    stat:"atk", bonus:5, col:"#ffe9a8", icon:"sprites/loot/blade.png"},
+  {id:"bow",      label:"Longbow",          stat:"atk", bonus:3, col:"#9ef01a", icon:"sprites/loot/bow.png"},
+  {id:"shield",   label:"Round Shield",     stat:"hp",  bonus:25,col:"#8fd6ff", icon:"sprites/loot/shield.png"},
+  {id:"helm",     label:"Golden Helm",      stat:"hp",  bonus:20,col:"#ffb224", icon:"sprites/loot/helm.png"},
+  {id:"helm2",    label:"War Helm",         stat:"hp",  bonus:30,col:"#ff6b4d", icon:"sprites/loot/helm2.png"},
+  {id:"ring",     label:"Emerald Ring",     stat:"atk", bonus:2, col:"#2de6c8", icon:"sprites/loot/ring.png"},
+  {id:"ring2",    label:"Diamond Ring",     stat:"atk", bonus:3, col:"#ffffff", icon:"sprites/loot/ring2.png"},
+  {id:"amulet",   label:"Crystal Amulet",   stat:"hp",  bonus:15,col:"#5affc8", icon:"sprites/loot/amulet.png"},
+  {id:"amulet2",  label:"Celtic Amulet",    stat:"hp",  bonus:20,col:"#8fd6ff", icon:"sprites/loot/amulet2.png"},
+  {id:"pot_blue", label:"Mana Potion",      stat:"cd",  bonus:1, col:"#5588ff", icon:"sprites/loot/potion_blue.png"},
+  {id:"pot_gold", label:"Power Elixir",     stat:"atk", bonus:6, col:"#ffb224", icon:"sprites/loot/potion_gold.png"},
+];
+/* Preload loot icons */
+const LOOT_IMGS = {};
+for (const item of LOOT_ITEMS){
+  const img = new Image(); img.src = item.icon;
+  img.onload = ()=>{ img.ready = true; };
+  LOOT_IMGS[item.id] = img;
+}
+
 function dropLoot(by){
   const owner = by ? String(by).toLowerCase() : null;
+  const item = pick(LOOT_ITEMS);
   V.props.push({ id:nid++, x:rnd(T.heroHold-200, T.mobHold+200),
     y:rnd(T.stripTop,T.stripBot), bob:Math.random()*6, alive:true,
-    owner, ownerName: by || null, freeAt: owner ? V.t + T.lootHold : 0 });
-  log([{t:"A CHEST",c:"c-l"},{t:" dropped"+(by?" for "+by:""),c:"c-v"}]);
+    owner, ownerName: by || null, freeAt: owner ? V.t + T.lootHold : 0,
+    item });
+  const label = item ? item.label : "CHEST";
+  log([{t:"📦 "+label,c:"c-l"},{t:" dropped"+(by?" for "+by:""),c:"c-v"}]);
+  if (item) toast("📦 "+label.toUpperCase()+" DROPPED!", item.col, 3);
 }
 
 function spawnBoss(by){
@@ -1991,8 +2019,25 @@ function step(dt){
       if (p.alive && mine && Math.abs(p.x-e.x)<28 && Math.abs(p.y-e.y)<28){
         p.alive=false;
         const up=Save.xp(e.name,4); e.level = e.rec?e.rec.level:e.level;
-        e.maxHp += 8; e.hp = e.maxHp; e.atk += 1;
-        log([{t:e.name,c:"c-t"},{t:" opened a chest",c:"c-v"}]);
+        const item = p.item;
+        if (item){
+          /* Apply item stat bonus */
+          if (item.stat==="atk"){ e.atk += item.bonus; }
+          else if (item.stat==="hp"){ e.maxHp += item.bonus; e.hp = Math.min(e.maxHp, e.hp + item.bonus); }
+          else if (item.stat==="cd" && e.ab){ e.ab = Object.assign({}, e.ab, {cd: Math.max(4, e.ab.cd - item.bonus)}); }
+          /* Visual celebration */
+          toast("⚔️ "+e.name+" GOT "+item.label.toUpperCase()+"!", item.col, 4);
+          log([{t:e.name,c:"c-t"},{t:" found ",c:"c-v"},{t:item.label,c:"c-l"}]);
+          fx({k:"burst", x:e.x, y:e.y-20, r1:45, col:item.col, life:.6});
+          fx({k:"ring", x:e.x, y:e.y-20, r0:5, r1:50, col:item.col, w:3, life:.5});
+          num(e.x, e.y-50, item.stat==="atk"?"+"+item.bonus+" ATK":item.stat==="hp"?"+"+item.bonus+" HP":"FASTER", item.col);
+          /* Brief glow on the hero */
+          e.glowCol = item.col; e.glowT = V.t + 3;
+          sfx(659,.08,"sine",.06); setTimeout(()=>sfx(784,.08,"sine",.06),80); setTimeout(()=>sfx(1047,.12,"sine",.08),160);
+        } else {
+          e.maxHp += 8; e.hp = e.maxHp; e.atk += 1;
+          log([{t:e.name,c:"c-t"},{t:" opened a chest",c:"c-v"}]);
+        }
         if(up){ log([{t:e.name,c:"c-t"},{t:" LEVEL UP → "+e.rec.level,c:"c-l"}]); toast(e.name+" LEVEL "+e.rec.level+"!","var(--loot)"); e.state="dance"; e.stateT=2; sfxLevelUp(); }
       }
     }
@@ -2066,8 +2111,14 @@ const MOB_SPRITES   = ["goblin","skelet","orc_warrior","imp",
                        "kobold","spider","rat","mushroom","eyebeast","bat",
                        "scorpion","wolf","beetle","harpy","toad","bandit",
                        "shade","golem","serpent","gargoyle","worm",
-                       "flamesprite","iceelem","scarecrow","mimic"];
-const BOSS_SPRITES  = ["demon","ogre","bigzombie","dragon","lich","minotaur"];
+                       "flamesprite","iceelem","scarecrow","mimic",
+                       /* 50+ Monsters Pack (CC0 isaiah658) */
+                       "m1","m3","m5","m8","m10","m12","m15","m17",
+                       "m19","m20","m22","m24","m25","m28","m31","m37",
+                       "m39","m42","m45","m48","m50","m52","m55","m56"];
+const BOSS_SPRITES  = ["demon","ogre","bigzombie","dragon","lich","minotaur",
+                       /* 50+ Monsters Pack alt-color bosses */
+                       "m5","m20","m24","m37","m42","m50"];
 const MEGA_SPRITES  = ["hydra","deathknight"];
 
 const SPRITES = {};
@@ -2361,6 +2412,19 @@ defSprite("boss_deathknight",
   {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
   {cw:112, ch:112, ax:56, ay:102, fh:90, dir:"sprites/deathknight/"});
 
+/* ── 50+ Monsters Pack (CC0, by isaiah658) ──
+   64x64 static front-facing sprites. Single-frame idle used for all anims;
+   the existing drawMonster/drawBoss fallback handles combat poses. */
+const M50 = {cw:64, ch:64, ax:32, ay:58, fh:52, dir:"sprites/monsters50/"};
+/* Normal mobs (24 picks) */
+const M50_MOBS = [1,3,5,8,10,12,15,17,19,20,22,24,25,28,31,37,39,42,45,48,50,52,55,56];
+for (const n of M50_MOBS)
+  defSprite("mob_m"+n, {idle:"mon"+n+".png"}, M50);
+/* Boss variants (alt-color palette) */
+const M50_BOSS = [5,20,24,37,42,50];
+for (const n of M50_BOSS)
+  defSprite("boss_m"+n, {idle:"boss"+n+".png"}, M50);
+
 function spriteSetFor(e){
   const set = SPRITES[e.spriteKey];
   return (set && set.idle && set.idle.ready) ? set : null;
@@ -2412,7 +2476,7 @@ function animOf(e, set){
     if (k < 0.62){
       const u = (k - 0.30) / 0.32;
       const hurt = set.hurt && set.hurt.ready && u > 0.35;
-      const a = hurt ? set.hurt : (set.walk.ready ? set.walk : set.idle);
+      const a = hurt ? set.hurt : (set.walk && set.walk.ready ? set.walk : set.idle);
       const f = hurt ? 0 : Math.min(a.frames-1, 1 + Math.floor(u * (a.frames-1)));
       return {a, f, strike:u};
     }
@@ -2436,7 +2500,7 @@ function animOf(e, set){
     const a=set.walk;
     return {a, f:((Math.floor(e.walk/(Math.PI/2))%a.frames)+a.frames)%a.frames};
   }
-  if (e.moving && set.walk.ready){
+  if (e.moving && set.walk && set.walk.ready){
     const a=set.walk;
     return {a, f:((Math.floor(e.walk/(Math.PI/2))%a.frames)+a.frames)%a.frames};
   }
@@ -3285,12 +3349,24 @@ function render(){
     cx.globalAlpha=.22; px(cx,-14,-11,28,16,"#ffd166"); cx.globalAlpha=1;
     px(cx,-10,-15,20,13,"#6b4a1c"); px(cx,-10,-9,20,3,"#ffd166");
     px(cx,-2,-12,4,7,"#ffd166"); cx.restore();
-    if (p.owner && V.t <= p.freeAt){
+    /* Item icon floating above the chest */
+    if (p.item && LOOT_IMGS[p.item.id] && LOOT_IMGS[p.item.id].ready){
+      cx.save();
+      const iconBob = Math.sin(p.bob*0.8 + 1)*3;
+      cx.globalAlpha = 0.6 + Math.sin(p.bob)*0.2;
+      cx.drawImage(LOOT_IMGS[p.item.id], p.x-16, p.y-52+iconBob, 32, 32);
+      cx.restore();
+    }
+    /* Owner name or item label */
+    const label = (p.owner && V.t <= p.freeAt) ? p.ownerName
+                : (p.item ? p.item.label : null);
+    if (label){
       cx.save();
       cx.font='700 13px "Silkscreen",monospace';
       cx.textAlign="center"; cx.lineWidth=4; cx.strokeStyle="rgba(0,0,0,.75)";
-      cx.strokeText(p.ownerName, p.x, p.y-30);
-      cx.fillStyle="#ffd166"; cx.fillText(p.ownerName, p.x, p.y-30);
+      cx.strokeText(label, p.x, p.y-30);
+      cx.fillStyle = p.item ? p.item.col : "#ffd166";
+      cx.fillText(label, p.x, p.y-30);
       cx.restore();
     }
   }
@@ -3334,6 +3410,19 @@ function render(){
     else if (e.isBoss)   drawBoss(cx,e);
     else if (e.side===1) drawHero(cx,e);
     else                 drawMonster(cx,e);
+    /* Loot glow — pulsing colour halo after picking up an item */
+    if (e.glowCol && e.glowT > V.t){
+      const gt = e.glowT - V.t;
+      const pulse = 0.3 + 0.2 * Math.sin(V.t * 8);
+      cx.globalAlpha = pulse * Math.min(1, gt);
+      cx.shadowColor = e.glowCol;
+      cx.shadowBlur = 18 + 6 * Math.sin(V.t * 6);
+      cx.beginPath();
+      cx.arc(0, -24, 16, 0, 6.283);
+      cx.fillStyle = e.glowCol;
+      cx.fill();
+      cx.shadowBlur = 0;
+    }
     cx.restore();
     if (e.alive && (e.state!=="down" || spriteSetFor(e))) queuePlate(e);
   }
