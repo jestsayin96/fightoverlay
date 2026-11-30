@@ -638,16 +638,27 @@ function ensureAudio(){
   if(audioCtx) return;
   try { audioCtx = new (window.AudioContext||window.webkitAudioContext)(); audioReady=true; }
   catch(e){ return; }
+  if(audioCtx && audioCtx.state==="suspended") audioCtx.resume();
 }
-/* Resume on first interaction (Chrome autoplay policy) */
+/* OBS browser sources allow autoplay without interaction — init immediately.
+   Regular browsers need a click first; the event listeners handle that. */
+ensureAudio();
 function resumeAudio(){
   ensureAudio();
   if(audioCtx && audioCtx.state==="suspended") audioCtx.resume();
 }
 document.addEventListener("click", resumeAudio, {once:false});
 document.addEventListener("keydown", resumeAudio, {once:false});
+/* Keep retrying until audio is running — covers OBS delayed init */
+(function audioRetry(){
+  if(!audioCtx || audioCtx.state!=="running"){
+    resumeAudio();
+    setTimeout(audioRetry, 2000);
+  }
+})();
 
 function sfx(freq, dur, type, vol){
+  if(!audioCtx) ensureAudio();
   if(!audioCtx || audioCtx.state!=="running") return;
   const o=audioCtx.createOscillator(), g=audioCtx.createGain();
   o.type=type||"square"; o.frequency.value=freq;
