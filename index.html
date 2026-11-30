@@ -4841,6 +4841,20 @@ const Game = {
     }
     const a = joinHero(name, color);
     if (!a) return;
+    /* Sub crown: a real Twitch message carries a badges tag, so a chatter's
+       subscriber/founder badge is the source of truth. Crowned while they
+       are subbed, removed when the badge is gone (unless they bought it). */
+    if (typeof tags.badges === "string"){
+      const isSub = /(^|,)(subscriber|founder)\/\d+/.test(tags.badges);
+      if (isSub && !a.rec.subCrown){
+        a.rec.subCrown = true; a.rec.hat = "crown"; a.look.hat = "crown"; Save.put();
+        log([{t:name,c:"c-l"},{t:" is a subscriber — crowned",c:"c-v"}]);
+      } else if (!isSub && a.rec.subCrown){
+        a.rec.subCrown = false;
+        if (!(a.rec.owned||[]).includes("crown") && a.rec.hat==="crown"){ a.rec.hat = "none"; a.look.hat = "none"; }
+        Save.put();
+      } else if (isSub && a.look.hat!=="crown" && !a.rec.hatChosen){ /* keep crown on while subbed */ }
+    }
     if (V.t - (a.payT||0) > 12){
       a.payT = V.t; coinsOf(a.rec); a.rec.coins += 1;
     }
@@ -4865,7 +4879,7 @@ const Game = {
   },
   sub(name){
     const a=joinHero(name); a.look.hat="crown";
-    if(a.rec){ a.rec.hat="crown"; Save.put(); }
+    if(a.rec){ a.rec.hat="crown"; a.rec.subCrown=true; Save.put(); }
     act(a,"dance");
     log([{t:name,c:"c-l"},{t:" subscribed — crowned",c:"c-v"}]);
     toast(name+" SUBSCRIBED","var(--loot)");
