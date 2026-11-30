@@ -3452,10 +3452,17 @@ function drawFx(c){
 }
 
 function drawBackdrop(c){
-  /* This is an OBS OVERLAY — no solid background. Everything here is
-     semi-transparent so the streamer's gameplay shows through. The
-     structures sit at the edges of the frame where gameplay usually
-     has HUD or dead space. */
+  /* Solid background gradient — preview only, OBS uses transparent */
+  const g=c.createLinearGradient(0,0,0,1080);
+  g.addColorStop(0,"#070b10"); g.addColorStop(.55,"#101820");
+  g.addColorStop(.78,"#1a120e"); g.addColorStop(1,"#0c0908");
+  c.fillStyle=g; c.fillRect(0,0,1920,1080);
+}
+
+function drawStructures(c){
+  /* Age of War style bases — always drawn, semi-transparent so the
+     streamer's gameplay shows through. The structures sit at the
+     edges of the frame where gameplay usually has HUD or dead space. */
   const vy = 960; // ground line — just above the fight strip
 
   /* ============================================================
@@ -3601,6 +3608,7 @@ function drawBackdrop(c){
 function render(){
   cx.clearRect(0,0,1920,1080);
   if (CFG.backdrop) drawBackdrop(cx);
+  drawStructures(cx);
   cx.save();
   if (V.shake>0) cx.translate((Math.random()-.5)*V.shake, (Math.random()-.5)*V.shake);
   drawClouds(cx);
