@@ -294,6 +294,7 @@ const T = {
   nameMaxW:   220,     // px; a 25-char Twitch name draws ~300 unclipped
   bossScale:  1.5,     // bosses draw at 1.5x; the art is 2x, so 3x whole pixels
   megaScale:  2.5,     // a Mega Boss draws at 2.5x - the art is 2x, so 5x
+  dkScale:    4.0,     // Demon King draws at 4x — covers the gameplay area
                        //   whole pixels. Has to read as a different weight
                        //   class at a glance, not a slightly larger boss.
   megaLife:   60,      // seconds before it leaves of its own accord. It is
@@ -1175,6 +1176,206 @@ function spawnMegaBoss(by){
   toast("MEGA BOSS: "+kind, "var(--boss)");
 }
 
+/* ==================================================================
+   DEMON KING — the ultimate 5000-point boss event
+   Full-screen takeover with cinematic intro, then a colossal fight.
+================================================================== */
+let demonKingCutscene = null;
+
+function spawnDemonKing(by){
+  if (V.boss && V.boss.alive){
+    log([{t:"Something is already up",c:"c-v"}]); return; }
+  if (demonKingCutscene) return; // already playing
+
+  /* Start the cutscene — the boss spawns at the end of it */
+  demonKingCutscene = {
+    t: 0,
+    phase: 0,       // 0=blackout, 1=title, 2=lightning, 3=reveal, 4=fight
+    summoner: by || "Someone",
+    alpha: 0,
+    shakeAmt: 0,
+    textAlpha: 0,
+    lines: [
+      "THE DARKNESS STIRS...",
+      "AN ANCIENT EVIL AWAKENS",
+      "THE DEMON KING RISES",
+      (by || "Someone").toUpperCase() + " HAS DOOMED THE VILLAGE",
+    ],
+    lineIdx: 0,
+    lineT: 0,
+  };
+  /* Pause all combat during the cutscene */
+  V.dkPause = true;
+}
+
+function stepDemonKingCutscene(dt){
+  const dk = demonKingCutscene;
+  if (!dk) return;
+  dk.t += dt;
+  dk.lineT += dt;
+
+  switch(dk.phase){
+    case 0: /* Fade to black — 1.5s */
+      dk.alpha = Math.min(1, dk.t / 1.5);
+      if (dk.t >= 1.5){ dk.phase = 1; dk.t = 0; dk.lineIdx = 0; dk.lineT = 0; }
+      break;
+    case 1: /* Text crawl — show each line for 1.4s */
+      dk.textAlpha = Math.min(1, dk.lineT / 0.25) * Math.max(0, 1 - (dk.lineT - 1.0) / 0.4);
+      if (dk.lineT >= 1.4){
+        dk.lineIdx++;
+        dk.lineT = 0;
+        if (dk.lineIdx >= dk.lines.length){ dk.phase = 2; dk.t = 0; }
+      }
+      break;
+    case 2: /* Lightning strikes — 2s of chaos */
+      dk.shakeAmt = 15 + Math.sin(dk.t * 30) * 10;
+      V.shake = Math.max(V.shake, dk.shakeAmt);
+      /* Flash white on lightning hits */
+      if (dk.t > 0.3 && dk.t < 0.35) dk.flashWhite = 1;
+      else if (dk.t > 0.9 && dk.t < 0.95) dk.flashWhite = 1;
+      else if (dk.t > 1.4 && dk.t < 0.45) dk.flashWhite = 1;
+      else dk.flashWhite = Math.max(0, (dk.flashWhite || 0) - dt * 5);
+      if (dk.t >= 2.0){ dk.phase = 3; dk.t = 0; }
+      break;
+    case 3: /* Reveal — "THE DEMON KING" title + fade from black */
+      dk.textAlpha = Math.min(1, dk.t / 0.5);
+      dk.alpha = Math.max(0, 1 - dk.t / 2.5);
+      dk.shakeAmt = Math.max(0, 8 - dk.t * 3);
+      V.shake = Math.max(V.shake, dk.shakeAmt);
+      if (dk.t >= 3.0){
+        /* Cutscene over — spawn the actual boss */
+        dk.phase = 4;
+        actuallySpawnDemonKing(dk.summoner);
+        V.dkPause = false;
+        demonKingCutscene = null;
+      }
+      break;
+  }
+}
+
+function drawDemonKingCutscene(c){
+  const dk = demonKingCutscene;
+  if (!dk) return;
+
+  /* Black overlay */
+  if (dk.alpha > 0){
+    c.save();
+    c.globalAlpha = dk.alpha;
+    c.fillStyle = "#000000";
+    c.fillRect(0, 0, 1920, 1080);
+    c.restore();
+  }
+
+  /* White flash on lightning */
+  if (dk.flashWhite && dk.flashWhite > 0.1){
+    c.save();
+    c.globalAlpha = dk.flashWhite * 0.7;
+    c.fillStyle = "#ffffff";
+    c.fillRect(0, 0, 1920, 1080);
+    c.restore();
+  }
+
+  /* Text */
+  if (dk.phase === 1 && dk.lineIdx < dk.lines.length){
+    c.save();
+    c.globalAlpha = dk.textAlpha;
+    c.fillStyle = "#ff2222";
+    c.font = '900 52px "Silkscreen", monospace';
+    c.textAlign = "center";
+    c.shadowColor = "#ff0000";
+    c.shadowBlur = 30;
+    c.fillText(dk.lines[dk.lineIdx], 960, 520);
+    c.shadowBlur = 0;
+    /* Subtitle in smaller text */
+    c.fillStyle = "#aa1111";
+    c.font = '700 20px "Silkscreen", monospace';
+    c.fillText("5000 CHANNEL POINTS", 960, 570);
+    c.restore();
+  }
+
+  /* Phase 2 — lightning bolts across the screen */
+  if (dk.phase === 2){
+    c.save();
+    c.globalAlpha = 0.9;
+    for (let i = 0; i < 3; i++){
+      const x = 300 + Math.sin(dk.t * 7 + i * 2.1) * 600;
+      c.strokeStyle = "#88ddff";
+      c.lineWidth = 4;
+      c.shadowColor = "#88ddff";
+      c.shadowBlur = 20;
+      c.beginPath();
+      c.moveTo(x, 0);
+      let cy = 0;
+      while (cy < 1080){
+        cy += 40 + Math.random() * 60;
+        c.lineTo(x + (Math.random() - 0.5) * 80, cy);
+      }
+      c.stroke();
+    }
+    c.restore();
+  }
+
+  /* Phase 3 — "THE DEMON KING" reveal title */
+  if (dk.phase === 3){
+    c.save();
+    c.globalAlpha = dk.textAlpha;
+    /* Main title */
+    c.fillStyle = "#ff1111";
+    c.font = '900 72px "Silkscreen", monospace';
+    c.textAlign = "center";
+    c.shadowColor = "#ff0000";
+    c.shadowBlur = 50;
+    c.fillText("THE DEMON KING", 960, 480);
+    c.shadowBlur = 0;
+    /* Subtitle */
+    c.fillStyle = "#ffaa44";
+    c.font = '700 28px "Silkscreen", monospace';
+    c.fillText("SUMMONED BY " + dk.summoner.toUpperCase(), 960, 540);
+    /* Warning */
+    c.fillStyle = "#ff4444";
+    c.font = '700 18px "Silkscreen", monospace';
+    const pulse = 0.5 + Math.sin(dk.t * 6) * 0.5;
+    c.globalAlpha = dk.textAlpha * pulse;
+    c.fillText("⚔️  PREPARE FOR BATTLE  ⚔️", 960, 590);
+    c.restore();
+  }
+}
+
+function actuallySpawnDemonKing(by){
+  const kind = "THE DEMON KING";
+  const pop = Math.max(3, heroes().length);
+  const B = baseEnt(kind, -1, mobLook(kind));
+  B.isBoss = true; B.isMega = true; B.isDemonKing = true;
+  B.kindName = kind;
+  B.summoner = by || "Someone";
+  B.spriteKey = "boss_" + MEGA_SPRITES[hash(kind) % MEGA_SPRITES.length];
+  B.x = T.mobGate + 90;
+  B.y = (T.stripTop + T.stripBot) / 2;
+  /* THE Demon King — 3x mega boss stats */
+  const hs = heroes();
+  const power = hs.reduce((a, h) => a + (h.atk || 8), 0) || 8 * pop;
+  B.level = villageLevel() + T.megaLvlGap + 15;
+  const gap = B.level;
+  B.maxHp = (T.megaBase + T.megaHpPow * power * (1 + T.megaLvlHp * (gap - 1))) * 3;
+  B.hp = B.maxHp;
+  B.atk = T.megaAtk * (1 + T.megaAtkPow * (gap - 1)) * 2;
+  B.rate = 1.2;
+  B.until = V.t + 900;  /* 15 minutes on screen */
+  V.ents.push(B); V.boss = B;
+  V.shake = 25;
+  log([{t:"☠️ ",c:"c-b"},{t:"THE DEMON KING",c:"c-b"},{t:" HAS ARRIVED",c:"c-v"}]);
+  log([{t:"Summoned by " + B.summoner + ". Survive 15 MINUTES.",c:"c-l"}]);
+  toast("☠️ THE DEMON KING HAS ARRIVED ☠️", "#ff1111", 8);
+  sfxBoss();
+  /* Spawn VFX everywhere */
+  for (let i = 0; i < 6; i++){
+    setTimeout(() => {
+      spawnVfx("pvfx_bigexplosion", 200 + Math.random() * 1500, 900 + Math.random() * 100, 2.5, 0.8);
+      spawnVfx("pvfx_firenova", 200 + Math.random() * 1500, 900 + Math.random() * 100, 2.0, 0.6);
+    }, i * 300);
+  }
+}
+
 /* Its clock. Reaching zero is the village surviving, which is the win the
    fight is actually built around. */
 function stepMega(){
@@ -1674,7 +1875,20 @@ function down(src, dst){
     toast(dst.isMega ? "MEGA BOSS SLAIN" : "BOSS DEFEATED","var(--teal)");
     spawnVfx("pvfx_bigexplosion", dst.x, dst.y-20, 3.0, 0.8);
     spawnVfx("pvfx_firenova", dst.x, dst.y-30, 2.5, 0.6);
-    if (dst.isMega){ V.shake=Math.max(V.shake,1.0); dropLoot(); dropLoot(); }
+    if (dst.isDemonKing){
+      /* Demon King drops 30 loot chests */
+      V.shake = Math.max(V.shake, 30);
+      toast("☠️ THE DEMON KING HAS FALLEN! ☠️", "#ffd700", 10);
+      log([{t:"☠️ ",c:"c-b"},{t:"30 LOOT CHESTS RAIN DOWN!",c:"c-l"}]);
+      for (let i = 0; i < 30; i++){
+        setTimeout(() => dropLoot(null), i * 100);
+      }
+      /* Epic VFX explosion */
+      for (let i = 0; i < 8; i++){
+        spawnVfx("pvfx_bigexplosion", 200 + Math.random() * 1500, 850 + Math.random() * 100, 3.0, 1.0);
+        spawnVfx("pvfx_firenova", 200 + Math.random() * 1500, 850 + Math.random() * 100, 2.5, 0.8);
+      }
+    } else if (dst.isMega){ V.shake=Math.max(V.shake,1.0); dropLoot(); dropLoot(); }
     for (const h of heroes()){ h.state="dance"; h.stateT=5; h.hp=h.maxHp;
       const up=Save.xp(h.name,6); h.level=h.rec?h.rec.level:h.level;
       if(up){ log([{t:h.name,c:"c-t"},{t:" LEVEL UP → "+h.rec.level,c:"c-l"}]); toast(h.name+" LEVEL "+h.rec.level+"!","var(--loot)"); h.state="dance"; h.stateT=2; sfxLevelUp(); }
@@ -1999,6 +2213,10 @@ function unpile(e, dt){
 function step(dt){
   V.t += dt;
 
+  /* Demon King cutscene */
+  stepDemonKingCutscene(dt);
+  if (V.dkPause) return;  /* Freeze combat during cutscene */
+
   /* Periodic scoreboard — every 10 minutes */
   V.boardT += dt;
   if (V.boardT >= 600){
@@ -2032,6 +2250,17 @@ function step(dt){
   }
 
   stepMega();
+  /* Demon King ambient chaos — periodic fire eruptions and shakes */
+  if (V.boss && V.boss.isDemonKing && V.boss.alive){
+    if (!V.dkFxT) V.dkFxT = 0;
+    V.dkFxT += dt;
+    if (V.dkFxT >= 3.0){  /* Every 3 seconds */
+      V.dkFxT = 0;
+      V.shake = Math.max(V.shake, 4 + Math.random() * 6);
+      spawnVfx(pick(["pvfx_firenova","pvfx_firecast","pvfx_fireball","pvfx_darkpulse"]),
+        200 + Math.random() * 1500, 850 + Math.random() * 100, 1.8, 0.6);
+    }
+  }
   steerDifficulty(dt);
 
   /* re-pair a few times a second: often enough to pick up deaths and
@@ -2817,7 +3046,7 @@ function drawSprite(c, e, set){
      art, so 1.5 lands on a whole 3x of the original pixels. Scaling happens
      around the origin, which sits at the feet, so the boss grows upward and
      stays on its ground line. */
-  const bs = e.isMega ? T.megaScale : T.bossScale;
+  const bs = e.isDemonKing ? T.dkScale : e.isMega ? T.megaScale : T.bossScale;
   if (e.isBoss && bs !== 1) c.scale(bs, bs);
   /* r.real means the sheet has a genuine clip for this beat: none of the
      lean-and-rotate faking below applies, and the drawn arc would double
@@ -3297,7 +3526,7 @@ function layoutPlates(c){
     const s = depth(e)/1.62;
     const sh2 = spriteSetFor(e);
     const base = sh2 ? (e.y + e.gy - (sh2.fh != null ? sh2.fh : 60) *
-                                      (e.isMega ? T.megaScale : e.isBoss ? T.bossScale : 1) - 4)
+                                      (e.isDemonKing ? T.dkScale : e.isMega ? T.megaScale : e.isBoss ? T.bossScale : 1) - 4)
                      : (e.y + e.gy - 62*s - (e.isBoss?62:12));
     let put = null;
     /* A name is only useful if you can tell WHOSE it is, so it never moves
@@ -3627,6 +3856,20 @@ function render(){
     if (e.state === "sit") cx.scale(1, 0.74);
     if (!spriteSetFor(e)) cx.scale(s/1.62, s/1.62);
     if (e.flash>0 && Math.random()<.6) cx.globalAlpha*=.45;
+    /* Demon King dark aura */
+    if (e.isDemonKing){
+      cx.save();
+      const pulse = 0.3 + 0.15 * Math.sin(V.t * 3);
+      cx.globalAlpha = pulse;
+      cx.shadowColor = "#ff0000";
+      cx.shadowBlur = 60 + Math.sin(V.t * 2) * 20;
+      cx.beginPath();
+      cx.arc(0, -60, 80, 0, 6.283);
+      cx.fillStyle = "#330000";
+      cx.fill();
+      cx.shadowBlur = 0;
+      cx.restore();
+    }
     const sh = spriteSetFor(e);
     if (sh)              drawSprite(cx,e,sh);
     else if (e.isBoss)   drawBoss(cx,e);
@@ -3655,6 +3898,8 @@ function render(){
   drawBalls(cx);
   drawFx(cx);
   cx.restore();
+  /* Demon King cutscene overlay — drawn LAST, on top of everything */
+  drawDemonKingCutscene(cx);
 }
 
 /* ==================================================================
@@ -3729,11 +3974,21 @@ function hud(dt){
   $("lineFill").style.width = clamp(fx/1920*100, 4, 96).toFixed(1)+"%";
   const bb=$("bossbar");
   if (V.boss && V.boss.alive){ bb.classList.add("on");
-    $("bossName").textContent = V.boss.isMega
-      ? V.boss.name.toUpperCase()+"   "+
-        Math.max(0,Math.ceil(V.boss.until-V.t))+"s"
-      : V.boss.name.toUpperCase();
+    if (V.boss.isDemonKing){
+      const rem = Math.max(0, V.boss.until - V.t);
+      const mm = Math.floor(rem / 60);
+      const ss = Math.ceil(rem % 60);
+      $("bossName").textContent = "☠️ THE DEMON KING ☠️   " + mm + ":" + (ss < 10 ? "0" : "") + ss;
+    } else {
+      $("bossName").textContent = V.boss.isMega
+        ? V.boss.name.toUpperCase()+"   "+
+          Math.max(0,Math.ceil(V.boss.until-V.t))+"s"
+        : V.boss.name.toUpperCase();
+    }
     $("bossFill").style.width=clamp(V.boss.hp/V.boss.maxHp,0,1)*100+"%";
+    $("bossFill").style.background = V.boss.isDemonKing
+      ? "linear-gradient(90deg,#880000,#ff1111)"
+      : "linear-gradient(90deg,#ff7a18,var(--boss))";
   } else bb.classList.remove("on");
   if (toastT>0){ toastT-=dt; if(toastT<=0) $("toast").classList.remove("on"); }
   const mg=$("mg");
@@ -4772,6 +5027,9 @@ const Game = {
         }
         toast("🌋 "+name+" CAUSED AN EARTHQUAKE!", "#ff8a3d", 5);
         break;
+      case "demonking":
+        spawnDemonKing(name);
+        break;
       case "duel":{
         /* Pick the redeemer's hero and pit them against the strongest monster */
         const a = V.ents.find(e=>e.alive && e.side===1 && e.name.toLowerCase()===name.toLowerCase());
@@ -4824,6 +5082,7 @@ const REWARDS=[
   {re:/nuke|wipe|extinction|purge/, act:"nuke"},
   {re:/duel|pvp|fight|versus|1v1/, act:"duel"},
   {re:/earthquake|quake|rumble/, act:"earthquake"},
+  {re:/demon.?king|dark.?lord|final.?boss|awakens/, act:"demonking"},
 ];
 
 async function helix(path,params){
@@ -5054,6 +5313,7 @@ addEventListener("keydown",e=>{
     if (heroes().length<3) for (let i=0;i<4;i++) Game.chat(FAKE[i], "yo");
     startHoop();
   }
+  else if(k==="x"){ SCENE="war"; spawnDemonKing("TestUser"); }
   else if(k==="d"){ SCENE="war"; demo=!demo; demoT=.2; log([{t:demo?"Demo on":"Demo off",c:"c-l"}]); }
   else if(k==="v"){          /* L already drops loot */
     const col=$("sidecol");
