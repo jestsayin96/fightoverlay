@@ -2257,7 +2257,8 @@ function defSprite(key, files, geo){
                 ay: g.ay != null ? g.ay : ANCHOR_Y,
                 /* how tall the drawn figure is above the foot anchor, so a
                    nameplate clears the head whatever the cell size is */
-                fh: g.fh != null ? g.fh : 60 };
+                fh: g.fh != null ? g.fh : 60,
+                flipX: g.flipX || 1 };  // -1 if the sheet faces left
   const dir = g.dir || SPRITE_DIR;
   for (const anim in files){
     const a={src:dir+files[anim], img:new Image(), frames:1, ready:false};
@@ -2553,7 +2554,10 @@ for (const n of M50_BOSS)
 
 /* ── SpriteCanvas Monsters CC0 — fully animated (idle/walk/attack/death) ──
    These face LEFT by default; the draw code flips them for the right side. */
-const SC = {cw:80, ch:80, ax:40, ay:74, fh:66};
+/* SpriteCanvas sprites face LEFT in their sheets (the opposite of our
+   Pixelwright sprites which face RIGHT). flipX:-1 tells drawSprite to
+   invert the face direction so they look the right way in battle. */
+const SC = {cw:80, ch:80, ax:40, ay:74, fh:66, flipX:-1};
 defSprite("mob_sc_goblin",
   {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
   {...SC, dir:"sprites/goblin_cc0/"});
@@ -2764,8 +2768,9 @@ function drawSprite(c, e, set){
   /* r.real means the sheet has a genuine clip for this beat: none of the
      lean-and-rotate faking below applies, and the drawn arc would double
      up on the blade's own smear. */
+  const faceDir = e.face * (set.flipX || 1);  // invert for left-facing sheets
   if (r.real){
-    c.scale(e.face, 1);
+    c.scale(faceDir, 1);
     c.drawImage(src, f*set.cw, 0, set.cw, set.ch,
                 -set.ax, -set.ay, set.cw, set.ch);
     c.restore();
@@ -2796,7 +2801,7 @@ function drawSprite(c, e, set){
   } else if (e.moving){
     c.translate(0, -Math.abs(Math.sin(e.walk))*1.5);
   }
-  c.scale(e.face, 1);
+  c.scale(faceDir, 1);
   c.drawImage(src, f*set.cw, 0, set.cw, set.ch,
               -set.ax, -set.ay, set.cw, set.ch);
   if (r.strike != null && r.strike > 0.15 && r.strike < 0.92){
