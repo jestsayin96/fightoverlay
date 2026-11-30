@@ -3681,7 +3681,7 @@ const HINTS=[
   "type !vwho to see your level, class and kills",
   "⚔️ channel point rewards: boss, mega boss, loot rain, heal all",
   "💥 more rewards: lightning storm, blizzard, meteors, nuke, buff",
-  "✨ fireworks, earthquake, revive — spend those points!",
+  "✨ fireworks, earthquake, buff, nuke — spend those points!",
 ];
 /* The log is hidden by default because at the player size most people
    watch at, 21px text on a 1920 canvas renders around 7px - unreadable
@@ -4739,18 +4739,7 @@ const Game = {
         }
         toast("☄️ "+name+" CALLED DOWN METEORS!", "#ff6633", 6);
         break;
-      case "revive":{
-        const dead = V.ents.filter(e=>e.side===1 && e.state==="down");
-        for(const h of dead){
-          h.state = "idle"; h.hp = h.maxHp; h.alive = true;
-          spawnVfx("pvfx_holyheal", h.x, h.y-20, 1.5, 0.6);
-          spawnVfx("sparkle", h.x, h.y-30, 1.2, 0.5);
-          num(h.x, h.y-50, "REVIVED", "#cc88ff");
-          h.state = "dance"; h.stateT = 2;
-        }
-        toast("✨ "+name+" REVIVED "+dead.length+" FALLEN HEROES!", "#cc88ff", 5);
-        sfxLevelUp();
-        break; }
+      /* revive removed — heroes auto-resurrect at level 1 */
       case "buff":{
         const hs = heroes();
         for(const h of hs){
@@ -4830,7 +4819,7 @@ const REWARDS=[
   {re:/lightning.?storm|thunder|storm/, act:"storm"},
   {re:/freeze|blizzard|ice.?age|snowstorm/, act:"blizzard"},
   {re:/fire.?rain|meteor.?shower|apocalypse|armageddon/, act:"meteors"},
-  {re:/resurrect|revive|rise|undead/, act:"revive"},
+  /* revive removed — heroes auto-resurrect at level 1 */
   {re:/buff|empower|rage|bloodlust|berserk/, act:"buff"},
   {re:/nuke|wipe|extinction|purge/, act:"nuke"},
   {re:/duel|pvp|fight|versus|1v1/, act:"duel"},
