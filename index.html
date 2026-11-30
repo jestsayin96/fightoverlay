@@ -2242,7 +2242,9 @@ const MOB_SPRITES   = ["goblin","skelet","orc_warrior","imp",
                        /* 50+ Monsters Pack (CC0 isaiah658) */
                        "m1","m3","m5","m8","m10","m12","m15","m17",
                        "m19","m20","m22","m24","m25","m28","m31","m37",
-                       "m39","m42","m45","m48","m50","m52","m55","m56"];
+                       "m39","m42","m45","m48","m50","m52","m55","m56",
+                       /* SpriteCanvas CC0 (fully animated) */
+                       "sc_goblin","sc_golem","sc_mushroom","sc_slime"];
 const BOSS_SPRITES  = ["demon","ogre","bigzombie","dragon","lich","minotaur",
                        /* 50+ Monsters Pack alt-color bosses */
                        "m5","m20","m24","m37","m42","m50"];
@@ -2551,6 +2553,22 @@ for (const n of M50_MOBS)
 const M50_BOSS = [5,20,24,37,42,50];
 for (const n of M50_BOSS)
   defSprite("boss_m"+n, {idle:"boss"+n+".png"}, M50);
+
+/* ── SpriteCanvas Monsters CC0 — fully animated (idle/walk/attack/death) ──
+   These face LEFT by default; the draw code flips them for the right side. */
+const SC = {cw:80, ch:80, ax:40, ay:74, fh:66};
+defSprite("mob_sc_goblin",
+  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
+  {...SC, dir:"sprites/goblin_cc0/"});
+defSprite("mob_sc_golem",
+  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
+  {...SC, dir:"sprites/golem_cc0/"});
+defSprite("mob_sc_mushroom",
+  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
+  {...SC, fh:50, dir:"sprites/mushroom_cc0/"});
+defSprite("mob_sc_slime",
+  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
+  {...SC, fh:48, dir:"sprites/slime_cc0/"});
 
 function spriteSetFor(e){
   const set = SPRITES[e.spriteKey];
