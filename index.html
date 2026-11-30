@@ -977,6 +977,12 @@ const LOOT_ITEMS = [
   {id:"amulet2",  label:"Celtic Amulet",    stat:"hp",  bonus:20,col:"#8fd6ff", icon:"sprites/loot/amulet2.png"},
   {id:"pot_blue", label:"Mana Potion",      stat:"cd",  bonus:1, col:"#5588ff", icon:"sprites/loot/potion_blue.png"},
   {id:"pot_gold", label:"Power Elixir",     stat:"atk", bonus:6, col:"#ffb224", icon:"sprites/loot/potion_gold.png"},
+  {id:"pot_red",  label:"Crimson Potion",   stat:"hp",  bonus:35,col:"#ff3344", icon:"sprites/loot/potion_red.png"},
+  {id:"pot_azure",label:"Azure Potion",     stat:"cd",  bonus:2, col:"#33aaff", icon:"sprites/loot/potion_azure.png"},
+  {id:"pot_rain", label:"Rainbow Elixir",   stat:"atk", bonus:8, col:"#ff55ff", icon:"sprites/loot/potion_rainbow.png"},
+  {id:"elixir",   label:"Elixir of Power",  stat:"hp",  bonus:50,col:"#cc88ff", icon:"sprites/loot/potion_elixir.png"},
+  {id:"hourglass",label:"Time Crystal",     stat:"cd",  bonus:3, col:"#ffdd44", icon:"sprites/loot/hourglass.png"},
+  {id:"snowglobe",label:"Frost Globe",      stat:"hp",  bonus:40,col:"#aaeeff", icon:"sprites/loot/snowglobe.png"},
 ];
 /* Preload loot icons */
 const LOOT_IMGS = {};
@@ -984,6 +990,109 @@ for (const item of LOOT_ITEMS){
   const img = new Image(); img.src = item.icon;
   img.onload = ()=>{ img.ready = true; };
   LOOT_IMGS[item.id] = img;
+}
+
+/* ==================================================================
+   VFX SPRITESHEETS — animated combat effects (CC0)
+   Each sheet is a horizontal strip of same-sized square frames.
+   Loaded once, drawn by the "vfx" fx kind in drawFx.
+================================================================== */
+const VFX_SHEETS = {};
+function defVfx(name, src, frameSize){
+  const img = new Image();
+  img.onload = ()=>{
+    const fs = frameSize || img.height;
+    VFX_SHEETS[name] = { img, fs, frames: Math.max(1, Math.round(img.width / fs)), ready: true };
+  };
+  img.onerror = ()=> console.warn("vfx missing:", src);
+  img.src = src;
+}
+/* SpellSpark VFX (CC0) — small pixel-perfect strips */
+defVfx("explosion",    "sprites/vfx/explosion_small_strip10.png", 48);
+defVfx("fireball",     "sprites/vfx/fireball_strip6.png", 32);
+defVfx("heal",         "sprites/vfx/heal_plus_strip12.png", 48);
+defVfx("hit_spark",    "sprites/vfx/hit_spark_strip8.png", 32);
+defVfx("hit_star",     "sprites/vfx/hit_star_strip8.png", 32);
+defVfx("lightning",    "sprites/vfx/lightning_bolt_strip8.png", 64);
+defVfx("magic_circle", "sprites/vfx/magic_circle_strip12.png", 64);
+defVfx("pickup",       "sprites/vfx/pickup_burst_strip8.png", 32);
+defVfx("poof",         "sprites/vfx/poof_strip10.png", 48);
+defVfx("slash",        "sprites/vfx/slash_arc_strip8.png", 48);
+defVfx("smoke",        "sprites/vfx/smoke_rise_strip12.png", 48);
+defVfx("sparkle",      "sprites/vfx/sparkle_strip8.png", 24);
+/* PVFX Foundry (CC0) — scaled to 64px */
+defVfx("pvfx_fireball",    "sprites/vfx/pvfx_fireball.png");
+defVfx("pvfx_firecast",    "sprites/vfx/pvfx_firecast.png");
+defVfx("pvfx_incinerate",  "sprites/vfx/pvfx_incinerate.png");
+defVfx("pvfx_frostnova",   "sprites/vfx/pvfx_frostnova.png");
+defVfx("pvfx_iceshatter",  "sprites/vfx/pvfx_iceshatter.png");
+defVfx("pvfx_snowball",    "sprites/vfx/pvfx_snowball.png");
+defVfx("pvfx_chain",       "sprites/vfx/pvfx_chainlightning.png");
+defVfx("pvfx_strike",      "sprites/vfx/pvfx_lightningstrike.png");
+defVfx("pvfx_shadowbolt",  "sprites/vfx/pvfx_shadowbolt.png");
+defVfx("pvfx_souldrain",   "sprites/vfx/pvfx_souldrain.png");
+defVfx("pvfx_shieldbash",  "sprites/vfx/pvfx_shieldbash.png");
+defVfx("pvfx_poisoncloud", "sprites/vfx/pvfx_poisoncloud.png");
+defVfx("pvfx_holyheal",    "sprites/vfx/pvfx_holyheal.png");
+defVfx("pvfx_holysmite",   "sprites/vfx/pvfx_holysmite.png");
+defVfx("pvfx_holynova",    "sprites/vfx/pvfx_holynova.png");
+defVfx("pvfx_arcaneorb",   "sprites/vfx/pvfx_arcaneorb.png");
+defVfx("pvfx_arcanecast",  "sprites/vfx/pvfx_arcanecast.png");
+defVfx("pvfx_blinkdash",   "sprites/vfx/pvfx_blinkdash.png");
+defVfx("pvfx_swordcombo",  "sprites/vfx/pvfx_swordcombo.png");
+defVfx("pvfx_hammersmash", "sprites/vfx/pvfx_hammersmash.png");
+defVfx("pvfx_daggerslash", "sprites/vfx/pvfx_daggerslash.png");
+defVfx("pvfx_shadowclaw",  "sprites/vfx/pvfx_shadowclaw.png");
+defVfx("pvfx_bigexplosion","sprites/vfx/pvfx_bigexplosion.png");
+defVfx("pvfx_firenova",    "sprites/vfx/pvfx_firenova.png");
+defVfx("pvfx_frostexplosion","sprites/vfx/pvfx_frostexplosion.png");
+defVfx("pvfx_toxicexplosion","sprites/vfx/pvfx_toxicexplosion.png");
+defVfx("pvfx_crithit",     "sprites/vfx/pvfx_crithit.png");
+defVfx("pvfx_deathpoof",   "sprites/vfx/pvfx_deathpoof.png");
+defVfx("pvfx_hitspark",    "sprites/vfx/pvfx_hitspark.png");
+defVfx("pvfx_shockwave",   "sprites/vfx/pvfx_shockwave.png");
+defVfx("pvfx_watersplash", "sprites/vfx/pvfx_watersplash.png");
+defVfx("pvfx_windgust",    "sprites/vfx/pvfx_windgust.png");
+
+/* Map classes/abilities to VFX pools so each class gets different effects */
+const CLASS_VFX = {
+  knight:    ["slash","pvfx_swordcombo","pvfx_hitspark","hit_spark"],
+  paladin:   ["pvfx_shieldbash","pvfx_holynova","pvfx_holysmite","hit_star"],
+  mage:      ["pvfx_fireball","pvfx_firecast","pvfx_arcanecast","fireball"],
+  cleric:    ["pvfx_holyheal","pvfx_holynova","heal","sparkle"],
+  rogue:     ["pvfx_daggerslash","pvfx_shadowclaw","slash","hit_spark"],
+  barbarian: ["pvfx_hammersmash","pvfx_shockwave","pvfx_bigexplosion","explosion"],
+  ranger:    ["pvfx_windgust","pvfx_snowball","hit_star","sparkle"],
+  necromancer:["pvfx_shadowbolt","pvfx_souldrain","pvfx_poisoncloud","smoke"],
+  samurai:   ["pvfx_swordcombo","pvfx_daggerslash","slash","hit_spark"],
+  monk:      ["pvfx_shockwave","pvfx_crithit","hit_star","sparkle"],
+  bard:      ["pvfx_arcaneorb","pvfx_arcanecast","magic_circle","sparkle"],
+  druid:     ["pvfx_poisoncloud","pvfx_holyheal","pvfx_watersplash","heal"],
+  warlock:   ["pvfx_shadowbolt","pvfx_incinerate","pvfx_souldrain","fireball"],
+  berserker: ["pvfx_bigexplosion","pvfx_firenova","pvfx_hammersmash","explosion"],
+  crossbowman:["pvfx_crithit","pvfx_hitspark","hit_spark","hit_star"],
+  priest:    ["pvfx_holyheal","pvfx_holynova","heal","sparkle"],
+  pirate:    ["pvfx_watersplash","pvfx_shockwave","explosion","smoke"],
+  ninja:     ["pvfx_blinkdash","pvfx_shadowclaw","pvfx_daggerslash","poof"],
+  medic:     ["pvfx_holyheal","pvfx_holynova","heal","sparkle"],
+};
+/* VFX for monster attacks — pick from the scary ones */
+const MOB_VFX = ["pvfx_shadowclaw","pvfx_poisoncloud","pvfx_toxicexplosion",
+                 "pvfx_shadowbolt","pvfx_crithit","pvfx_hitspark","hit_spark","slash"];
+const BOSS_VFX = ["pvfx_bigexplosion","pvfx_firenova","pvfx_frostexplosion",
+                  "pvfx_chain","pvfx_strike","pvfx_incinerate","pvfx_shockwave"];
+
+/* Spawn an animated VFX at a position */
+function spawnVfx(name, x, y, scale, life){
+  const sheet = VFX_SHEETS[name];
+  if (!sheet || !sheet.ready) return;
+  fx({k:"vfx", x, y, vfxName:name, vfxScale:scale||1, life:life||0.6});
+}
+/* Spawn a class-appropriate VFX */
+function classVfx(cls, x, y, scale){
+  const pool = CLASS_VFX[cls] || CLASS_VFX.knight;
+  const name = pick(pool);
+  spawnVfx(name, x, y, scale||1.2, 0.55);
 }
 
 function dropLoot(by){
@@ -1156,6 +1265,7 @@ function cast(e, foe){
     case "fireball":
       V.shots.push({k:"fireball",x:e.x+18*e.face,y:e.y-26,vx:620*e.face,owner:e,
                     dmg:L,col:ab.col});
+      spawnVfx("pvfx_firecast", e.x, e.y-20, 1.0, 0.4);
       break;
     case "crescent":
       V.shots.push({k:"crescent",x:e.x+18*e.face,y:e.y-24,vx:780*e.face,owner:e,
@@ -1195,6 +1305,7 @@ function cast(e, foe){
       let from = {x:e.x+14,y:e.y-26};
       for(const t of tg){
         fx({k:"bolt",x1:from.x,y1:from.y,x2:t.x,y2:t.y-26,col:ab.col,life:.32});
+        spawnVfx("pvfx_chain", t.x, t.y-20, 1.0, 0.35);
         abHit(e,t,L,ab.col); from={x:t.x,y:t.y-26};
       }
       break; }
@@ -1204,10 +1315,12 @@ function cast(e, foe){
       break;
     case "smite":
       if(foe){ fx({k:"beam",x:foe.x,y:foe.y,col:ab.col,life:.46});
-        abHit(e,foe,L,ab.col); V.shake=Math.max(V.shake,5); }
+        abHit(e,foe,L,ab.col); V.shake=Math.max(V.shake,5);
+        spawnVfx("pvfx_holysmite", foe.x, foe.y-20, 1.5, 0.5); }
       break;
     case "frost":
       fx({k:"ring",x:e.x,y:e.y-16,r0:10,r1:165,col:ab.col,life:.55,w:5});
+      spawnVfx("pvfx_frostnova", e.x, e.y-16, 1.8, 0.6);
       for(const t of foesNear(e,e.x,165)){ abHit(e,t,L,ab.col); t.slow=2.4; }
       break;
     case "venom":
@@ -1231,6 +1344,7 @@ function cast(e, foe){
         fx({k:"spark",x:h.x,y:h.y-30,col:ab.col,life:.7});
       }
       fx({k:"ring",x:e.x,y:e.y-16,r0:10,r1:200,col:ab.col,life:.6,w:3});
+      spawnVfx("pvfx_holyheal", e.x, e.y-20, 1.5, 0.6);
       if(healed) log([{t:e.name,c:"c-t"},{t:" mends "+healed+" "+
         (healed===1?"ally":"allies"),c:"c-v"}]);
       break; }
@@ -1251,6 +1365,7 @@ function cast(e, foe){
       }
       fx({k:"ring",x:e.x,y:e.y-16,r0:10,r1:260,col:ab.col,life:.7,w:4});
       fx({k:"burst",x:e.x,y:e.y-20,r1:50,col:ab.col,life:.5});
+      spawnVfx("pvfx_holynova", e.x, e.y-20, 2.0, 0.7);
       if(healed) log([{t:e.name,c:"c-t"},{t:" triages "+healed+" "+
         (healed===1?"ally":"allies"),c:"c-l"}]);
       break; }
@@ -1259,6 +1374,7 @@ function cast(e, foe){
         fx({k:"meteor",x:foe.x,y:foe.y,col:ab.col,life:.75,
             owner:e,dmg:L,fired:false});
         V.shake=Math.max(V.shake,14);
+        spawnVfx("pvfx_bigexplosion", foe.x, foe.y-10, 2.5, 0.65);
       }
       break;
   }
@@ -1483,6 +1599,13 @@ function hit(src, dst){
       col: src.side===1 ? "#eaf7f4" : "#ffb9c6", life:.2});
   fx({k:"impact", x:mx, y:my, col: src.side===1 ? "#cfeee8" : "#ff8fa3", life:.3,
       n: src.isBoss ? 10 : 6, r: src.isBoss ? 60 : 34});
+  /* Animated VFX — class-specific for heroes, random for mobs/bosses */
+  if (src.side === 1 && Math.random() < 0.4){
+    classVfx(src.cls || "knight", mx, my - 10, 1.4);
+  } else if (src.side === -1 && Math.random() < 0.25){
+    const pool = src.isBoss ? BOSS_VFX : MOB_VFX;
+    spawnVfx(pick(pool), mx, my - 10, src.isBoss ? 2.0 : 1.3, 0.5);
+  }
   num(dst.x, dst.y-74, Math.round(dmg), src.side===1 ? "#dff7f2" : "#ff9fb0");
   if (src.isBoss) V.shake = Math.max(V.shake, 7);
   if (dst.hp <= 0) down(src, dst);
@@ -1495,6 +1618,8 @@ function down(src, dst){
     V.slain++;
     log([{t:"THE VILLAGE WINS",c:"c-t"},{t:" — "+dst.kindName+" has fallen",c:"c-v"}]);
     toast(dst.isMega ? "MEGA BOSS SLAIN" : "BOSS DEFEATED","var(--teal)");
+    spawnVfx("pvfx_bigexplosion", dst.x, dst.y-20, 3.0, 0.8);
+    spawnVfx("pvfx_firenova", dst.x, dst.y-30, 2.5, 0.6);
     if (dst.isMega){ V.shake=Math.max(V.shake,1.0); dropLoot(); dropLoot(); }
     for (const h of heroes()){ h.state="dance"; h.stateT=5; h.hp=h.maxHp;
       const up=Save.xp(h.name,6); h.level=h.rec?h.rec.level:h.level;
@@ -1506,6 +1631,7 @@ function down(src, dst){
     recordMobLife(dst);
     dst.alive=false; dst.fading=V.t; V.slain++;
     fx({k:"shatter", x:dst.x, y:dst.y-28, col: dst.look&&dst.look.skin || "#ff4d6d", life:.55});
+    if (Math.random() < 0.3) spawnVfx("pvfx_deathpoof", dst.x, dst.y-20, 1.2, 0.45);
     if (src.side===1 && src.rec){
       src.rec.kills++;
       const up = Save.xp(src.name, 2);
@@ -2030,6 +2156,7 @@ function step(dt){
           log([{t:e.name,c:"c-t"},{t:" found ",c:"c-v"},{t:item.label,c:"c-l"}]);
           fx({k:"burst", x:e.x, y:e.y-20, r1:45, col:item.col, life:.6});
           fx({k:"ring", x:e.x, y:e.y-20, r0:5, r1:50, col:item.col, w:3, life:.5});
+          spawnVfx("pickup", e.x, e.y-20, 1.5, 0.4);
           num(e.x, e.y-50, item.stat==="atk"?"+"+item.bonus+" ATK":item.stat==="hp"?"+"+item.bonus+" HP":"FASTER", item.col);
           /* Brief glow on the hero */
           e.glowCol = item.col; e.glowT = V.t + 3;
@@ -3308,6 +3435,17 @@ function drawFx(c){
           c.fill();
         }
         break;
+      case "vfx":{
+        const sheet = VFX_SHEETS[f.vfxName];
+        if (!sheet || !sheet.ready) break;
+        const frame = Math.min(sheet.frames - 1, Math.floor(k * sheet.frames));
+        const s = f.vfxScale || 1;
+        const fs = sheet.fs;
+        c.globalAlpha = Math.min(1, fade * 1.5);
+        c.drawImage(sheet.img,
+          frame * fs, 0, fs, fs,
+          f.x - fs*s/2, f.y - fs*s/2, fs*s, fs*s);
+        break; }
     }
     c.restore();
   }
@@ -3457,7 +3595,9 @@ const HINTS=[
   "!vhelp — see every command on screen",
   "🎒 !vshop classes — 18 classes to unlock",
   "type !vwho to see your level, class and kills",
-  "⚔️ boss fights come from channel point rewards",
+  "⚔️ channel point rewards: boss, mega boss, loot rain, heal all",
+  "💥 more rewards: lightning storm, blizzard, meteors, nuke, buff",
+  "✨ fireworks, earthquake, revive — spend those points!",
 ];
 /* The log is hidden by default because at the player size most people
    watch at, 21px text on a 1920 canvas renders around 7px - unreadable
@@ -4421,9 +4561,153 @@ const Game = {
     let act_=null;
     for(const r of REWARDS) if(r.re.test(t)){ act_=r.act; break; }
     if(act_===null) return;
-    if(act_==="boss") spawnBoss(name);
-    else if(act_==="mob") spawnMonster(name,{tough:30});
-    else if(act_==="loot") dropLoot(name);
+    SCENE = "war";
+    switch(act_){
+      case "boss":  spawnBoss(name); break;
+      case "mob":   spawnMonster(name,{tough:30}); break;
+      case "loot":  dropLoot(name); break;
+      case "megaboss":
+        spawnMegaBoss(name);
+        toast("💀 "+name+" SUMMONED A MEGA BOSS!", "#ff3344", 6);
+        sfxBoss();
+        break;
+      case "lootrain":
+        for(let i=0;i<8;i++) setTimeout(()=>dropLoot(name), i*300);
+        toast("🎁 "+name+" MADE IT RAIN LOOT!", "#ffb224", 5);
+        sfxLevelUp();
+        break;
+      case "healall":{
+        const hs = heroes();
+        for(const h of hs){
+          h.hp = h.maxHp;
+          spawnVfx("heal", h.x, h.y-20, 1.2, 0.5);
+          num(h.x, h.y-50, "FULL", "#40ff90");
+        }
+        spawnVfx("pvfx_holynova", 960, 800, 3.0, 0.8);
+        toast("💚 "+name+" HEALED THE WHOLE VILLAGE!", "#40ff90", 5);
+        sfxLevelUp();
+        break; }
+      case "levelup":{
+        const hs = heroes();
+        for(const h of hs){
+          if(!h.rec) continue;
+          Save.xp(h.name, 10);
+          h.level = h.rec.level;
+          spawnVfx("sparkle", h.x, h.y-30, 1.5, 0.5);
+          h.state = "dance"; h.stateT = 2;
+        }
+        toast("⬆️ "+name+" GAVE EVERYONE A LEVEL UP!", "#cc88ff", 5);
+        sfxLevelUp();
+        break; }
+      case "fireworks":
+        for(let i=0;i<12;i++){
+          const delay = i*180;
+          setTimeout(()=>{
+            const rx = rnd(200,1700), ry = rnd(200,600);
+            const cols = ["#ff3344","#ffb224","#2de6c8","#8f6bff","#ff7ad9","#5affc8"];
+            fx({k:"burst",x:rx,y:ry,r1:80+rnd(0,60),col:pick(cols),life:.7});
+            fx({k:"ring",x:rx,y:ry,r0:5,r1:120,col:pick(cols),w:3,life:.8});
+            spawnVfx(pick(["explosion","pvfx_bigexplosion","pvfx_firenova"]),rx,ry,2.0,0.6);
+          }, delay);
+        }
+        toast("🎆 "+name+" SET OFF FIREWORKS!", "#ff7ad9", 5);
+        break;
+      case "storm":
+        for(let i=0;i<8;i++){
+          setTimeout(()=>{
+            const tx = rnd(300,1600), ty = rnd(T.stripTop,T.stripBot);
+            spawnVfx("pvfx_strike", tx, ty-30, 2.0, 0.5);
+            spawnVfx("lightning", tx, ty-40, 2.0, 0.4);
+            fx({k:"burst",x:tx,y:ty,r1:60,col:"#88ddff",life:.3});
+            V.shake = Math.max(V.shake, 4);
+            /* Zap nearby enemies */
+            for(const m of V.ents.filter(e=>e.alive && e.side===-1 && Math.abs(e.x-tx)<80)){
+              m.hp -= 20; m.flash = 0.3; num(m.x, m.y-60, 20, "#88ddff");
+              if(m.hp <= 0){ m.alive = false; m.fading = V.t; V.slain++; }
+            }
+          }, i*350);
+        }
+        toast("⚡ "+name+" SUMMONED A LIGHTNING STORM!", "#88ddff", 5);
+        break;
+      case "blizzard":
+        for(let i=0;i<6;i++){
+          setTimeout(()=>{
+            const bx = rnd(200,1700), by_ = rnd(T.stripTop,T.stripBot);
+            spawnVfx("pvfx_frostexplosion", bx, by_-20, 2.2, 0.6);
+            spawnVfx("pvfx_frostnova", bx, by_, 1.8, 0.5);
+            /* Slow and damage all enemies nearby */
+            for(const m of V.ents.filter(e=>e.alive && e.side===-1 && Math.abs(e.x-bx)<120)){
+              m.hp -= 15; m.flash = 0.2; m.slow = 4; num(m.x, m.y-60, 15, "#aaeeff");
+            }
+          }, i*400);
+        }
+        toast("❄️ "+name+" UNLEASHED A BLIZZARD!", "#aaeeff", 5);
+        break;
+      case "meteors":
+        for(let i=0;i<6;i++){
+          setTimeout(()=>{
+            const mx_ = rnd(300,1600), my_ = rnd(T.stripTop,T.stripBot);
+            fx({k:"meteor",x:mx_,y:my_,col:"#ff6633",life:.75,
+                owner:null,dmg:40,fired:false});
+            spawnVfx("pvfx_bigexplosion", mx_, my_-10, 2.5, 0.6);
+            V.shake = Math.max(V.shake, 8);
+          }, i*500);
+        }
+        toast("☄️ "+name+" CALLED DOWN METEORS!", "#ff6633", 6);
+        break;
+      case "revive":{
+        const dead = V.ents.filter(e=>e.side===1 && e.state==="down");
+        for(const h of dead){
+          h.state = "idle"; h.hp = h.maxHp; h.alive = true;
+          spawnVfx("pvfx_holyheal", h.x, h.y-20, 1.5, 0.6);
+          spawnVfx("sparkle", h.x, h.y-30, 1.2, 0.5);
+          num(h.x, h.y-50, "REVIVED", "#cc88ff");
+          h.state = "dance"; h.stateT = 2;
+        }
+        toast("✨ "+name+" REVIVED "+dead.length+" FALLEN HEROES!", "#cc88ff", 5);
+        sfxLevelUp();
+        break; }
+      case "buff":{
+        const hs = heroes();
+        for(const h of hs){
+          h.atk = Math.round(h.atk * 1.5);
+          h.maxHp = Math.round(h.maxHp * 1.3);
+          h.hp = h.maxHp;
+          spawnVfx("pvfx_arcanecast", h.x, h.y-20, 1.3, 0.5);
+          h.glowCol = "#ff4444"; h.glowT = V.t + 15;
+        }
+        toast("🔥 "+name+" BUFFED THE WHOLE VILLAGE! ATK+50% HP+30%", "#ff4444", 6);
+        sfxBoss();
+        break; }
+      case "nuke":{
+        const mobs = V.ents.filter(e=>e.alive && e.side===-1 && !e.isBoss);
+        for(const m of mobs){
+          m.hp = 0; m.alive = false; m.fading = V.t; V.slain++;
+          spawnVfx("explosion", m.x, m.y-20, 1.5, 0.4);
+        }
+        spawnVfx("pvfx_bigexplosion", 960, 750, 4.0, 1.0);
+        V.shake = Math.max(V.shake, 20);
+        toast("💥 "+name+" NUKED ALL "+mobs.length+" MONSTERS!", "#ffdd44", 6);
+        sfxMega();
+        break; }
+      case "earthquake":
+        V.shake = Math.max(V.shake, 30);
+        spawnVfx("pvfx_shockwave", 960, 820, 3.0, 0.8);
+        for(const m of V.ents.filter(e=>e.alive && e.side===-1)){
+          m.hp -= 10; m.flash = 0.3;
+          if(m.hp <= 0){ m.alive = false; m.fading = V.t; V.slain++; }
+        }
+        toast("🌋 "+name+" CAUSED AN EARTHQUAKE!", "#ff8a3d", 5);
+        break;
+      case "duel":{
+        /* Pick the redeemer's hero and pit them against the strongest monster */
+        const a = V.ents.find(e=>e.alive && e.side===1 && e.name.toLowerCase()===name.toLowerCase());
+        const b = V.ents.filter(e=>e.alive && e.side===-1).sort((x,y)=>y.hp-x.hp)[0];
+        if(a && b){
+          toast("⚔️ "+name+" VS "+b.name+"! DUEL!", "#ffb224", 5);
+        }
+        break; }
+    }
   },
 };
 
@@ -4449,9 +4733,24 @@ const TW={ws:null,session:null,bid:null,ready:false,retry:0};
 /* An allowlist, not a classifier. A reward whose title matches none of
    these belongs to something else on the channel and is ignored. */
 const REWARDS=[
+  /* -- existing -- */
   {re:/boss|raid|invade|titan/, act:"boss"},
   {re:/loot|chest|drop|treasure/, act:"loot"},
   {re:/monster|mob|goblin|horde|spawn/, act:"mob"},
+  /* -- new channel point rewards -- */
+  {re:/mega.?boss|world.?boss|demon.?lord/, act:"megaboss"},
+  {re:/loot.?rain|treasure.?rain|gold.?rush|jackpot/, act:"lootrain"},
+  {re:/heal.?all|mass.?heal|village.?heal|potion.?rain/, act:"healall"},
+  {re:/level.?up|power.?up|boost|ascend/, act:"levelup"},
+  {re:/firework|celebrate|party|confetti/, act:"fireworks"},
+  {re:/lightning.?storm|thunder|storm/, act:"storm"},
+  {re:/freeze|blizzard|ice.?age|snowstorm/, act:"blizzard"},
+  {re:/fire.?rain|meteor.?shower|apocalypse|armageddon/, act:"meteors"},
+  {re:/resurrect|revive|rise|undead/, act:"revive"},
+  {re:/buff|empower|rage|bloodlust|berserk/, act:"buff"},
+  {re:/nuke|wipe|extinction|purge/, act:"nuke"},
+  {re:/duel|pvp|fight|versus|1v1/, act:"duel"},
+  {re:/earthquake|quake|rumble/, act:"earthquake"},
 ];
 
 async function helix(path,params){

@@ -74,7 +74,9 @@ share-alike, no attribution required, and no restrictions at all.
 |---|---|---|---|---|
 | `sprites/monsters50/mon*.png` (24 files) | isaiah658 | [50+ Monsters Pack 2D](https://opengameart.org/content/50-monsters-pack-2d-version-10) | **CC0** | 64x64 front-facing sprites. 24 picks from the 56-monster normal-color set. |
 | `sprites/monsters50/boss*.png` (6 files) | isaiah658 | Same pack, alternative color palette | **CC0** | Alt-color variants used as boss sprites. |
-| `sprites/loot/*.png` (13 files) | Dungeon Crawl Stone Soup contributors | [DCSS tiles via OpenGameArt](https://opengameart.org/content/dungeon-crawl-32x32-tiles) | **CC0** | 32x32 item icons for the loot drop system. |
+| `sprites/loot/*.png` (19 files) | DCSS contributors + Jam Kit Pixel FX | [DCSS tiles](https://opengameart.org/content/dungeon-crawl-32x32-tiles) + [Jam Kit](https://opengameart.org) | **CC0** | 32x32 item icons for the loot drop system. |
+| `sprites/vfx/explosion_small_strip10.png` etc. (12 files) | SpellSpark VFX Free | [SpellSpark](https://opengameart.org) | **CC0** | Animated pixel VFX strips (fireball, heal, lightning, slash, etc.). |
+| `sprites/vfx/pvfx_*.png` (33 files) | PVFX Foundry | [PVFX Foundry](https://opengameart.org) | **CC0** | Animated combat effect spritesheets (fire, ice, holy, arcane, shadow, melee, explosions). Scaled to 64px. |
 
 ## Original sprites
 
