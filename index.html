@@ -4042,6 +4042,7 @@ addEventListener("resize",fit); fit();
    TWITCH CHAT — anonymous, no token
 ================================================================== */
 let irc=null, ircRetry=0, ircJoined=false, ircJoinTimer=null;
+let closeSetupOnConnect=false;
 /* The status line carries two independent facts - whether chat is
    connected, and whether the follows/points socket is - and they settle at
    different times. While both wrote to the same element the loser was
@@ -4117,7 +4118,9 @@ function chatConnect(){
         ircJoin();                       // now, not before
         stat("Connected to #"+CFG.channel+" — chat avatars live.");
         log([{t:"Village open — ",c:"c-v"},{t:"#"+CFG.channel,c:"c-t"}]);
-        setTimeout(()=>$("setup").classList.remove("on"),1200);
+        /* Only close the panel when it was the Connect button that started this.
+           Auto-reconnects used to slam it shut 1.2s after the user pressed S. */
+        if(closeSetupOnConnect){ closeSetupOnConnect=false; setTimeout(()=>$("setup").classList.remove("on"),1200); }
       }
       /* Twitch echoes our own JOIN and follows it with ROOMSTATE. Either is
          proof we are actually in the room, which is what the watchdog waits
@@ -5288,7 +5291,7 @@ $("b-go").onclick=()=>{
   CFG.channel=$("f-chan").value.trim().replace(/^#/,"");
   CFG.clientId=$("f-cid").value.trim();
   CFG.token=$("f-tok").value.trim().replace(/^oauth:/i,"");
-  saveCfg(); demo=false;
+  saveCfg(); demo=false; closeSetupOnConnect=true;
   stat("Connecting to "+PLATFORM.label+"…");
   PLATFORM.connect(CFG);
 };
