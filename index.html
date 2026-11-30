@@ -201,7 +201,7 @@ button:hover{filter:brightness(1.12)}
     <p class="sub">Chat avatars need nothing but your channel name. Loyalty points,
       duels, slots, royale and basketball all run from chat. Follows and channel
       points below are optional.</p>
-    <p class="sub cmds">!dance !hug name !attack name !bomb !explode · !vduel name 10 then !accept · !vslots 10 · !boss · !royale !join · !basketball !shoot 5 · !vpoints !vshop !vbuy crown · !vtop · !avatar mage · !mass dance (mods) · !lounge !war</p>
+    <p class="sub cmds">!dance !hug name !attack name !bomb !explode · !vduel name 10 then !accept · !vslots 10 · !royale !join · !basketball !shoot 5 · !vpoints !vshop !vbuy crown · !vtop · !avatar mage · !mass dance (mods) · !lounge !war</p>
 
     <label for="f-chan">TWITCH CHANNEL</label>
     <input id="f-chan" placeholder="JestSayin96" autocomplete="off" spellcheck="false">
@@ -1675,7 +1675,17 @@ function stepAbilities(dt){
     f.age += dt;
     if(f.k==="meteor" && !f.fired && f.age > f.life*0.72){
       f.fired = true;
-      for(const o of foesNear(f.owner,f.x,150)) abHit(f.owner,o,f.dmg,f.col);
+      /* Reward meteors have no owner (they belong to the viewer, not a
+         hero). foesNear(null) used to throw here every time, which also
+         aborted the frame - so they never hurt anything. Hit the monsters
+         and credit the kill to any living hero. */
+      if(f.owner){
+        for(const o of foesNear(f.owner,f.x,150)) abHit(f.owner,o,f.dmg,f.col);
+      } else {
+        const src = V.ents.find(o=>o.alive && o.side===1 && o.state!=="down");
+        if(src) for(const o of V.ents.filter(o=>o.alive && o.side===-1 && o.state!=="down" && Math.abs(o.x-f.x)<150))
+          abHit(src,o,f.dmg,f.col);
+      }
       fx({k:"burst",x:f.x,y:f.y+16,r1:190,col:f.col,life:.5});
     }
   }
@@ -4568,7 +4578,7 @@ const CMD_NAMES = new Set([
   "hug","attack","slap","punch","bomb","explode","hideavatar","hide",
   "points","coins","gold","give","shop","buy","top","lb","leaderboard",
   "avatar","class","random","duel","accept","slots","slot",
-  "boss","megaboss","mega","royale","br","join","basketball","hoop","shoot",
+  "royale","br","join","basketball","hoop","shoot",
   "lounge","hangout","chill","war","fight","village",
   "mass","8ball","roll","log","battlelog","feed","commands","help","who","me",
 ]);
@@ -4674,31 +4684,6 @@ function runCmd(a, c, rest, tags){
     return;
   }
   if (c==="slots" || c==="slot"){ doSlots(a, parseInt(arg0,10)||10); return; }
-  if (c==="boss"){
-    /* Broadcaster and mods only - not because a boss is dangerous, but
-       because a free command that does exactly what a channel point
-       reward does makes the reward worthless. Nobody spends 1000 points
-       on something they can type. Viewers get bosses through the reward;
-       !monster and !loot deliberately do not exist for the same reason. */
-    if (!privileged(a.name, tags) && !tags.forceMod){
-      log([{t:"Bosses are summoned with channel points",c:"c-v"}]); return;
-    }
-    if (MG.kind){ log([{t:"Finish the minigame first",c:"c-v"}]); return; }
-    if (V.boss && V.boss.alive){ log([{t:"A boss is already up",c:"c-v"}]); return; }
-    V.bossCd = V.t+45;
-    SCENE="war";
-    spawnBoss(a.name);
-    return;
-  }
-  if (c==="megaboss" || c==="mega"){
-    if (!privileged(a.name, tags) && !tags.forceMod){
-      log([{t:"The Mega Boss answers only the broadcaster and mods",c:"c-v"}]);
-      return;
-    }
-    SCENE="war";
-    spawnMegaBoss(a.name);
-    return;
-  }
   /* Mods only. Both of these take the whole strip over for their duration,
      and the main view on this channel opens its own spotlight panes - two
      takeovers at once is a mess on screen. */
@@ -4776,7 +4761,7 @@ function runCmd(a, c, rest, tags){
     log([{t:"!vshop !vbuy crown !vpoints !vtop !vduel name 10 !vslots 10",c:"c-v"}]);
     log([{t:"!vstats !vroll 2d6 !v8ball !vlog",c:"c-v"}]);
     log([{t:"!vavatar mage !vcolor red !vhat !vhideavatar !vlounge !vwar",c:"c-v"}]);
-    log([{t:"!vboss !vmegaboss !vroyale !vbasketball — broadcaster and mods",c:"c-b"}]);
+    log([{t:"!vroyale !vbasketball — broadcaster and mods",c:"c-b"}]);
     toast("COMMANDS IN THE LOG ↓", "var(--teal)", 6);
     showLog();
   }
@@ -5064,6 +5049,11 @@ const TW={ws:null,session:null,bid:null,ready:false,retry:0};
 /* An allowlist, not a classifier. A reward whose title matches none of
    these belongs to something else on the channel and is ignored. */
 const REWARDS=[
+  /* Specific patterns MUST come before the generic boss/loot ones, or
+     "Mega Boss" fires a plain Boss and "Loot Rain" a single chest. */
+  {re:/mega.?boss|world.?boss|demon.?lord/, act:"megaboss"},
+  {re:/loot.?rain|treasure.?rain|gold.?rush|jackpot/, act:"lootrain"},
+  {re:/demon.?king|dark.?lord|final.?boss|awakens/, act:"demonking"},
   /* -- existing -- */
   {re:/boss|raid|invade|titan/, act:"boss"},
   {re:/loot|chest|drop|treasure/, act:"loot"},
