@@ -622,7 +622,96 @@ const V = { ents:[], props:[], boss:null, mobQ:[], logUntil:0, gateFlip:0,
             bombs:[], balls:[], cue:[],
             /* steered difficulty: see steerDifficulty */
             mobTough:1, lifeAvg:9, pairT:0,
-            mobPower:1, downEma:0, downRate:0 };
+            mobPower:1, downEma:0, downRate:0,
+            /* scoreboard timer */
+            boardT:0 };
+
+/* ==================================================================
+   SOUND EFFECTS — synthesised, no audio files needed
+   Web Audio API generates short tones on the fly. The overlay starts
+   muted and un-mutes on the first user interaction (click / keypress)
+   to satisfy autoplay policy. OBS browser sources count as interacted
+   from the start, so sounds play immediately there.
+================================================================== */
+let audioCtx=null, audioReady=false;
+function ensureAudio(){
+  if(audioCtx) return;
+  try { audioCtx = new (window.AudioContext||window.webkitAudioContext)(); audioReady=true; }
+  catch(e){ return; }
+}
+/* Resume on first interaction (Chrome autoplay policy) */
+function resumeAudio(){
+  ensureAudio();
+  if(audioCtx && audioCtx.state==="suspended") audioCtx.resume();
+}
+document.addEventListener("click", resumeAudio, {once:false});
+document.addEventListener("keydown", resumeAudio, {once:false});
+
+function sfx(freq, dur, type, vol){
+  if(!audioCtx || audioCtx.state!=="running") return;
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.type=type||"square"; o.frequency.value=freq;
+  g.gain.value=vol||0.08;
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime+dur);
+}
+function sfxJoin(){ sfx(523,.08,"sine",.06); setTimeout(()=>sfx(659,.08,"sine",.06),80); setTimeout(()=>sfx(784,.12,"sine",.07),160); }
+function sfxKill(){ sfx(440,.06,"square",.05); sfx(554,.06,"square",.05); }
+function sfxDouble(){ sfx(523,.1,"square",.07); setTimeout(()=>sfx(659,.1,"square",.07),120); setTimeout(()=>sfx(784,.15,"square",.08),240); }
+function sfxTriple(){ sfx(523,.08,"square",.07); setTimeout(()=>sfx(659,.08,"square",.07),100); setTimeout(()=>sfx(784,.08,"square",.07),200); setTimeout(()=>sfx(1047,.2,"square",.09),300); }
+function sfxMega(){ sfx(392,.1,"sawtooth",.06); setTimeout(()=>sfx(523,.1,"sawtooth",.06),130); setTimeout(()=>sfx(659,.1,"sawtooth",.07),260); setTimeout(()=>sfx(784,.1,"sawtooth",.07),390); setTimeout(()=>sfx(1047,.25,"sawtooth",.09),520); }
+function sfxLevelUp(){ sfx(523,.1,"sine",.07); setTimeout(()=>sfx(659,.1,"sine",.07),150); setTimeout(()=>sfx(784,.1,"sine",.08),300); setTimeout(()=>sfx(1047,.2,"sine",.1),450); }
+function sfxBoss(){ sfx(130,.3,"sawtooth",.1); setTimeout(()=>sfx(110,.3,"sawtooth",.1),200); setTimeout(()=>sfx(87,.5,"sawtooth",.12),400); }
+
+/* ==================================================================
+   MULTI-KILL TRACKER — Halo-style kill streaks
+   Tracks rapid kills per hero. If a hero gets another kill within 4
+   seconds of their last, the streak counter goes up and the announcer
+   fires. Resets after 4 seconds of no kills.
+================================================================== */
+const MULTI = {};  /* key: hero name → {count, lastT} */
+const MULTI_NAMES = [null, null, "DOUBLE KILL", "TRIPLE KILL", "OVERKILL",
+                     "KILLTACULAR", "KILLTROCITY", "KILLIMANJARO",
+                     "KILLTASTROPHE", "KILLPOCALYPSE", "KILLIONAIRE"];
+function multiKill(name, t){
+  const m = MULTI[name] || (MULTI[name] = {count:0, lastT:0});
+  if (t - m.lastT < 4){ m.count++; } else { m.count = 1; }
+  m.lastT = t;
+  if (m.count >= 2){
+    const idx = Math.min(m.count, MULTI_NAMES.length - 1);
+    const label = MULTI_NAMES[idx] || (m.count+"X KILL");
+    const col = m.count >= 5 ? "var(--boss)" : m.count >= 3 ? "var(--loot)" : "var(--teal)";
+    toast("🔥 "+name+" — "+label+"!", col, m.count >= 4 ? 5 : 3);
+    log([{t:"🔥 ",c:"c-l"},{t:name,c:"c-t"},{t:" — "+label,c:"c-l"}]);
+    if (m.count === 2) sfxDouble();
+    else if (m.count === 3) sfxTriple();
+    else sfxMega();
+  } else {
+    sfxKill();
+  }
+}
+
+/* ==================================================================
+   PERIODIC SCOREBOARD — pops up every 10 minutes
+   Shows top 5 heroes by kills this session, with level. Gives
+   viewers a reason to keep going and something to compete over.
+================================================================== */
+function showScoreboard(){
+  const hs = heroes().filter(h=>h.rec && h.rec.kills > 0)
+    .sort((a,b)=>(b.rec.kills||0)-(a.rec.kills||0)).slice(0,5);
+  if (!hs.length) return;
+  log([{t:"═══ SCOREBOARD ═══",c:"c-l"}]);
+  hs.forEach((h,i)=>{
+    const medal = i===0?"👑":i===1?"🥈":i===2?"🥉":"  ";
+    log([{t:medal+" "+(i+1)+". ",c:"c-l"},{t:h.name,c:"c-t"},
+         {t:" — LV"+h.rec.level+" | "+h.rec.kills+" kills",c:"c-v"}]);
+  });
+  log([{t:"═══════════════════",c:"c-l"}]);
+  const winner = hs[0];
+  toast("👑 TOP SLAYER: "+winner.name+" — "+winner.rec.kills+" KILLS (LV"+winner.rec.level+")", "var(--loot)", 8);
+  showLog();
+}
 let nid=1;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[(Math.random()*a.length)|0];
@@ -767,6 +856,7 @@ function joinHero(name, chatColor){
     fx({k:"ring", x:a.x, y:a.y, r0:5, r1:60, col:"#2de6c8", w:4, life:0.7});
     fx({k:"burst", x:a.x, y:a.y, r1:40, col:"#2de6c8", life:0.5});
     a.state = "dance"; a.stateT = 2.0;
+    sfxJoin();
   } else if (rec.msgs <= 5){
     toast(name+" IS BACK", "var(--teal)", 2.6);
     fx({k:"spark", x:a.x, y:a.y, col:"#2de6c8", life:0.5});
@@ -884,6 +974,7 @@ function spawnBoss(by){
   V.ents.push(B); V.boss = B;
   log([{t:"BOSS — ",c:"c-v"},{t:B.name,c:"c-b"},{t:" marches on the village",c:"c-v"}]);
   toast("BOSS: "+kind.toUpperCase(), "var(--boss)");
+  sfxBoss();
 }
 
 /* A Mega Boss is deliberately unwinnable-ish: enough health and damage to
@@ -941,7 +1032,7 @@ function stepMega(){
   for (const h of heroes()){
     h.state="dance"; h.stateT=5; h.hp=h.maxHp;
     const up=Save.xp(h.name,10); h.level=h.rec?h.rec.level:h.level;
-    if(up){ log([{t:h.name,c:"c-t"},{t:" LEVEL UP → "+h.rec.level,c:"c-l"}]); toast(h.name+" LEVEL "+h.rec.level+"!","var(--loot)"); h.state="dance"; h.stateT=2; }
+    if(up){ log([{t:h.name,c:"c-t"},{t:" LEVEL UP → "+h.rec.level,c:"c-l"}]); toast(h.name+" LEVEL "+h.rec.level+"!","var(--loot)"); h.state="dance"; h.stateT=2; sfxLevelUp(); }
   }
   dropLoot(); dropLoot();
 }
@@ -1347,7 +1438,7 @@ function down(src, dst){
     if (dst.isMega){ V.shake=Math.max(V.shake,1.0); dropLoot(); dropLoot(); }
     for (const h of heroes()){ h.state="dance"; h.stateT=5; h.hp=h.maxHp;
       const up=Save.xp(h.name,6); h.level=h.rec?h.rec.level:h.level;
-      if(up){ log([{t:h.name,c:"c-t"},{t:" LEVEL UP → "+h.rec.level,c:"c-l"}]); toast(h.name+" LEVEL "+h.rec.level+"!","var(--loot)"); h.state="dance"; h.stateT=2; }
+      if(up){ log([{t:h.name,c:"c-t"},{t:" LEVEL UP → "+h.rec.level,c:"c-l"}]); toast(h.name+" LEVEL "+h.rec.level+"!","var(--loot)"); h.state="dance"; h.stateT=2; sfxLevelUp(); }
     }
     dropLoot(); return;
   }
@@ -1360,7 +1451,9 @@ function down(src, dst){
       const up = Save.xp(src.name, 2);
       log([{t:src.name,c:"c-t"},{t:" cut down ",c:"c-v"},
            {t:dst.name,c:"c-h"}]);
-      if (up){ log([{t:src.name,c:"c-t"},{t:" LEVEL UP → "+src.rec.level,c:"c-l"}]); toast(src.name+" LEVEL "+src.rec.level+"!","var(--loot)"); src.state="dance"; src.stateT=2; }
+      if (up){ log([{t:src.name,c:"c-t"},{t:" LEVEL UP → "+src.rec.level,c:"c-l"}]); toast(src.name+" LEVEL "+src.rec.level+"!","var(--loot)"); src.state="dance"; src.stateT=2; sfxLevelUp(); }
+      /* Multi-kill announcer — Halo style */
+      multiKill(src.name, V.t);
       /* Kill milestones — celebrate round numbers so viewers feel progress */
       const k = src.rec.kills;
       if (k===10) toast("🗡️ "+src.name+" — 10 KILLS!", "var(--teal)", 4);
@@ -1666,6 +1759,13 @@ function unpile(e, dt){
 function step(dt){
   V.t += dt;
 
+  /* Periodic scoreboard — every 10 minutes */
+  V.boardT += dt;
+  if (V.boardT >= 600){
+    V.boardT = 0;
+    if (heroes().length >= 2) showScoreboard();
+  }
+
   /* dead air: send in a wanderer from the right — not during hangout or a minigame */
   if (SCENE!=="war" || MG.kind) V.idleT = 0;
   else {
@@ -1861,7 +1961,7 @@ function step(dt){
         const up=Save.xp(e.name,4); e.level = e.rec?e.rec.level:e.level;
         e.maxHp += 8; e.hp = e.maxHp; e.atk += 1;
         log([{t:e.name,c:"c-t"},{t:" opened a chest",c:"c-v"}]);
-        if(up){ log([{t:e.name,c:"c-t"},{t:" LEVEL UP → "+e.rec.level,c:"c-l"}]); toast(e.name+" LEVEL "+e.rec.level+"!","var(--loot)"); e.state="dance"; e.stateT=2; }
+        if(up){ log([{t:e.name,c:"c-t"},{t:" LEVEL UP → "+e.rec.level,c:"c-l"}]); toast(e.name+" LEVEL "+e.rec.level+"!","var(--loot)"); e.state="dance"; e.stateT=2; sfxLevelUp(); }
       }
     }
 
@@ -3014,7 +3114,7 @@ function drawFx(c){
         c.ellipse(f.x, f.y, f.r0+(f.r1-f.r0)*k, (f.r0+(f.r1-f.r0)*k)*0.34, 0,0,6.283);
         c.stroke(); break;
       case "burst":{
-        const r = f.r1*Math.min(1,k*1.8);
+        const r = Math.max(0.1, f.r1*Math.min(1,k*1.8));
         c.globalAlpha = fade;
         const g = c.createRadialGradient(f.x,f.y,0,f.x,f.y,r);
         g.addColorStop(0,"#fff6e0"); g.addColorStop(.45,f.col);
