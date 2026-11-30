@@ -578,6 +578,12 @@ const ABILITIES = [
   {id:"mend",     label:"Mending Light",   col:"#5affc8", cd:16, dmg:0},
   {id:"triage",   label:"Mass Triage",     col:"#40ff90", cd:13, dmg:0},
   {id:"crescent", label:"Crescent Slash",  col:"#ff4d6d", cd:8,  dmg:26},
+  /* New abilities for more class variety */
+  {id:"shuriken", label:"Shuriken Barrage",col:"#c0c0c0", cd:7,  dmg:14},
+  {id:"cannonball",label:"Cannonball",     col:"#ff8a3d", cd:14, dmg:48},
+  {id:"thorns",   label:"Thorn Wall",      col:"#4f8a4b", cd:12, dmg:12},
+  {id:"warscream",label:"War Scream",      col:"#ff3344", cd:10, dmg:20},
+  {id:"shadowstrike",label:"Shadow Strike",col:"#8f6bff", cd:9,  dmg:35},
 ];
 const METEOR = {id:"meteor", label:"Meteor", col:"#ff5a1f", cd:26, dmg:95};
 
@@ -597,6 +603,8 @@ const CLASS_OF = {
   fireball:"mage", chain:"mage", frost:"mage",
   smite:"paladin", mend:"cleric", triage:"medic",
   whirl:"barbarian", venom:"rogue", crescent:"knight", meteor:"mage",
+  shuriken:"ninja", cannonball:"pirate", thorns:"druid",
+  warscream:"berserker", shadowstrike:"warlock",
 };
 
 function hash(s){ let h=2166136261; for(let i=0;i<s.length;i++){
@@ -1072,7 +1080,7 @@ const CLASS_VFX = {
   berserker: ["pvfx_bigexplosion","pvfx_firenova","pvfx_hammersmash","explosion"],
   crossbowman:["pvfx_crithit","pvfx_hitspark","hit_spark","hit_star"],
   priest:    ["pvfx_holyheal","pvfx_holynova","heal","sparkle"],
-  pirate:    ["pvfx_watersplash","pvfx_shockwave","explosion","smoke"],
+  pirate:    ["pvfx_watersplash","pvfx_shockwave","pvfx_bigexplosion","smoke"],
   ninja:     ["pvfx_blinkdash","pvfx_shadowclaw","pvfx_daggerslash","poof"],
   medic:     ["pvfx_holyheal","pvfx_holynova","heal","sparkle"],
 };
@@ -1377,6 +1385,51 @@ function cast(e, foe){
         spawnVfx("pvfx_bigexplosion", foe.x, foe.y-10, 2.5, 0.65);
       }
       break;
+    case "shuriken":
+      /* Rapid-fire projectiles — 3 small shots in quick succession */
+      for(let i=0;i<3;i++){
+        setTimeout(()=>{
+          V.shots.push({k:"fireball",x:e.x+18*e.face,y:e.y-26+i*6,vx:900*e.face,owner:e,
+                        dmg:L/3,col:ab.col});
+        }, i*80);
+      }
+      spawnVfx("pvfx_blinkdash", e.x, e.y-20, 1.0, 0.3);
+      break;
+    case "cannonball":
+      /* Big slow projectile with knockback */
+      V.shots.push({k:"fireball",x:e.x+18*e.face,y:e.y-26,vx:400*e.face,owner:e,
+                    dmg:L,col:ab.col});
+      spawnVfx("pvfx_bigexplosion", e.x+20*e.face, e.y-20, 1.5, 0.4);
+      V.shake=Math.max(V.shake,4);
+      break;
+    case "thorns":
+      /* Damage + heal — druid nature magic */
+      fx({k:"ring",x:e.x,y:e.y-16,r0:10,r1:140,col:ab.col,life:.5,w:4});
+      spawnVfx("pvfx_poisoncloud", e.x, e.y-16, 1.5, 0.5);
+      for(const t of foesNear(e,e.x,140)){ abHit(e,t,L,ab.col); t.slow=1.5; }
+      /* Small self-heal */
+      e.hp = Math.min(e.maxHp, e.hp + 15);
+      num(e.x, e.y-50, "+15", "#40ff90");
+      break;
+    case "warscream":
+      /* AOE damage + buff self */
+      fx({k:"ring",x:e.x,y:e.y-16,r0:10,r1:160,col:ab.col,life:.45,w:6});
+      spawnVfx("pvfx_firenova", e.x, e.y-16, 1.8, 0.5);
+      for(const t of foesNear(e,e.x,160)) abHit(e,t,L,ab.col);
+      e.atk = Math.round(e.atk * 1.15);
+      e.glowCol = ab.col; e.glowT = V.t + 5;
+      V.shake=Math.max(V.shake,3);
+      break;
+    case "shadowstrike":
+      /* Teleport behind target and backstab */
+      if(foe){
+        spawnVfx("pvfx_shadowbolt", e.x, e.y-20, 1.3, 0.3);
+        e.x = foe.x - 30*e.face;
+        spawnVfx("pvfx_shadowclaw", foe.x, foe.y-20, 1.5, 0.4);
+        abHit(e,foe,L*1.3,ab.col);
+        V.shake=Math.max(V.shake,3);
+      }
+      break;
   }
   if(ab.id==="venom")
     log([{t:e.name,c:"c-t"},{t:" spreads ",c:"c-v"},{t:ab.label,c:"c-l"}]);
@@ -1599,10 +1652,11 @@ function hit(src, dst){
       col: src.side===1 ? "#eaf7f4" : "#ffb9c6", life:.2});
   fx({k:"impact", x:mx, y:my, col: src.side===1 ? "#cfeee8" : "#ff8fa3", life:.3,
       n: src.isBoss ? 10 : 6, r: src.isBoss ? 60 : 34});
-  /* Animated VFX — class-specific for heroes, random for mobs/bosses */
-  if (src.side === 1 && Math.random() < 0.4){
+  /* Animated VFX — class-specific for heroes, random for mobs/bosses.
+     High rates so the new effects are actually visible during combat. */
+  if (src.side === 1 && Math.random() < 0.7){
     classVfx(src.cls || "knight", mx, my - 10, 1.4);
-  } else if (src.side === -1 && Math.random() < 0.25){
+  } else if (src.side === -1 && Math.random() < 0.5){
     const pool = src.isBoss ? BOSS_VFX : MOB_VFX;
     spawnVfx(pick(pool), mx, my - 10, src.isBoss ? 2.0 : 1.3, 0.5);
   }
@@ -1631,7 +1685,7 @@ function down(src, dst){
     recordMobLife(dst);
     dst.alive=false; dst.fading=V.t; V.slain++;
     fx({k:"shatter", x:dst.x, y:dst.y-28, col: dst.look&&dst.look.skin || "#ff4d6d", life:.55});
-    if (Math.random() < 0.3) spawnVfx("pvfx_deathpoof", dst.x, dst.y-20, 1.2, 0.45);
+    spawnVfx("pvfx_deathpoof", dst.x, dst.y-20, 1.2, 0.45);
     if (src.side===1 && src.rec){
       src.rec.kills++;
       const up = Save.xp(src.name, 2);
@@ -3623,7 +3677,7 @@ const HINTS=[
   "!vduel name 10 — wager points in a 1v1  ·  !vslots 10",
   "!v8ball will I win?  ·  !vroll 2d6 — roll dice",
   "!vhelp — see every command on screen",
-  "🎒 !vshop classes — 18 classes to unlock",
+  "🎒 !vshop classes — 19 classes to unlock",
   "type !vwho to see your level, class and kills",
   "⚔️ channel point rewards: boss, mega boss, loot rain, heal all",
   "💥 more rewards: lightning storm, blizzard, meteors, nuke, buff",
