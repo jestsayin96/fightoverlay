@@ -3467,21 +3467,19 @@ BASE_IMGS.village.onload = ()=>{ BASE_IMGS.village.ready = true; };
 BASE_IMGS.demon.onload   = ()=>{ BASE_IMGS.demon.ready = true; };
 
 function drawStructures(c){
-  /* Village gate (left) — anchored to the left edge, feet on the ground */
+  const baseY = T.stripTop - 60;  // even height for both
+  /* Village gate (left) */
   if (BASE_IMGS.village.ready){
     c.save();
     c.globalAlpha = 0.7;
-    c.drawImage(BASE_IMGS.village, 0, T.stripTop - 60, 240, 120);
+    c.drawImage(BASE_IMGS.village, 0, baseY, 240, 120);
     c.restore();
   }
-  /* Demon castle (right) — anchored to the right edge, mirrored */
+  /* Demon castle (right) — not mirrored, tower faces right/outward */
   if (BASE_IMGS.demon.ready){
     c.save();
     c.globalAlpha = 0.7;
-    /* Flip horizontally so the tower faces inward */
-    c.translate(1920, 0);
-    c.scale(-1, 1);
-    c.drawImage(BASE_IMGS.demon, 0, T.stripTop - 60, 240, 120);
+    c.drawImage(BASE_IMGS.demon, 1680, baseY, 240, 120);
     c.restore();
   }
 }
