@@ -76,9 +76,9 @@ Actions: `!jump` `!dance` `!wave` `!sit` `!hug name` `!attack name` `!bomb` `!ex
 
 Points: `!vshop` `!vpoints` `!vbuy crown` `!vgive name 10` `!vtop` `!vavatar mage`
 
-Minigames: `!vslots 10` · `!vroyale` then `!vjoin` · `!vbasketball` then `!vshoot 5`
+Minigames: `!vslots 10` · `!vroyale` then `!vjoin` · `!vbasketball` then `!vshoot 5` (the sweet spot is hidden each round, so read the misses) · `!vsoccer` then `!vkick` (heroes vs monsters, two goals, 100s; `!vkick` joins you in and powers up your next touch)
 
-Broadcaster and mods only: `!boss` · `!megaboss` · `!mass dance` · `!royale` · `!basketball`. Bosses are
+Broadcaster and mods only: `!vboss` · `!vmegaboss` · `!vmass dance` · `!vroyale` · `!vbasketball` · `!vsoccer`. Bosses are
 deliberately not a free command - viewers summon them with channel points, and
 a free equivalent would make the reward worthless. `!monster` and `!loot` do
 not exist for the same reason.
@@ -86,7 +86,7 @@ not exist for the same reason.
 Fun: `!v8ball will I win` · `!vroll 2d6` · `!vlog` shows the battle log · `!vhelp`
 
 Floor: `!vlounge` parks the monsters. `!vwar` brings the horde back.
-Mods: `!vmass dance` · `!vboss` · `!vmegaboss` · `!vroyale` · `!vbasketball`
+Mods: `!vmass dance` · `!vboss` · `!vmegaboss` · `!vroyale` · `!vbasketball` · `!vsoccer`
 
 **Every command starts with `!v`.** No exceptions - `!vjump`, `!vshop`, `!vroll`,
 `!v8ball`, all of them. This channel also runs Bellmire HD, which reserves the whole
