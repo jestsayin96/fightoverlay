@@ -308,7 +308,7 @@ requests on every load. Both the loops and the folder are gone; see LICENSE.
 
 ### Chat commands
 `!jump` `!dance` `!wave` `!sit` `!hat` `!color red` `!vstats`
-`!hug` `!attack` `!bomb` `!explode` `!duel` `!accept` `!slots`
+`!hug` `!attack` `!bomb` `!explode` `!slots`
 `!boss` `!royale` `!join` `!basketball` `!shoot` `!points` `!shop` `!buy`
 `!leaderboard` `!avatar` `!hideavatar` `!lounge` `!war`
 `!mass dance` is moderator / broadcaster only.

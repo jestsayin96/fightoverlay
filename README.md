@@ -76,7 +76,7 @@ Actions: `!jump` `!dance` `!wave` `!sit` `!hug name` `!attack name` `!bomb` `!ex
 
 Points: `!vshop` `!vpoints` `!vbuy crown` `!vgive name 10` `!vtop` `!vavatar mage`
 
-Minigames: `!vduel name 10` then `!vaccept` · `!vslots 10` · `!vroyale` then `!vjoin` · `!vbasketball` then `!vshoot 5`
+Minigames: `!vslots 10` · `!vroyale` then `!vjoin` · `!vbasketball` then `!vshoot 5`
 
 Broadcaster and mods only: `!boss` · `!megaboss` · `!mass dance` · `!royale` · `!basketball`. Bosses are
 deliberately not a free command - viewers summon them with channel points, and

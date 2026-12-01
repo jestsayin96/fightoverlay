@@ -199,9 +199,9 @@ button:hover{filter:brightness(1.12)}
   <div class="card">
     <h1>JESTER'S VILLAGE — SETUP</h1>
     <p class="sub">Chat avatars need nothing but your channel name. Loyalty points,
-      duels, slots, royale and basketball all run from chat. Follows and channel
+      slots, royale and basketball all run from chat. Follows and channel
       points below are optional.</p>
-    <p class="sub cmds">!dance !hug name !attack name !bomb !explode · !vduel name 10 then !accept · !vslots 10 · !royale !join · !basketball !shoot 5 · !vpoints !vshop !vbuy crown · !vtop · !avatar mage · !mass dance (mods) · !lounge !war</p>
+    <p class="sub cmds">!dance !hug name !attack name !bomb !explode · !vslots 10 · !royale !join · !basketball !shoot 5 · !vpoints !vshop !vbuy crown · !vtop · !avatar mage · !mass dance (mods) · !lounge !war</p>
 
     <label for="f-chan">TWITCH CHANNEL</label>
     <input id="f-chan" placeholder="JestSayin96" autocomplete="off" spellcheck="false">
@@ -3935,7 +3935,7 @@ const HINTS=[
   "try !vdance or !vjump — your hero does it on screen",
   "!vshop hats — spend points on gear  ·  !vwho — see your stats",
   "!vattack name — smack someone  ·  !vhug name — hug them",
-  "!vduel name 10 — wager points in a 1v1  ·  !vslots 10",
+  "!vslots 10 — gamble your points",
   "!v8ball will I win?  ·  !vroll 2d6 — roll dice",
   "!vhelp — see every command on screen",
   "🎒 !vshop classes — 19 classes to unlock",
@@ -4592,7 +4592,7 @@ const CMD_NAMES = new Set([
   "jump","dance","sit","wave","hat","charge","stats","color","colour",
   "hug","attack","slap","punch","bomb","explode","hideavatar","hide",
   "points","coins","gold","give","shop","buy","top","lb","leaderboard",
-  "avatar","class","random","duel","accept","slots","slot",
+  "avatar","class","random","slots","slot",
   "royale","br","join","basketball","hoop","shoot",
   "lounge","hangout","chill","war","fight","village",
   "mass","8ball","roll","log","battlelog","feed","commands","help","who","me",
@@ -4684,20 +4684,6 @@ function runCmd(a, c, rest, tags){
     log([{t:a.name,c:"c-t"},{t:" spun a new look",c:"c-v"}]);
     return;
   }
-  if (c==="duel"){
-    const t = findNamed(arg0);
-    const w = parseInt(rest[1],10);
-    if (!t){ log([{t:"!vduel name amount",c:"c-v"}]); return; }
-    startDuel(a, t, isNaN(w)?10:w, false);
-    return;
-  }
-  if (c==="accept"){
-    const p=MG.pending;
-    if (!p || p.to!==a){ log([{t:"Nothing to accept",c:"c-v"}]); return; }
-    if (MG.kind){ log([{t:"A minigame is already running",c:"c-v"}]); return; }
-    beginDuel(p.from, a, p.wager);
-    return;
-  }
   if (c==="slots" || c==="slot"){ doSlots(a, parseInt(arg0,10)||10); return; }
   /* Mods only. Both of these take the whole strip over for their duration,
      and the main view on this channel opens its own spotlight panes - two
@@ -4773,7 +4759,7 @@ function runCmd(a, c, rest, tags){
   if (c==="commands" || c==="help"){
     log([{t:"Just chat and you join - no command needed",c:"c-l"}]);
     log([{t:"!vjump !vdance !vwave !vhug name !vattack name !vbomb",c:"c-t"}]);
-    log([{t:"!vshop !vbuy crown !vpoints !vtop !vduel name 10 !vslots 10",c:"c-v"}]);
+    log([{t:"!vshop !vbuy crown !vpoints !vtop !vslots 10",c:"c-v"}]);
     log([{t:"!vstats !vroll 2d6 !v8ball !vlog",c:"c-v"}]);
     log([{t:"!vavatar mage !vcolor red !vhat !vhideavatar !vlounge !vwar",c:"c-v"}]);
     log([{t:"!vroyale !vbasketball — broadcaster and mods",c:"c-b"}]);
