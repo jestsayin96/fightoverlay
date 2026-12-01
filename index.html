@@ -2856,19 +2856,19 @@ for (const n of M50_BOSS)
 /* SpriteCanvas sprites face LEFT in their sheets (the opposite of our
    Pixelwright sprites which face RIGHT). flipX:-1 tells drawSprite to
    invert the face direction so they look the right way in battle. */
-const SC = {cw:80, ch:80, ax:40, ay:74, fh:66, flipX:-1};
+const SC = {cw:80, ch:80, ax:40, ay:72, fh:70};
 defSprite("mob_sc_goblin",
   {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {...SC, dir:"sprites/goblin_cc0/"});
+  {...SC, dir:"sprites/sc_goblin/"});
 defSprite("mob_sc_golem",
   {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {...SC, dir:"sprites/golem_cc0/"});
+  {...SC, dir:"sprites/sc_golem/"});
 defSprite("mob_sc_mushroom",
   {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {...SC, fh:50, dir:"sprites/mushroom_cc0/"});
+  {...SC, fh:50, dir:"sprites/sc_mushroom/"});
 defSprite("mob_sc_slime",
   {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {...SC, fh:48, dir:"sprites/slime_cc0/"});
+  {...SC, fh:48, dir:"sprites/sc_slime/"});
 
 function spriteSetFor(e){
   const set = SPRITES[e.spriteKey];
