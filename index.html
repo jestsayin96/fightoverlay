@@ -4636,7 +4636,7 @@ function beginDuel(a, b, wager){
     }
     a.rec.coins -= wager; b.rec.coins -= wager; Save.put();
   }
-  MG.kind="duel"; MG.a=a; MG.b=b; MG.wager=wager; MG.until=V.t+20; MG.pending=null;
+  MG.kind="duel"; MG.a=a; MG.b=b; MG.wager=wager; MG.until=V.t+60; MG.pending=null;
   a.x=820; b.x=1100; a.y=b.y=(T.stripTop+T.stripBot)/2;
   a.hp=a.maxHp; b.hp=b.maxHp; a.state=b.state="march"; a.stun=b.stun=0;
   toast("DUEL", "var(--horde)");
