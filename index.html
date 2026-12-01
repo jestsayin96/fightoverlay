@@ -294,7 +294,7 @@ const T = {
   nameMaxW:   220,     // px; a 25-char Twitch name draws ~300 unclipped
   bossScale:  1.5,     // bosses draw at 1.5x; the art is 2x, so 3x whole pixels
   megaScale:  2.5,     // a Mega Boss draws at 2.5x - the art is 2x, so 5x
-  dkScale:    4.0,     // Demon King draws at 4x — covers the gameplay area
+  dkScale:    3.0,     // Demon King draws at 3x — covers the gameplay area
                        //   whole pixels. Has to read as a different weight
                        //   class at a glance, not a slightly larger boss.
   megaLife:   60,      // seconds before it leaves of its own accord. It is
@@ -1348,7 +1348,7 @@ function actuallySpawnDemonKing(by){
   B.isBoss = true; B.isMega = true; B.isDemonKing = true;
   B.kindName = kind;
   B.summoner = by || "Someone";
-  B.spriteKey = "boss_" + MEGA_SPRITES[hash(kind) % MEGA_SPRITES.length];
+  B.spriteKey = "boss_demonking";
   B.x = T.mobGate + 90;
   B.y = (T.stripTop + T.stripBot) / 2;
   /* THE Demon King — 3x mega boss stats */
@@ -2828,6 +2828,12 @@ defSprite("boss_minotaur",
 defSprite("boss_hydra",
   {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
   {cw:112, ch:112, ax:56, ay:102, fh:92, dir:"sprites/hydra/"});
+/* THE DEMON KING: original art drawn in Pixelwright, 64x64 exported at 2x ->
+   128x128 cells, feet at (64,122), 2/4/7/4 frames. Horned, winged, fanged,
+   hellfire cracked down the chest. Used only by the 5,000-point Demon King. */
+defSprite("boss_demonking",
+  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
+  {cw:128, ch:128, ax:64, ay:122, fh:120, dir:"sprites/demonking/"});
 defSprite("boss_deathknight",
   {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
   {cw:112, ch:112, ax:56, ay:102, fh:90, dir:"sprites/deathknight/"});
