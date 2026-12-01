@@ -4437,8 +4437,8 @@ function startSoccer(){
   const hs = heroes().filter(e=>e.state!=="down" && !e.isBoss && !e.rec?.hidden).sort((a,b)=>a.id-b.id).slice(0,6);
   if (!hs.length){ log([{t:"No heroes to field a team",c:"c-v"}]); return; }
   const mobs = ()=>V.ents.filter(e=>e.alive && e.side!==1 && !e.isBoss && e.state!=="down");
-  for (let i=0; i<12 && mobs().length<Math.max(3,hs.length); i++) spawnMonster();
-  const ms = mobs().slice(0,6);
+  for (let i=0; i<12 && mobs().length<hs.length; i++) spawnMonster();
+  const ms = mobs().slice(0,hs.length);      /* same numbers on both sides */
   MG.kind="soccer"; MG.until=V.t+SOCCER_LEN; MG.score={h:0,m:0}; MG.team={h:hs, m:ms};
   MG.freezeUntil = V.t+2.2; MG.tilt = Math.random()*2-1;
   for (const e of hs) e.soc="h";
