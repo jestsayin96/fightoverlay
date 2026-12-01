@@ -148,3 +148,4 @@ third-party libraries are bundled or loaded at runtime.
 | `sprites/{paladin,cleric,ranger,necromancer}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Hero batch 5 (redraw of the originals), same pipeline. |
 | `sprites/{beetle,harpy,toad,bandit}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | monster redraw batch 5 |
 | `sprites/{shade,golem,serpent,gargoyle}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | monster redraw batch 6 |
+| `sprites/{worm,flamesprite,iceelem,scarecrow,mimic}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | monster redraw batch 7 |
