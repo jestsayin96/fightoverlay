@@ -3610,16 +3610,21 @@ function plate(c,e,top,fs,s, drawX, label){
 
 /* ---------- spell effects ---------- */
 function drawClouds(c){
+  /* pixel-art puffs from our own poison-cloud sheet (no smooth vector circles) */
+  const sh = VFX_SHEETS["pvfx_poisoncloud"];
+  if(!sh || !sh.ready) return;
   for(const q of V.clouds){
     const k = q.age/q.life;
-    c.save(); c.globalAlpha = (1-k)*0.4;
-    c.fillStyle = q.col;
-    for(let i=0;i<7;i++){
-      const a = i/7*6.283 + q.age*0.7;
-      c.beginPath();
-      c.arc(q.x+Math.cos(a)*q.r*0.55, q.y-26+Math.sin(a)*q.r*0.26,
-            q.r*0.42 + Math.sin(q.age*2+i)*5, 0, 6.283);
-      c.fill();
+    c.save(); c.imageSmoothingEnabled = false;
+    c.globalAlpha = Math.min(0.85, (1-k)*1.6);
+    const n = 5, fs = sh.fs;
+    for(let i=0;i<n;i++){
+      const a = i/n*6.283 + q.age*0.5;
+      const fr = 3 + ((Math.floor(q.age*5) + i*2) % 5);       /* peak-cloud frames 3..7 */
+      const sz = fs*2;
+      const px = Math.round(q.x + Math.cos(a)*q.r*0.62 - sz/2);
+      const py = Math.round(q.y - 26 + Math.sin(a)*q.r*0.22 - sz/2);
+      c.drawImage(sh.img, fr*fs, 0, fs, fs, px, py, sz, sz);
     }
     c.restore();
   }
