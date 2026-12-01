@@ -4042,7 +4042,7 @@ addEventListener("resize",fit); fit();
    TWITCH CHAT — anonymous, no token
 ================================================================== */
 let irc=null, ircRetry=0, ircJoined=false, ircJoinTimer=null;
-let closeSetupOnConnect=false;
+let closeSetupOnConnect=false, ircRetryTimer=null;
 /* The status line carries two independent facts - whether chat is
    connected, and whether the follows/points socket is - and they settle at
    different times. While both wrote to the same element the loser was
@@ -4077,7 +4077,12 @@ function ircJoin(){
 
 function chatConnect(){
   if (!CFG.channel){ stat("Enter your channel name.",true); return; }
-  if (irc){ try{ irc.close(); }catch(e){} }
+  /* Detach the old socket BEFORE closing it. Its onclose used to fire after
+     the new socket existed and schedule yet another chatConnect, which closed
+     the new socket, whose onclose scheduled another... an endless
+     "Chat disconnected (code 1005)" loop that also re-closed the setup panel. */
+  clearTimeout(ircRetryTimer);
+  if (irc){ const old=irc; irc=null; old.onclose=old.onerror=old.onmessage=old.onopen=null; try{ old.close(); }catch(e){} }
   stat("Connecting to Twitch chat…");
   console.log("[JV] chatConnect → wss://irc-ws.chat.twitch.tv  attempt", ircRetry);
   try {
@@ -4086,7 +4091,7 @@ function chatConnect(){
     stat("WebSocket blocked — "+e.message, true);
     console.error("[JV] WebSocket constructor threw:", e);
     ircRetry=Math.min(ircRetry+1,6);
-    setTimeout(chatConnect, ircRetry*3000);
+    ircRetryTimer=setTimeout(chatConnect, ircRetry*3000);
     return;
   }
   ircJoined=false; clearTimeout(ircJoinTimer);
@@ -4132,11 +4137,12 @@ function chatConnect(){
       if(line.includes("PRIVMSG")) onChat(line);
     }
   };
-  irc.onclose=(ev)=>{ clearTimeout(ircJoinTimer); ircJoined=false;
+  const mine=irc;
+  irc.onclose=(ev)=>{ if(irc!==mine) return; clearTimeout(ircJoinTimer); ircJoined=false;
     console.log("[JV] WebSocket closed — code:", ev.code, "reason:", ev.reason);
     stat("Chat disconnected (code "+ev.code+") — retry #"+(ircRetry+1)+"…", true);
     ircRetry=Math.min(ircRetry+1,6);
-    setTimeout(chatConnect, ircRetry*2000); };
+    clearTimeout(ircRetryTimer); ircRetryTimer=setTimeout(chatConnect, ircRetry*2000); };
 }
 
 /* ==================================================================
