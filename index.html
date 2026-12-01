@@ -629,7 +629,7 @@ function mobLook(name){
 const V = { ents:[], props:[], boss:null, mobQ:[], logUntil:0, gateFlip:0,
             t:0, slain:0, lost:0,
             idleT:0, mobSeq:0, fx:[], shots:[], clouds:[], shake:0,
-            bombs:[], cue:[],
+            bombs:[], cue:[], evQ:[], evNext:0,
             /* steered difficulty: see steerDifficulty */
             mobTough:1, lifeAvg:9, pairT:0,
             mobPower:1, downEma:0, downRate:0,
@@ -4038,6 +4038,10 @@ function hud(dt){
   } else if (MG.kind==="soccer"){
     label="SOCCER   HEROES "+MG.score.h+" – "+MG.score.m+" MONSTERS   "+fmtClock(MG.until-V.t);
   } else if (MG.pending) label=MG.pending.to.name+" — TYPE !ACCEPT";
+  if (V.evQ.length){
+    const nx = V.evQ.slice(0,3).map(e=>EV_LABEL[e.kind]+" ("+e.name+")").join(", ");
+    label += (label?"     ·     ":"") + "NEXT: " + nx + (V.evQ.length>3 ? " +" + (V.evQ.length-3) : "");
+  }
   if (label){ mg.textContent=label; mg.classList.add("on"); }
   else mg.classList.remove("on");
   const ttl=$("ttl");
@@ -4416,10 +4420,29 @@ function dismissGuests(){
     e.leaving=true; e.side=0; e.soc=null; e.ff=false; e.hp=e.maxHp; e.state="march"; e.stun=0;
   }
 }
-function whenFree(fn, tries){
-  tries = tries==null ? 40 : tries;
-  if (!MG.kind && !(V.boss && V.boss.alive)){ fn(); return; }
-  if (tries>0) V.cue.push({at:V.t+6, fn:()=>whenFree(fn, tries-1)});    /* points are spent: wait for a gap, don't drop it */
+/* Redeemed minigames go in a first-in-first-out line: one runs at a time,
+   the next starts a few seconds after the last one ends. Points are already
+   spent by then, so nothing is dropped. */
+const EV_LABEL = {soccer:"SOCCER", basketball:"BASKETBALL", royale:"ROYALE", duel:"DUEL"};
+function queueEvent(kind, name){
+  V.evQ.push({kind, name});
+  const n = V.evQ.length + (MG.kind?1:0);
+  if (MG.kind || V.evQ.length>1 || (V.boss && V.boss.alive))
+    log([{t:name,c:"c-t"},{t:" queued "+EV_LABEL[kind].toLowerCase()+" (#"+n+")",c:"c-v"}]);
+}
+function stepEventQueue(){
+  if (!V.evQ.length || MG.kind || V.t<V.evNext || (V.boss && V.boss.alive)) return;
+  const ev = V.evQ.shift();
+  if (ev.kind==="soccer") startSoccer(ev.name);
+  else if (ev.kind==="basketball") startHoop(ev.name);
+  else if (ev.kind==="royale") startRoyale(ev.name);
+  else if (ev.kind==="duel"){
+    const me = findHero(ev.name) || joinHero(ev.name);
+    let foe = V.ents.filter(e=>e.alive && e.side===-1 && !e.isBoss && e.state!=="down").sort((x,y)=>y.hp-x.hp)[0];
+    if (!foe){ spawnMonster(); foe = V.ents.filter(e=>e.alive && e.side===-1 && !e.isBoss)[0]; }
+    if (me && foe) beginDuel(me, foe, 0);
+  }
+  V.evNext = V.t+2;
 }
 
 /* ---------------------------------------------------------------------
@@ -4722,6 +4745,7 @@ function clearMG(){
   for (const e of V.ents){ e.ff = false; e.soc = null; if (e._rmax){ e.maxHp=e._rmax; e.hp=Math.min(e.hp,e.maxHp); e._rmax=0; } }
   V.sball = null; V.bb = null;
   dismissGuests();
+  V.evNext = V.t + 6;       /* a breather before the next queued event */
   MG.kind=null; MG.a=MG.b=null; MG.wager=0; MG.pending=null;
   MG.roster=[]; MG.scores={}; MG.prize=80;
 }
@@ -5046,6 +5070,7 @@ function runCmd(a, c, rest, tags){
 }
 function stepSocial(){
   const dt = arguments[0];
+  stepEventQueue();
   stepBombs(dt);
   if (slotShow && V.t>slotShow.until) slotShow=null;
   if (MG.pending && V.t>MG.pending.until){
@@ -5180,9 +5205,8 @@ const Game = {
     if(act_===null) return;
     SCENE = "war";
     switch(act_){
-      case "soccer":     joinHero(name); whenFree(()=>startSoccer(name)); break;
-      case "basketball": joinHero(name); whenFree(()=>startHoop(name)); break;
-      case "royale":     joinHero(name); whenFree(()=>startRoyale(name)); break;
+      case "soccer": case "basketball": case "royale": case "duel":
+        joinHero(name); queueEvent(act_, name); break;
       case "boss":  spawnBoss(name); break;
       case "mob":   spawnMonster(name,{tough:30}); break;
       case "loot":  dropLoot(name); break;
@@ -5311,15 +5335,6 @@ const Game = {
       case "demonking":
         spawnDemonKing(name);
         break;
-      case "duel":{
-        /* the redeemer's hero against the strongest monster on the field */
-        const me = joinHero(name);
-        whenFree(()=>{
-          let foe = V.ents.filter(e=>e.alive && e.side===-1 && !e.isBoss && e.state!=="down").sort((x,y)=>y.hp-x.hp)[0];
-          if (!foe){ spawnMonster(); foe = V.ents.filter(e=>e.alive && e.side===-1 && !e.isBoss)[0]; }
-          if (me && foe) beginDuel(me, foe, 0);
-        });
-        break; }
     }
   },
 };

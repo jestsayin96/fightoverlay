@@ -460,5 +460,6 @@ came out of that, and they generalise to any second points-driven tool:
   ignored in silence - not logged, not toasted.
 - **One app per event.** `followMonster` defaults to 0 because another app owns
   follow alerts. The sub crown stays on: it is cosmetic and stacks fine.
+- **Event queue.** Soccer/basketball/royale/duel redemptions push onto `V.evQ` (FIFO); `stepEventQueue` starts the next when no minigame or boss is active, with a 6s gap after `clearMG`. No cooldowns needed on the rewards.
 - **Nothing takes the screen over without a mod.** Soccer, basketball, royale and duels (channel point rewards)
   each seize the whole strip, and the main view opens its own panes.
