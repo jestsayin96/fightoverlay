@@ -127,10 +127,16 @@ def splash(name):
         if h>1:
             w=8*(1-t*.45)
             f.blob(32,cy-h/2,w,h/2+1,max(0,t-.5),'water',NZ[i],shade=0.8,bias=0.0)
+        # crown sheets
+        for side in (-1,1):
+            for q in range(int(26*min(1,t*2.0)*(1-max(0,t-.55)*1.8)+0.5)):
+                u=q/26.0;x=32+side*(3+u*20*(0.4+0.6*min(1,t*1.6)));y=cy-math.sin(u*3.14*0.9)*(26*math.sin(min(1,t*1.4)*3.14)+2)+u*u*6
+                c=colr('water',0.1+u*0.5)
+                f.px(x,y,c);f.px(x,y+1,c);f.px(x+side,y+1,colr('water',0.6))
         # droplets
         r=random.Random(9)
-        for k in range(16):
-            ang=r.uniform(-2.6,-0.55);sp=r.uniform(.5,1);tt=t-r.uniform(0,.12)
+        for k in range(34):
+            ang=r.uniform(-2.9,-0.25);sp=r.uniform(.5,1);tt=t-r.uniform(0,.12)
             if tt<0: continue
             x=32+math.cos(ang)*sp*tt*36;y=cy+math.sin(ang)*sp*tt*58+tt*tt*66
             if y<cy+2:
