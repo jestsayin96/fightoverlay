@@ -139,3 +139,4 @@ third-party libraries are bundled or loaded at runtime.
 | `sprites/deathknight/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Mega boss "deathknight". |
 | `sprites/{goblin,skeleton,orc_warrior,imp,zombie}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Single-pose 64x64 art with procedural animation, 80x80 cells. Monster batch 1. |
 | `sprites/{chort,masked_orc,swampy,wraith}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Monster batch 2, same single-pose pipeline. |
+| `sprites/{kobold,spider,rat,mushroom}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Monster batch 3, same single-pose pipeline. |
