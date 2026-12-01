@@ -4351,7 +4351,7 @@ function shootBall(e, aim){
   const perfect = 5;
   const a = (aim==null || isNaN(aim)) ? (3+Math.random()*4) : aim;
   const err = a - perfect;
-  const hoopX=1660, hoopY=T.stripTop-36;
+  const hoopX=1540, hoopY=T.stripTop-36;
   const tFlight=0.85, g=980;
   const dx=hoopX-e.x, dy=hoopY-(e.y-36);
   V.balls.push({
@@ -4363,7 +4363,7 @@ function shootBall(e, aim){
   e.state="wave"; e.stateT=0.55;
 }
 function stepBalls(dt){
-  const hoopX=1660, hoopY=T.stripTop-36;
+  const hoopX=1540, hoopY=T.stripTop-36;
   for (const b of V.balls){
     b.life -= dt;
     b.vy += b.g*dt;
@@ -4387,7 +4387,7 @@ function stepBalls(dt){
 }
 function drawHoop(c){
   if (MG.kind!=="hoop" && !V.balls.length) return;
-  const x=1660, y=T.stripTop-36;
+  const x=1540, y=T.stripTop-36;
   c.fillStyle="#d5dee4";
   c.fillRect(x+36, y-8, 8, T.stripBot-y+20);
   c.fillStyle="#f4f7f8";
