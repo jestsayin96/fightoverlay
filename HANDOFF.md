@@ -309,7 +309,7 @@ requests on every load. Both the loops and the folder are gone; see LICENSE.
 ### Chat commands
 `!jump` `!dance` `!wave` `!sit` `!hat` `!color red` `!vstats`
 `!hug` `!attack` `!bomb` `!explode` `!slots`
-`!vboss` `!vroyale` `!vjoin` `!vbasketball` `!vshoot` `!vsoccer` `!vkick` `!vpoints` `!vshop` `!vbuy` (all commands carry the `v` prefix)
+`!vpoints` `!vshop` `!vbuy` (all commands carry the `v` prefix)
 `!leaderboard` `!avatar` `!hideavatar` `!lounge` `!war`
 `!mass dance` is moderator / broadcaster only.
 
@@ -460,5 +460,5 @@ came out of that, and they generalise to any second points-driven tool:
   ignored in silence - not logged, not toasted.
 - **One app per event.** `followMonster` defaults to 0 because another app owns
   follow alerts. The sub crown stays on: it is cosmetic and stacks fine.
-- **Nothing takes the screen over without a mod.** `!vroyale`, `!vbasketball` and `!vsoccer`
+- **Nothing takes the screen over without a mod.** Soccer, basketball, royale and duels (channel point rewards)
   each seize the whole strip, and the main view opens its own panes.

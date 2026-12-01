@@ -199,9 +199,9 @@ button:hover{filter:brightness(1.12)}
   <div class="card">
     <h1>JESTER'S VILLAGE — SETUP</h1>
     <p class="sub">Chat avatars need nothing but your channel name. Loyalty points,
-      slots, royale, basketball and soccer all run from chat. Follows and channel
+      slots run from chat; soccer, basketball, royale and duels are channel point rewards. Follows and channel
       points below are optional.</p>
-    <p class="sub cmds">!vdance !vhug name !vattack name !vbomb !vexplode · !vslots 10 · !vroyale !vjoin · !vbasketball !vshoot 5 (find the hidden sweet spot) · !vsoccer !vkick · !vpoints !vshop !vbuy crown · !vtop · !vavatar mage · !vmass dance (mods) · !vlounge !vwar</p>
+    <p class="sub cmds">!vdance !vhug name !vattack name !vbomb !vexplode · !vslots 10  · !vpoints !vshop !vbuy crown · !vtop · !vavatar mage · !vmass dance (mods) · !vlounge !vwar</p>
 
     <label for="f-chan">TWITCH CHANNEL</label>
     <input id="f-chan" placeholder="JestSayin96" autocomplete="off" spellcheck="false">
@@ -629,7 +629,7 @@ function mobLook(name){
 const V = { ents:[], props:[], boss:null, mobQ:[], logUntil:0, gateFlip:0,
             t:0, slain:0, lost:0,
             idleT:0, mobSeq:0, fx:[], shots:[], clouds:[], shake:0,
-            bombs:[], balls:[], cue:[],
+            bombs:[], cue:[],
             /* steered difficulty: see steerDifficulty */
             mobTough:1, lifeAvg:9, pairT:0,
             mobPower:1, downEma:0, downRate:0,
@@ -834,10 +834,10 @@ function findHero(name){ const k=name.toLowerCase();
   return V.ents.find(e=>e.alive && e.side===1 && e.key===k); }
 
 /* ---------- heroes: anyone who talks in chat ---------- */
-function joinHero(name, chatColor){
+function joinHero(name, chatColor, guest){
   let a = findHero(name);
-  if (a){ a.lastSeen = V.t; return a; }
-  if (heroes().length >= T.maxHeroes){
+  if (a){ if(!guest) a.lastSeen = V.t; return a; }
+  if (!guest && heroes().length >= T.maxHeroes){
     const q = heroes().sort((p,r)=>p.lastSeen-r.lastSeen)[0];
     if (q) retire(q);
   }
@@ -864,6 +864,7 @@ function joinHero(name, chatColor){
   a.abcd  = rnd(0.5, a.ab.cd*0.5);
   a.isNew = true;
   V.ents.push(a);
+  if (guest) return a;      /* a follower borrowed for a match: no welcome fanfare */
 
   /* ── FIRST-JOIN WELCOME ──
      A new hero gets a visible entrance so the streamer and chat notice
@@ -2288,6 +2289,14 @@ function step(dt){
     }
     e.stateT -= dt;
 
+    /* guests walk off screen once the game is done */
+    if (e.leaving){
+      e.face=-1; e.state="march"; e.moving=true; e.x -= T.march*dt; e.walk += T.march*dt*T.strideRad;
+      e.y = clamp(e.y, T.stripTop, T.stripBot);
+      if (e.x < -70){ e.alive=false; e.fading=V.t; }
+      continue;
+    }
+
     /* knocked down — topple first, then crawl off your own edge */
     if (e.state === "down"){
       if ((e.fallT||0) > 0){
@@ -2327,7 +2336,7 @@ function step(dt){
     }
 
     /* soccer players run on their own movement so both teams play by identical rules */
-    if (MG.kind==="soccer" && e.soc){ socMove(e,dt); continue; }
+    if ((MG.kind==="soccer" || MG.kind==="hoop") && e.soc){ socMove(e,dt); continue; }
 
     /* walk over to hug or smack someone, then resolve */
     if (e.intent && e.state!=="down"){
@@ -3922,7 +3931,6 @@ function render(){
   drawHoop(cx);
   drawSoccer(cx);
   drawBombs(cx);
-  drawBalls(cx);
   drawFx(cx);
   cx.restore();
   /* Demon King cutscene overlay — drawn LAST, on top of everything */
@@ -4026,11 +4034,9 @@ function hud(dt){
     label="LAST ONE STANDING   "+n+" LEFT";
   } else if (MG.kind==="duel" && MG.a && MG.b) label="DUEL   "+MG.a.name+"  VS  "+MG.b.name;
   else if (MG.kind==="hoop"){
-    const bits=Object.entries(MG.scores).sort((a,b)=>b[1]-a[1]).slice(0,3)
-      .map(([k,v])=>k+" "+v).join("    ");
-    label="BASKETBALL  "+Math.ceil(Math.max(0,MG.until-V.t))+"s"+(bits?"    "+bits:"");
+    label="BASKETBALL   HEROES "+MG.score.h+" – "+MG.score.m+" MONSTERS   "+fmtClock(MG.until-V.t);
   } else if (MG.kind==="soccer"){
-    label="SOCCER   HEROES "+MG.score.h+" – "+MG.score.m+" MONSTERS   "+Math.ceil(Math.max(0,MG.until-V.t))+"s";
+    label="SOCCER   HEROES "+MG.score.h+" – "+MG.score.m+" MONSTERS   "+fmtClock(MG.until-V.t);
   } else if (MG.pending) label=MG.pending.to.name+" — TYPE !ACCEPT";
   if (label){ mg.textContent=label; mg.classList.add("on"); }
   else mg.classList.remove("on");
@@ -4356,97 +4362,228 @@ function drawBombs(c){
     c.beginPath(); c.arc(b.x+7, b.y-44, 2.6, 0, 6.283); c.fill();
   }
 }
-function shootBall(e, aim){
-  /* the sweet spot is a hidden 2-8 that changes every round, and every
-     shot wobbles a little, so nobody can just type the same number */
-  const perfect = (MG.kind==="hoop" && MG.perfect) ? MG.perfect : 5;
-  const a = (aim==null || isNaN(aim)) ? (1+Math.random()*8) : aim;
-  const wob = (Math.random()+Math.random()+Math.random()-1.5) * 1.3;
-  const err = a - perfect + wob;
-  const hoopX=1540, hoopY=T.stripTop-36;
-  const tFlight=0.85, g=980;
-  const dx=hoopX-e.x, dy=hoopY-(e.y-36);
-  V.balls.push({
-    x:e.x+e.face*10, y:e.y-36,
-    vx: dx/tFlight + err*48,
-    vy: (dy - 0.5*g*tFlight*tFlight)/tFlight,
-    g, life:2.4, owner:e, scored:false, wasAbove:true,
-  });
-  e.state="wave"; e.stateT=0.55;
+function fmtClock(t){ t=Math.max(0,Math.ceil(t)); return Math.floor(t/60)+":"+String(t%60).padStart(2,"0"); }
+/* ---------------------------------------------------------------------
+   GUESTS AND TEAMS
+   Team games want full sides. Heroes who are in chat play; empty hero spots
+   are filled with followers (active or not), empty monster spots with fresh
+   monsters. Guests walk off the left edge when the game is over.
+   --------------------------------------------------------------------- */
+const TEAM_SIZE = 6;
+let FOLL = [];
+try{ FOLL = JSON.parse(localStorage.getItem("fo_followers")||"[]"); }catch(e){}
+function addFollower(n){
+  if (!n || FOLL.some(x=>x.toLowerCase()===n.toLowerCase())) return;
+  FOLL.push(n);
+  try{ localStorage.setItem("fo_followers", JSON.stringify(FOLL.slice(-600))); }catch(e){}
 }
-function stepBalls(dt){
-  const hoopX=1540, hoopY=T.stripTop-36;
-  for (const b of V.balls){
-    b.life -= dt;
-    b.vy += b.g*dt;
-    b.x += b.vx*dt;
-    b.y += b.vy*dt;
-    const above = b.y < hoopY;
-    if (b.wasAbove && !above && !b.scored && b.vy>0 && Math.abs(b.x-hoopX)<46){
-      b.scored = true;
-      if (b.owner && b.owner.key){
-        MG.scores[b.owner.key] = (MG.scores[b.owner.key]||0)+2;
-        if (b.owner.rec){ coinsOf(b.owner.rec); b.owner.rec.coins += 4; Save.put(); }
-        num(hoopX, hoopY-20, "+2", "#ffd166");
-        fx({k:"spark", x:hoopX, y:hoopY, col:"#ffd166", life:.55});
-        log([{t:b.owner.name,c:"c-l"},{t:" sinks it",c:"c-v"}]);
+async function fetchFollowers(){
+  if (!TW.bid) return;
+  let after=null;
+  for (let i=0;i<5;i++){
+    const p={broadcaster_id:TW.bid, first:100}; if (after) p.after=after;
+    const j=await helix("channels/followers", p);
+    for (const f of (j.data||[])) addFollower(f.user_name);
+    after = j.pagination && j.pagination.cursor;
+    if (!after) break;
+  }
+}
+const GUEST_FALLBACK = ["Squire","Peasant","Miller","Tanner","Cooper","Fletcher","Thatcher","Mason","Weaver","Brewer"];
+function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function makeGuest(name){
+  const a = joinHero(name, null, true);
+  a.guest = true; a.lastSeen = V.t+1e7; a.isNew = false;
+  a.x = T.heroGate - rnd(0,120);
+  return a;
+}
+function fillGuests(list, size){
+  const have = new Set(heroes().map(e=>e.name.toLowerCase()));
+  const pool = shuffle(FOLL.filter(n=>!have.has(n.toLowerCase())))
+    .concat(shuffle(GUEST_FALLBACK.filter(n=>!have.has(n.toLowerCase()))));
+  while (list.length<size && pool.length) list.push(makeGuest(pool.shift()));
+  return list;
+}
+function buildTeams(size, first){
+  const hs = heroes().filter(e=>e.state!=="down" && !e.isBoss && !e.guest && !e.rec?.hidden)
+    .sort((a,b)=>(a===first?-1:b===first?1:0) || a.id-b.id).slice(0,size);
+  fillGuests(hs, size);
+  const live = ()=>V.ents.filter(e=>e.alive && e.side===-1 && !e.isBoss && e.state!=="down");
+  for (let i=0; i<30 && live().length<size; i++) spawnMonster();
+  return {h:hs, m:live().slice(0,size)};
+}
+function dismissGuests(){
+  for (const e of V.ents) if (e.guest && e.alive && !e.leaving){
+    e.leaving=true; e.side=0; e.soc=null; e.ff=false; e.hp=e.maxHp; e.state="march"; e.stun=0;
+  }
+}
+function whenFree(fn, tries){
+  tries = tries==null ? 40 : tries;
+  if (!MG.kind && !(V.boss && V.boss.alive)){ fn(); return; }
+  if (tries>0) V.cue.push({at:V.t+6, fn:()=>whenFree(fn, tries-1)});    /* points are spent: wait for a gap, don't drop it */
+}
+
+/* ---------------------------------------------------------------------
+   BASKETBALL - heroes against monsters, a hoop at each end.
+   Someone carries the ball toward their hoop, the other side tries to
+   steal it, and they shoot from range. Misses bounce loose.
+   --------------------------------------------------------------------- */
+const HP = { L:430, R:1490 };
+const hoopTop = ()=>T.stripTop-36;
+function startHoop(by){
+  if (MG.kind){ log([{t:"A minigame is already running",c:"c-v"}]); return; }
+  if (V.boss && V.boss.alive) return;
+  const first = by ? findHero(by) : null;
+  const tm = buildTeams(TEAM_SIZE, first);
+  if (!tm.h.length){ log([{t:"No heroes to field a team",c:"c-v"}]); return; }
+  MG.kind="hoop"; MG.until=V.t+HOOP_LEN; MG.score={h:0,m:0}; MG.team=tm;
+  MG.freezeUntil=V.t+2.2;
+  tm.h.forEach(e=>e.soc="h"); tm.m.forEach(e=>e.soc="m");
+  V.bb = {x:(SOC.L+SOC.R)/2, y:socMidY(), z:0, holder:null, shot:null, pref:null, prefUntil:0, heldT:0, stealCd:0, noGrab:0};
+  socKickoff();
+  toast("BASKETBALL — HEROES VS MONSTERS", "var(--loot)");
+  log([{t:"BASKETBALL",c:"c-l"},{t:" — heroes vs monsters, a hoop at each end",c:"c-v"}]);
+}
+function hoopGoal(e){
+  const b = V.bb;
+  if (!b || !e.soc) return {x:120+(e.id%6)*30, y:T.stripTop+8+(e.id%4)*14};
+  const mine = e.soc, atk = mine==="h" ? 1 : -1;
+  const hx = mine==="h" ? HP.R : HP.L, own = mine==="h" ? HP.L : HP.R;
+  const mates = (mine==="h"?MG.team.h:MG.team.m).filter(o=>o.alive && o.state!=="down");
+  const midY = socMidY();
+  if (b.holder===e) return {x:hx-atk*(240+(e.id%3)*50), y:midY+((e.id%3)-1)*14};
+  if (b.holder && b.holder.soc===mine){
+    const k = mates.filter(o=>o!==b.holder).indexOf(e);
+    if (k<2) return {x:hx-atk*(340+k*100), y:midY+(k?20:-20)};
+    return {x:b.holder.x-atk*(50+k*40), y:midY+((k%3)-1)*16};
+  }
+  if (b.holder){
+    const order = mates.slice().sort((p,q)=>Math.abs(p.x-b.holder.x)-Math.abs(q.x-b.holder.x));
+    if (order.indexOf(e)<2) return {x:b.holder.x-atk*20, y:b.holder.y+(order.indexOf(e)?10:-10)};
+    return {x:own+atk*clamp(Math.abs(b.holder.x-own)*0.5,120,520), y:midY+((e.id%3)-1)*18};
+  }
+  const order = mates.slice().sort((p,q)=>Math.abs(p.x-b.x)-Math.abs(q.x-b.x));
+  if (order.indexOf(e)<2) return {x:b.x, y:b.y};
+  return {x:own+atk*clamp(Math.abs(b.x-own)*0.55,120,520), y:midY+((e.id%3)-1)*18};
+}
+function hoopScored(shot){
+  const side = shot.shooter.soc;
+  MG.score[side]+=shot.pts;
+  const hx = shot.hx;
+  num(hx, hoopTop()-24, "+"+shot.pts, "#ffd166");
+  fx({k:"spark", x:hx, y:hoopTop(), col:"#ffd166", life:.6});
+  log([{t:shot.shooter.name,c:side==="h"?"c-l":"c-t"},{t:" sinks a "+(shot.pts===3?"three":"basket")+" · "+MG.score.h+" – "+MG.score.m,c:"c-v"}]);
+  if (shot.shooter.alive){ shot.shooter.state="dance"; shot.shooter.stateT=1.1; }
+  const b=V.bb;
+  b.shot=null; b.holder=null; b.x=(SOC.L+SOC.R)/2; b.y=socMidY(); b.z=0;
+  b.pref = side==="h" ? "m" : "h"; b.prefUntil=V.t+3.5; b.noGrab=V.t+1.4;
+  MG.freezeUntil=V.t+1.4;
+  socKickoff();
+}
+function stepHoop(dt){
+  const b = V.bb; if (!b || V.t<MG.freezeUntil) return;
+  const foesOf = e => (e.soc==="h"?MG.team.m:MG.team.h).filter(o=>o.alive && o.state!=="down");
+  if (b.shot){
+    const s = b.shot; s.t += dt;
+    const u = Math.min(1, s.t/s.T);
+    b.x = s.sx + (s.hx-s.sx)*u;
+    b.y = s.sy + (socMidY()-s.sy)*u;
+    const zH = b.y - hoopTop();
+    b.z = 34 + (zH-34)*u + 4*72*u*(1-u);
+    if (u>=1){
+      if (s.make){ hoopScored(s); return; }
+      const atk = s.shooter.soc==="h" ? 1 : -1;
+      b.shot=null; b.x = s.hx - atk*(30+Math.random()*150); b.y = socMidY()+(Math.random()-0.5)*40; b.z=0;
+      b.noGrab = V.t+0.35;
+    }
+    return;
+  }
+  if (b.holder){
+    const h = b.holder;
+    if (!h.alive || h.state==="down"){ b.holder=null; b.noGrab=V.t+0.3; return; }
+    b.heldT += dt;
+    b.x = h.x + h.face*12; b.y = h.y; b.z = 28;
+    const foes = foesOf(h);
+    const behind = MG.score[h.soc==="h"?"m":"h"]-MG.score[h.soc];
+    /* steal: a defender on top of the carrier gets a swipe */
+    if (V.t>b.stealCd){
+      const d = foes.find(o=>Math.abs(o.x-h.x)<36 && Math.abs(o.y-h.y)<20);
+      if (d && Math.random() < dt*(0.85 + 0.12*clamp(-behind,0,4))){
+        b.holder=d; b.heldT=0; b.stealCd=V.t+0.8; d.face=d.soc==="h"?1:-1; d.state="wave"; d.stateT=0.25;
+        fx({k:"spark", x:d.x, y:d.y-30, col:"#ffffff", life:.3});
+        return;
       }
     }
-    if (b.wasAbove && !above && !b.scored && b.vy>0 && Math.abs(b.x-hoopX)>=46 && !b.hinted){
-      b.hinted = true;
-      if (b.owner && b.owner.name && MG.kind==="hoop")
-        log([{t:b.owner.name,c:"c-l"},{t:b.x<hoopX ? " fell short · aim higher" : " flew long · aim lower",c:"c-v"}]);
+    const hx = h.soc==="h" ? HP.R : HP.L, atk = h.soc==="h" ? 1 : -1;
+    const dist = Math.abs(hx-h.x);
+    if ((dist<430 && b.heldT>0.8) || b.heldT>7){
+      const guarded = foes.some(o=>Math.abs(o.x-h.x)<60 && Math.abs(o.y-h.y)<28);
+      const pm = 0.36 + (dist<300?0.12:0) - (guarded?0.1:0) + 0.04*clamp(behind,0,4);
+      b.shot = {shooter:h, sx:b.x, sy:h.y, t:0, T:0.95, hx, pts:dist>360?3:2, make:Math.random()<pm};
+      b.holder=null; h.state="wave"; h.stateT=0.5; h.face=atk;
     }
-    b.wasAbove = b.y < hoopY;
-    if (b.y > T.stripBot+40) b.life = 0;
+    return;
   }
-  V.balls = V.balls.filter(b=>b.life>0);
+  /* loose ball: first player to reach it picks it up */
+  if (V.t<b.noGrab) return;
+  const all = MG.team.h.concat(MG.team.m).filter(e=>e.alive && e.state!=="down");
+  let best=null, bd=1e9;
+  for (const e of all){
+    if (b.pref && V.t<b.prefUntil && e.soc!==b.pref) continue;
+    const d = Math.abs(e.x-b.x)+Math.abs(e.y-b.y)*1.5 + Math.random()*6;
+    if (Math.abs(e.x-b.x)<30 && Math.abs(e.y-b.y)<20 && d<bd){ bd=d; best=e; }
+  }
+  if (best){ b.holder=best; b.heldT=0; b.stealCd=V.t+0.5; b.pref=null; }
 }
 function drawHoop(c){
-  if (MG.kind!=="hoop" && !V.balls.length) return;
-  const x=1540, y=T.stripTop-36;
-  c.fillStyle="#d5dee4";
-  c.fillRect(x+36, y-8, 8, T.stripBot-y+20);
-  c.fillStyle="#f4f7f8";
-  c.fillRect(x+18, y-52, 34, 26);
-  c.strokeStyle="#1c2428"; c.lineWidth=2;
-  c.strokeRect(x+18, y-52, 34, 26);
-  c.strokeStyle="#ff7a18"; c.lineWidth=4;
-  c.beginPath(); c.ellipse(x, y, 28, 9, 0, 0, 6.283); c.stroke();
-  c.strokeStyle="rgba(255,122,24,.45)"; c.lineWidth=1.5;
-  for (let i=0;i<4;i++){
-    c.beginPath();
-    c.moveTo(x-18+i*12, y);
-    c.lineTo(x, y+18);
-    c.stroke();
+  if (MG.kind!=="hoop" || !V.bb) return;
+  const y=hoopTop();
+  for (const [x,s] of [[HP.R,1],[HP.L,-1]]){
+    c.save(); c.translate(x,0); c.scale(s,1);
+    c.fillStyle="#d5dee4"; c.fillRect(36, y-8, 8, T.stripBot-y+20);
+    c.fillStyle="#f4f7f8"; c.fillRect(18, y-52, 34, 26);
+    c.strokeStyle="#1c2428"; c.lineWidth=2; c.strokeRect(18, y-52, 34, 26);
+    c.strokeStyle="#ff7a18"; c.lineWidth=4;
+    c.beginPath(); c.ellipse(0, y, 28, 9, 0, 0, 6.283); c.stroke();
+    c.strokeStyle="rgba(255,122,24,.45)"; c.lineWidth=1.5;
+    for (let i=0;i<4;i++){ c.beginPath(); c.moveTo(-18+i*12, y); c.lineTo(0, y+18); c.stroke(); }
+    c.restore();
   }
+  const b=V.bb, bx=Math.round(b.x), by=Math.round(b.y), bz=Math.round(b.z);
+  c.save(); c.imageSmoothingEnabled=false;
+  c.fillStyle="rgba(0,0,0,.35)"; c.fillRect(bx-7, by-1, 14, 4);
+  const y0=by-8-bz;
+  c.fillStyle="#1a120c"; c.fillRect(bx-8,y0-7,16,14); c.fillRect(bx-7,y0-8,14,16);
+  c.fillStyle="#ff7a18"; c.fillRect(bx-7,y0-6,14,12); c.fillRect(bx-6,y0-7,12,14);
+  c.fillStyle="#1a120c"; c.fillRect(bx-1,y0-7,2,14); c.fillRect(bx-7,y0-1,14,2);
+  c.fillStyle="#ffa04d"; c.fillRect(bx-5,y0-5,3,3);
+  c.restore();
 }
 
 /* ---------------------------------------------------------------------
    SOCCER - heroes against monsters, a goal at each end.
-   Mods start it. Up to six a side take the pitch; !vkick puts a viewer's
-   hero on the team and charges their next kick. Nothing fights while it
-   runs - the horde's attention is the ball.
+   A channel point reward starts it. Six a side take the pitch: heroes in chat
+   first, followers fill the rest, monsters fill theirs. Nothing fights while
+   it runs - the horde's attention is the ball.
    --------------------------------------------------------------------- */
 const SOC = { L:330, R:1610 };
 const SOC_RB = 38;       /* the pitch leans toward whoever is behind */
 const socMidY = ()=>(T.stripTop+T.stripBot)/2;
-function startSoccer(){
+function startSoccer(by){
   if (MG.kind){ log([{t:"A minigame is already running",c:"c-v"}]); return; }
-  if (V.boss && V.boss.alive){ log([{t:"Not while a boss is up",c:"c-v"}]); return; }
-  const hs = heroes().filter(e=>e.state!=="down" && !e.isBoss && !e.rec?.hidden).sort((a,b)=>a.id-b.id).slice(0,6);
-  if (!hs.length){ log([{t:"No heroes to field a team",c:"c-v"}]); return; }
-  const mobs = ()=>V.ents.filter(e=>e.alive && e.side!==1 && !e.isBoss && e.state!=="down");
-  for (let i=0; i<12 && mobs().length<hs.length; i++) spawnMonster();
-  const ms = mobs().slice(0,hs.length);      /* same numbers on both sides */
-  MG.kind="soccer"; MG.until=V.t+SOCCER_LEN; MG.score={h:0,m:0}; MG.team={h:hs, m:ms};
+  if (V.boss && V.boss.alive) return;
+  const first = by ? findHero(by) : null;
+  const tm = buildTeams(TEAM_SIZE, first);
+  if (!tm.h.length){ log([{t:"No heroes to field a team",c:"c-v"}]); return; }
+  const hs=tm.h, ms=tm.m;
+  MG.kind="soccer"; MG.until=V.t+SOCCER_LEN; MG.score={h:0,m:0}; MG.team=tm;
   MG.freezeUntil = V.t+2.2; MG.tilt = Math.random()*2-1;
   for (const e of hs) e.soc="h";
   for (const e of ms) e.soc="m";
+  if (first) first.kickBoost = V.t+8;
   V.sball = {x:(SOC.L+SOC.R)/2, y:socMidY(), vx:0, vy:0, z:0, vz:0, last:null};
   socKickoff();
   toast("SOCCER — HEROES VS MONSTERS", "var(--loot)");
-  log([{t:"SOCCER",c:"c-l"},{t:" — heroes vs monsters · !vkick to join and power up your kick",c:"c-v"}]);
+  log([{t:"SOCCER",c:"c-l"},{t:" — heroes vs monsters, a goal at each end",c:"c-v"}]);
 }
 function socKickoff(){
   const mx=(SOC.L+SOC.R)/2;
@@ -4467,13 +4604,13 @@ function socMove(e,dt){
     return;
   }
   if (e.cast>0) e.cast-=dt;
-  const g = soccerGoal(e), dx=g.x-e.x, dy=g.y-e.y, sp=T.march*1.7;
+  const g = MG.kind==="hoop" ? hoopGoal(e) : soccerGoal(e), dx=g.x-e.x, dy=g.y-e.y, sp=T.march*1.7;
   if (Math.abs(dx)>5 || Math.abs(dy)>3){
     const mvx=clamp(dx,-sp*dt,sp*dt), mvy=clamp(dy,-sp*0.7*dt,sp*0.7*dt);
     e.x+=mvx; e.y+=mvy; e.walk+=Math.hypot(mvx,mvy)*T.strideRad;
     if (Math.abs(dx)>4) e.face=Math.sign(dx);
     e.moving=true; e.state="march";
-  } else { e.state="hold"; const b=V.sball; if (b) e.face=Math.sign(b.x-e.x)||e.face; }
+  } else { e.state="hold"; const b=V.sball||V.bb; if (b) e.face=Math.sign(b.x-e.x)||e.face; }
   e.y=clamp(e.y,T.stripTop,T.stripBot);
   unpile(e,dt);
 }
@@ -4542,7 +4679,7 @@ function stepSoccer(dt){
 function endSoccer(){
   const h=MG.score.h, m=MG.score.m;
   if (h>m){
-    for (const e of MG.team.h){ if (e.rec){ coinsOf(e.rec); e.rec.coins += 25; num(e.x, e.y-96, "+25", "#ffd166"); } }
+    for (const e of MG.team.h){ if (e.rec && !e.guest){ coinsOf(e.rec); e.rec.coins += 25; num(e.x, e.y-96, "+25", "#ffd166"); } }
     Save.put();
     toast("HEROES WIN  "+h+" – "+m, "var(--loot)");
     log([{t:"Heroes win the match "+h+" – "+m+" · +25 pts each",c:"c-l"}]);
@@ -4581,18 +4718,10 @@ function drawSoccer(c){
   c.restore();
 }
 
-function drawBalls(c){
-  for (const b of V.balls){
-    c.fillStyle="#ff7a18";
-    c.beginPath(); c.arc(b.x, b.y, 8, 0, 6.283); c.fill();
-    c.strokeStyle="#1a120c"; c.lineWidth=1.4;
-    c.beginPath(); c.arc(b.x, b.y, 8, 0.4, 2.4); c.stroke();
-    c.beginPath(); c.moveTo(b.x-7, b.y); c.lineTo(b.x+7, b.y); c.stroke();
-  }
-}
 function clearMG(){
   for (const e of V.ents){ e.ff = false; e.soc = null; if (e._rmax){ e.maxHp=e._rmax; e.hp=Math.min(e.hp,e.maxHp); e._rmax=0; } }
-  V.sball = null;
+  V.sball = null; V.bb = null;
+  dismissGuests();
   MG.kind=null; MG.a=MG.b=null; MG.wager=0; MG.pending=null;
   MG.roster=[]; MG.scores={}; MG.prize=80;
 }
@@ -4600,8 +4729,8 @@ function endMG(winner, label){
   const kind = MG.kind;
   let pot = 0;
   if (MG.wager>0) pot = MG.wager*2;
-  else if (kind==="royale" || kind==="hoop") pot = MG.prize||0;
-  if (winner && winner.rec && pot){
+  else if (kind==="royale") pot = MG.prize||0;
+  if (winner && winner.rec && pot && !winner.guest){
     coinsOf(winner.rec);
     winner.rec.coins += pot;
     Save.put();
@@ -4643,11 +4772,15 @@ function beginDuel(a, b, wager){
   log([{t:"DUEL",c:"c-h"},{t:" "+a.name+" vs "+b.name,c:"c-v"}]);
 }
 const ROYALE_LEN=420, ROYALE_HP=6, HOOP_LEN=360, SOCCER_LEN=480;
-function startRoyale(){
+function startRoyale(by){
   if (MG.kind){ log([{t:"A minigame is already running",c:"c-v"}]); return; }
-  MG.kind="royale-join"; MG.until=V.t+30; MG.roster=[]; MG.prize=80;
-  toast("BATTLE ROYALE — !JOIN", "var(--horde)");
-  log([{t:"BATTLE ROYALE",c:"c-h"},{t:" — type !vjoin   (30s)",c:"c-v"}]);
+  if (V.boss && V.boss.alive) return;
+  const roster = heroes().filter(e=>e.state!=="down" && !e.isBoss && !e.guest && !e.rec?.hidden).slice(0,10);
+  fillGuests(roster, TEAM_SIZE);
+  MG.roster = roster; MG.prize = 80;
+  toast("BATTLE ROYALE", "var(--horde)");
+  log([{t:"BATTLE ROYALE",c:"c-h"},{t:" — everyone in the village fights, last one standing wins",c:"c-v"}]);
+  beginRoyale();
 }
 function beginRoyale(){
   const roster = MG.roster.filter(e=>e && e.alive && e.state!=="down");
@@ -4663,13 +4796,6 @@ function beginRoyale(){
     e.y = i%2 ? T.stripTop+30 : T.stripBot-16;
   });
   toast("LAST ONE STANDING", "var(--horde)");
-}
-function startHoop(){
-  if (MG.kind){ log([{t:"A minigame is already running",c:"c-v"}]); return; }
-  MG.kind="hoop"; MG.until=V.t+HOOP_LEN; MG.scores={}; MG.prize=50;
-  MG.perfect = 2 + Math.floor(Math.random()*7);          /* hidden sweet spot, 2-8 */
-  toast("BASKETBALL — !SHOOT", "var(--loot)");
-  log([{t:"BASKETBALL",c:"c-l"},{t:" — !vshoot 1 to 9 · the sweet spot is hidden, read the misses",c:"c-v"}]);
 }
 function doSlots(e, wager){
   if (!e || !e.rec) return;
@@ -4779,8 +4905,7 @@ const CMD_NAMES = new Set([
   "hug","attack","slap","punch","bomb","explode","hideavatar","hide",
   "points","coins","gold","give","shop","buy","top","lb","leaderboard",
   "avatar","class","random","slots","slot",
-  "royale","br","join","basketball","hoop","shoot","soccer","football","kick",
-  "lounge","hangout","chill","war","fight","village",
+    "lounge","hangout","chill","war","fight","village",
   "mass","8ball","roll","log","battlelog","feed","commands","help","who","me",
 ]);
 
@@ -4871,55 +4996,6 @@ function runCmd(a, c, rest, tags){
     return;
   }
   if (c==="slots" || c==="slot"){ doSlots(a, parseInt(arg0,10)||10); return; }
-  /* Mods only. Both of these take the whole strip over for their duration,
-     and the main view on this channel opens its own spotlight panes - two
-     takeovers at once is a mess on screen. */
-  if (c==="royale" || c==="br"){
-    if (!privileged(a.name, tags) && !tags.forceMod){
-      log([{t:"A royale is started by the mods",c:"c-v"}]); return; }
-    startRoyale(); return; }
-  if (c==="join"){
-    if (MG.kind==="royale-join"){
-      if (!MG.roster.includes(a)){
-        MG.roster.push(a); a.state="wave"; a.stateT=1.1;
-        log([{t:a.name,c:"c-t"},{t:" joined the royale",c:"c-v"}]);
-      }
-      return;
-    }
-    if (V.boss && V.boss.alive){
-      a.x = Math.min(a.x, T.heroHold);
-      a.hp = a.maxHp;
-      toast(a.name+" JOINS", "var(--teal)");
-      return;
-    }
-    log([{t:"Nothing to join",c:"c-v"}]);
-    return;
-  }
-  if (c==="basketball" || c==="hoop"){
-    if (!privileged(a.name, tags) && !tags.forceMod){
-      log([{t:"Hoops is started by the mods",c:"c-v"}]); return; }
-    startHoop(); return; }
-  if (c==="soccer" || c==="football"){
-    if (!privileged(a.name, tags) && !tags.forceMod){
-      log([{t:"Soccer is started by the mods",c:"c-v"}]); return; }
-    startSoccer(); return; }
-  if (c==="kick"){
-    if (MG.kind!=="soccer"){ log([{t:"No match on — !vsoccer",c:"c-v"}]); return; }
-    if (a.soc!=="h"){
-      if (MG.team.h.length>=8){ log([{t:"The heroes' bench is full",c:"c-v"}]); return; }
-      MG.team.h.push(a); a.soc="h";
-      log([{t:a.name,c:"c-l"},{t:" jumps onto the pitch",c:"c-v"}]);
-    }
-    a.kickBoost = V.t+6;
-    log([{t:a.name,c:"c-l"},{t:" winds up a big kick",c:"c-v"}]);
-    return;
-  }
-  if (c==="shoot"){
-    if (MG.kind!=="hoop"){ log([{t:"No hoop up — !vbasketball",c:"c-v"}]); return; }
-    const n=parseInt(arg0,10);
-    shootBall(a, isNaN(n)?null:clamp(n,1,9));
-    return;
-  }
   if (c==="lounge" || c==="hangout" || c==="chill"){ setScene("lounge"); return; }
   if (c==="war" || c==="fight" || c==="village"){ setScene("war"); return; }
   if (c==="mass"){
@@ -4963,7 +5039,7 @@ function runCmd(a, c, rest, tags){
     log([{t:"!vshop !vbuy crown !vpoints !vtop !vslots 10",c:"c-v"}]);
     log([{t:"!vstats !vroll 2d6 !v8ball !vlog",c:"c-v"}]);
     log([{t:"!vavatar mage !vcolor red !vhat !vhideavatar !vlounge !vwar",c:"c-v"}]);
-    log([{t:"!vroyale !vbasketball !vsoccer — broadcaster and mods · !vkick joins the match",c:"c-b"}]);
+    log([{t:"Soccer, basketball, royale and duels are channel point rewards",c:"c-b"}]);
     toast("COMMANDS IN THE LOG ↓", "var(--teal)", 6);
     showLog();
   }
@@ -4971,7 +5047,6 @@ function runCmd(a, c, rest, tags){
 function stepSocial(){
   const dt = arguments[0];
   stepBombs(dt);
-  stepBalls(dt);
   if (slotShow && V.t>slotShow.until) slotShow=null;
   if (MG.pending && V.t>MG.pending.until){
     log([{t:MG.pending.to.name,c:"c-h"},{t:" let the duel expire",c:"c-v"}]);
@@ -4991,11 +5066,9 @@ function stepSocial(){
   } else if (MG.kind==="soccer"){
     stepSoccer(dt);
     if (V.t>=MG.until) endSoccer();
-  } else if (MG.kind==="hoop" && V.t>=MG.until){
-    let best=null, bs=-1;
-    for (const k in MG.scores) if (MG.scores[k]>bs){ bs=MG.scores[k]; best=k; }
-    const w = best && V.ents.find(e=>e.key===best && e.alive);
-    endMG(bs>0 ? w : null, bs>0 ? "the hoop" : "no baskets");
+  } else if (MG.kind==="hoop"){
+    stepHoop(dt);
+    if (V.t>=MG.until) endSoccer();
   }
 }
 function stepCue(){
@@ -5077,6 +5150,7 @@ const Game = {
      two reactions to one follow is noise. The sub crown stays on - it is
      cosmetic and sits happily alongside another app's sub moment. */
   follow(name){
+    addFollower(name);
     if(!T.followMonster) return;
     spawnMonster(name);
     log([{t:name,c:"c-h"},{t:" followed — joins the monsters",c:"c-v"}]);
@@ -5106,6 +5180,9 @@ const Game = {
     if(act_===null) return;
     SCENE = "war";
     switch(act_){
+      case "soccer":     joinHero(name); whenFree(()=>startSoccer(name)); break;
+      case "basketball": joinHero(name); whenFree(()=>startHoop(name)); break;
+      case "royale":     joinHero(name); whenFree(()=>startRoyale(name)); break;
       case "boss":  spawnBoss(name); break;
       case "mob":   spawnMonster(name,{tough:30}); break;
       case "loot":  dropLoot(name); break;
@@ -5235,12 +5312,13 @@ const Game = {
         spawnDemonKing(name);
         break;
       case "duel":{
-        /* Pick the redeemer's hero and pit them against the strongest monster */
-        const a = V.ents.find(e=>e.alive && e.side===1 && e.name.toLowerCase()===name.toLowerCase());
-        const b = V.ents.filter(e=>e.alive && e.side===-1).sort((x,y)=>y.hp-x.hp)[0];
-        if(a && b){
-          toast("⚔️ "+name+" VS "+b.name+"! DUEL!", "#ffb224", 5);
-        }
+        /* the redeemer's hero against the strongest monster on the field */
+        const me = joinHero(name);
+        whenFree(()=>{
+          let foe = V.ents.filter(e=>e.alive && e.side===-1 && !e.isBoss && e.state!=="down").sort((x,y)=>y.hp-x.hp)[0];
+          if (!foe){ spawnMonster(); foe = V.ents.filter(e=>e.alive && e.side===-1 && !e.isBoss)[0]; }
+          if (me && foe) beginDuel(me, foe, 0);
+        });
         break; }
     }
   },
@@ -5268,6 +5346,11 @@ const TW={ws:null,session:null,bid:null,ready:false,retry:0};
 /* An allowlist, not a classifier. A reward whose title matches none of
    these belongs to something else on the channel and is ignored. */
 const REWARDS=[
+  /* minigames first: their titles often contain words (monsters, fight) the generic rules would grab */
+  {re:/soccer|football|kick.?off/, act:"soccer"},
+  {re:/basketball|hoops?\b|dunk/, act:"basketball"},
+  {re:/royale|last.?(one|man|hero).?standing/, act:"royale"},
+  {re:/duel|pvp|1v1/, act:"duel"},
   /* Specific patterns MUST come before the generic boss/loot ones, or
      "Mega Boss" fires a plain Boss and "Loot Rain" a single chest. */
   {re:/mega.?boss|world.?boss|demon.?lord/, act:"megaboss"},
@@ -5320,6 +5403,7 @@ async function eventsubConnect(){
     } else TW.bid=vd.user_id;
     if(!TW.bid) throw new Error("channel not found");
     esOpen("wss://eventsub.wss.twitch.tv/ws?keepalive_timeout_seconds=30");
+    fetchFollowers().catch(()=>{});      /* the guest pool for team games */
   }catch(e){ statEvents("Follows/points OFF - "+e.message,true); }
 }
 function esOpen(url){
@@ -5438,20 +5522,15 @@ addEventListener("message", (ev)=>{
   }
   else if (d.cmd==="royale"){
     clearMG();
-    if (heroes().length<4) for (let i=0;i<6;i++) Game.chat(FAKE[i], "yo");
     startRoyale();
-    V.cue.push({at:V.t+0.6, fn(){
-      if (MG.kind!=="royale-join") return;
-      for (const h of heroes()) if (!MG.roster.includes(h)) MG.roster.push(h);
-    }});
   }
   else if (d.cmd==="hoop"){
     clearMG();
-    if (heroes().length<3) for (let i=0;i<5;i++) Game.chat(FAKE[i], "yo");
     startHoop();
-    V.cue.push({at:V.t+0.7, fn(){
-      heroes().forEach((e,i)=>shootBall(e, i%2?5:4));
-    }});
+  }
+  else if (d.cmd==="soccer"){
+    clearMG();
+    startSoccer();
   }
 });
 
