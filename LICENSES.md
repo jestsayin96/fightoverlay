@@ -61,11 +61,13 @@ party.
 | `sprites/lich/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Regular boss "lich". |
 | `sprites/minotaur/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Regular boss "minotaur". |
 | `sprites/hydra/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Mega boss "hydra". |
+| `sprites/deathknight/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Mega boss "deathknight". |
 | `sprites/bigzombie/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | 56x56 art exported at 2x -> 112x112 cells, feet at (58,102), 88px tall. 2/4/7/4 frames. Replaced the placeholder big zombie boss. All three bosses are now original. |
 | `sprites/dragon/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Regular boss "dragon". |
 | `sprites/lich/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Regular boss "lich". |
 | `sprites/minotaur/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Regular boss "minotaur". |
 | `sprites/hydra/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Mega boss "hydra". |
+| `sprites/deathknight/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Mega boss "deathknight". |
 
 This art carries **no upstream license at all** — there is no author above the
 copyright holder to credit, ask, or share with. That means the copyright
@@ -134,3 +136,4 @@ third-party libraries are bundled or loaded at runtime.
 | `sprites/lich/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Regular boss "lich". |
 | `sprites/minotaur/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Regular boss "minotaur". |
 | `sprites/hydra/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Mega boss "hydra". |
+| `sprites/deathknight/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Mega boss "deathknight". |
