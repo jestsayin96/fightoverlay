@@ -151,11 +151,11 @@ transmit its own source in order to render. Neither is a licence.
 **You may not** sell it, redistribute it, host a public copy, extract or re-draw its
 artwork for another project, or train a model on it.
 
-All 21 characters in `sprites/` are original works drawn for this project — no stock, no
-asset packs, no CC0. Each is separately copyrightable and infringement is assessed **per
-work**. The commit history timestamps every sprite from its first pixel, so authorship
-is not arguable. Infringing copies are met with DMCA notices to the host, the storefront
-and the payment processor.
+The characters, effects and castles in `sprites/` were made for this project. A few files
+(19 loot icons, 30 unused monster sprites) are third-party CC0 and are **not** claimed -
+[LICENSES.md](LICENSES.md) lists exactly which. The commit history timestamps how each
+sprite and line of code was made. Infringing copies are met with DMCA notices to the
+host, the storefront and the payment processor.
 
 **Permission is available and often granted to anyone who asks first** — open an
 [issue](https://github.com/jestsayin96/fightoverlay/issues). Asking costs you a message.

@@ -17,12 +17,14 @@ Every file in this repository is the exclusive property of the copyright
 holder, including but not limited to:
 
   (a) the overlay source code, in whole and in any part;
-  (b) every character sprite, animation frame and palette in sprites/ -
-      fifty-six original characters, each an independently copyrightable
-      work drawn specifically for this project. No asset here is stock,
-      public domain, CC0, AI-generated from a third-party set, or licensed
-      from anyone. There is no third-party credit in LICENSES.md because
-      there is no third party;
+  (b) every character sprite, animation frame, effect sheet, castle and
+      palette that LICENSES.md lists as original to this project -
+      fifty-six characters plus the effects and bases, created
+      specifically for this project;
+  (b2) EXCEPT the few third-party CC0 (public domain) files that
+      LICENSES.md lists by name (loot icons and an unused monster pack).
+      Those carry no rights of mine and no restrictions either; they are
+      listed so nobody mistakes them for my work;
   (c) the names "Jester's Village", "JestSayin96" and "The Jester's Court",
       together with all associated branding and trade dress.
 
@@ -81,14 +83,9 @@ infringer's profits, actual damages, and - where the work is registered -
 statutory damages of up to $150,000 per work willfully infringed, plus
 costs and attorney's fees under 17 U.S.C. § 505.
 
-Note the words "per work" in section 1(b). The fifty-six characters are
-not one asset.
-
-Infringement is easy to prove here and hard to argue away. This repository
-carries a complete, timestamped commit history recording every sprite from
-its first pixel, and the artwork is original rather than adapted - there is
-no prior art to hide behind and no "we both used the same asset pack"
-defence available.
+This repository carries a complete, timestamped commit history recording
+how every sprite and every line of code came to be, which is strong
+evidence of who made what, and when.
 
                        5. ANYTHING NOT LISTED IN SECTION 2
 
