@@ -150,3 +150,4 @@ third-party libraries are bundled or loaded at runtime.
 | `sprites/{shade,golem,serpent,gargoyle}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | monster redraw batch 6 |
 | `sprites/{worm,flamesprite,iceelem,scarecrow,mimic}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | monster redraw batch 7 |
 | `sprites/sc_{goblin,golem,mushroom,slime}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | monster redraw batch 8; replaces the earlier CC0 SpriteCanvas variants |
+| `sprites/scorpion/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | scorpion redraw |
