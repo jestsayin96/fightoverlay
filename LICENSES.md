@@ -118,3 +118,5 @@ third-party libraries are bundled or loaded at runtime.
 - **Generated** — fine to use, see the caveat above.
 - **Commissioned** — get a written assignment of rights, not just a license.
 | `sprites/demonking/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | 64x64 art exported at 2x -> 128x128 cells, feet at (64,122). 2/4/7/4 frames, composed from separately drawn wings, arms, legs and torso. Used only by the Demon King. |
+| `sprites/ogre/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline as the Demon King. Regular boss "ogre". |
+| `sprites/demon/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Same 128x128 part-based pipeline. Regular boss "demon" (red devil with trident). |
