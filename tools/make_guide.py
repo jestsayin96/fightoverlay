@@ -100,9 +100,25 @@ story.append(Paragraph(
 
 rewards_data = [
     ["Reward Name", "Cost", "What It Does", "Cooldown"],
-    ["Summon the Boss", "1000+", "Spawns a boss for the village to fight", "Yes (5 min)"],
-    ["Loot Chest / Treasure Drop", "300+", "Drops a loot chest", "No"],
-    ["Spawn a Monster", "500+", "Spawns a tough monster", "No"],
+    ["Drop Loot", "250", "Drops a loot chest", "No"],
+    ["Spawn a Monster", "300", "Spawns a monster", "No"],
+    ["Fireworks", "300", "Fireworks over the village", "No"],
+    ["Duel", "400", "Redeemer's hero duels the strongest monster (1 min)", "No"],
+    ["Soccer Match", "500", "6-a-side heroes vs monsters, 8 min; followers fill empty spots", "No"],
+    ["Basketball Game", "500", "6-a-side heroes vs monsters, 6 min; followers fill empty spots", "No"],
+    ["Battle Royale", "500", "Everyone fights, last one standing wins (about 6 min)", "No"],
+    ["Earthquake", "600", "Shakes the field", "No"],
+    ["Heal All", "800", "Heals every hero", "No"],
+    ["Summon the Boss", "1000", "Spawns a boss", "No"],
+    ["Blizzard", "1000", "Ice storm", "No"],
+    ["Level Up", "1000", "Levels up the redeemer's hero", "No"],
+    ["Lightning Storm", "1200", "Lightning hits the monsters", "No"],
+    ["Buff All", "1200", "Buffs every hero", "No"],
+    ["Meteor Shower", "1500", "Meteors rain down", "No"],
+    ["Loot Rain", "1500", "Loot rains from the sky", "No"],
+    ["Mega Boss", "2000", "Spawns the Mega Boss", "No"],
+    ["Nuke", "3000", "Wipes the field", "No"],
+    ["Demon King", "5000", "Summons the Demon King", "No"],
 ]
 t = Table(rewards_data, colWidths=[1.8*inch, 0.7*inch, 2.8*inch, 1.2*inch])
 t.setStyle(TableStyle([
@@ -119,7 +135,8 @@ story.append(t)
 story.append(Paragraph(
     "<i>The overlay matches rewards by keywords in the name: \"boss/raid/invade/titan\" "
     "triggers a boss, \"loot/chest/drop/treasure\" drops loot, \"monster/mob/goblin/horde/spawn\" "
-    "spawns a monster. Unrecognized rewards are ignored.</i>", styles["Note"]))
+    "spawns a monster. Unrecognized rewards are ignored. Soccer, basketball, royale and duel "
+    "redemptions go into a queue and run one after another, so no cooldowns are needed.</i>", styles["Note"]))
 
 # ── CACHE ──
 story.append(Paragraph("Clearing OBS Cache", styles["H2"]))
@@ -212,14 +229,10 @@ t.setStyle(TableStyle([
 story.append(t)
 story.append(Spacer(1, 8))
 
-story.append(Paragraph("Minigames (Everyone)", styles["H2"]))
+story.append(Paragraph("Minigames (Everyone)  -  soccer, basketball, royale and duels are channel point rewards", styles["H2"]))
 cmds_mini = [
     ["Command", "What It Does"],
-    ["!vduel name 10", "Challenge someone to a 1v1 duel with a point wager"],
-    ["!vaccept", "Accept a duel challenge"],
     ["!vslots 10", "Play the slot machine (wager loyalty points)"],
-    ["!vjoin", "Join a royale or a boss fight in progress"],
-    ["!vshoot 5", "Shoot in basketball (pick a spot 1-9)"],
 ]
 t = Table(cmds_mini, colWidths=[1.8*inch, 4.7*inch])
 t.setStyle(TableStyle([
@@ -261,10 +274,6 @@ story.append(Spacer(1, 8))
 story.append(Paragraph("Broadcaster &amp; Mod Only", styles["H2"]))
 cmds_mod = [
     ["Command", "What It Does"],
-    ["!vboss", "Summon a boss (viewers use channel points instead)"],
-    ["!vmegaboss", "Summon the Mega Boss (30 levels above the top hero)"],
-    ["!vroyale", "Start a battle royale (viewers type !vjoin to enter)"],
-    ["!vbasketball", "Start a basketball minigame (viewers !vshoot 1-9)"],
     ["!vmass dance", "Make all heroes do an action (dance, jump, wave, hug, attack, bomb, explode)"],
     ["!vlounge", "Switch to lounge mode (no monsters, heroes hang out)"],
     ["!vwar", "Switch back to war mode (also !vfight, !vvillage)"],
