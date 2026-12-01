@@ -141,3 +141,4 @@ third-party libraries are bundled or loaded at runtime.
 | `sprites/{chort,masked_orc,swampy,wraith}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Monster batch 2, same single-pose pipeline. |
 | `sprites/{kobold,spider,rat,mushroom}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Monster batch 3, same single-pose pipeline. |
 | `sprites/{eyebeast,bat,scorpion,wolf}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Monster batch 4, same single-pose pipeline. |
+| `sprites/{samurai,monk,bard,druid}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | Hero batch 1, single-pose 64x64 art with procedural animation, 80x80 cells. |
