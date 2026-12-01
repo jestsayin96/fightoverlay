@@ -155,3 +155,5 @@ third-party libraries are bundled or loaded at runtime.
 | `sprites/vfx/pvfx_{arcanecast,arcaneorb,blinkdash,chainlightning,crithit,daggerslash,fireball,firecast,hitspark,holyheal,holynova,holysmite,iceshatter,incinerate,lightningstrike,shadowbolt,shadowclaw,shieldbash,snowball,souldrain,swordcombo,windgust}.png` | Generated in Pixelwright for this project (effect library) | **Ours.** No third-party rights. | replaces the PVFX CC0 sheets of the same name |
 
 | `sprites/{knight,mage,rogue,barbarian,paladin,cleric,ranger,necromancer,samurai,monk,bard,druid,warlock,berserker,crossbowman,priest,pirate,ninja,medic}/{idle,walk,attack,death}.png` | Re-posed from our own Pixelwright hero art with a custom limb-rig animator (alternating legs, swinging weapon, topple death) | **Ours.** | animation frames replace the old bob/lunge/squash |
+
+| `sprites/<monster>/{idle,walk,attack,death}.png` (34 monster folders incl. sc_ variants) | Re-posed from our own Pixelwright monster art with the same limb-rig animator (alternating legs, lean/lunge, swinging weapons, topple death) | **Ours.** | animation frames replace the old bob/lunge/squash |
