@@ -157,3 +157,4 @@ third-party libraries are bundled or loaded at runtime.
 | `sprites/{knight,mage,rogue,barbarian,paladin,cleric,ranger,necromancer,samurai,monk,bard,druid,warlock,berserker,crossbowman,priest,pirate,ninja,medic}/{idle,walk,attack,death}.png` | Re-posed from our own Pixelwright hero art with a custom limb-rig animator (alternating legs, swinging weapon, topple death) | **Ours.** | animation frames replace the old bob/lunge/squash |
 
 | `sprites/<monster>/{idle,walk,attack,death}.png` (34 monster folders incl. sc_ variants) | Re-posed from our own Pixelwright monster art with the same limb-rig animator (alternating legs, lean/lunge, swinging weapons, topple death) | **Ours.** | animation frames replace the old bob/lunge/squash |
+| Boss animations (ogre, demon, bigzombie, dragon, lich, minotaur, hydra, deathknight) | Original in-house art; key poses generated from our own base sprites (limb rig) | Original |
