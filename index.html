@@ -4439,7 +4439,7 @@ function startSoccer(){
   const mobs = ()=>V.ents.filter(e=>e.alive && e.side!==1 && !e.isBoss && e.state!=="down");
   for (let i=0; i<12 && mobs().length<Math.max(3,hs.length); i++) spawnMonster();
   const ms = mobs().slice(0,6);
-  MG.kind="soccer"; MG.until=V.t+100; MG.score={h:0,m:0}; MG.team={h:hs, m:ms};
+  MG.kind="soccer"; MG.until=V.t+SOCCER_LEN; MG.score={h:0,m:0}; MG.team={h:hs, m:ms};
   MG.freezeUntil = V.t+2.2; MG.tilt = Math.random()*2-1;
   for (const e of hs) e.soc="h";
   for (const e of ms) e.soc="m";
@@ -4591,7 +4591,7 @@ function drawBalls(c){
   }
 }
 function clearMG(){
-  for (const e of V.ents){ e.ff = false; e.soc = null; }
+  for (const e of V.ents){ e.ff = false; e.soc = null; if (e._rmax){ e.maxHp=e._rmax; e.hp=Math.min(e.hp,e.maxHp); e._rmax=0; } }
   V.sball = null;
   MG.kind=null; MG.a=MG.b=null; MG.wager=0; MG.pending=null;
   MG.roster=[]; MG.scores={}; MG.prize=80;
@@ -4642,11 +4642,12 @@ function beginDuel(a, b, wager){
   toast("DUEL", "var(--horde)");
   log([{t:"DUEL",c:"c-h"},{t:" "+a.name+" vs "+b.name,c:"c-v"}]);
 }
+const ROYALE_LEN=420, ROYALE_HP=6, HOOP_LEN=360, SOCCER_LEN=480;
 function startRoyale(){
   if (MG.kind){ log([{t:"A minigame is already running",c:"c-v"}]); return; }
-  MG.kind="royale-join"; MG.until=V.t+8; MG.roster=[]; MG.prize=80;
+  MG.kind="royale-join"; MG.until=V.t+30; MG.roster=[]; MG.prize=80;
   toast("BATTLE ROYALE — !JOIN", "var(--horde)");
-  log([{t:"BATTLE ROYALE",c:"c-h"},{t:" — type !vjoin   (8s)",c:"c-v"}]);
+  log([{t:"BATTLE ROYALE",c:"c-h"},{t:" — type !vjoin   (30s)",c:"c-v"}]);
 }
 function beginRoyale(){
   const roster = MG.roster.filter(e=>e && e.alive && e.state!=="down");
@@ -4654,8 +4655,9 @@ function beginRoyale(){
     toast("ROYALE NEEDS 2", "var(--loot)");
     MG.kind=null; MG.roster=[]; return;
   }
-  MG.kind="royale"; MG.until=V.t+36; MG.prize=40*roster.length;
+  MG.kind="royale"; MG.until=V.t+ROYALE_LEN; MG.prize=40*roster.length;
   roster.forEach((e,i)=>{
+    e._rmax=e._rmax||e.maxHp; e.maxHp=e._rmax*ROYALE_HP;      /* sturdier for the match so it runs minutes, not seconds */
     e.ff=true; e.hp=e.maxHp; e.state="march"; e.stun=0;
     e.x = 280 + (i*(1400/Math.max(1,roster.length-1)));
     e.y = i%2 ? T.stripTop+30 : T.stripBot-16;
@@ -4664,7 +4666,7 @@ function beginRoyale(){
 }
 function startHoop(){
   if (MG.kind){ log([{t:"A minigame is already running",c:"c-v"}]); return; }
-  MG.kind="hoop"; MG.until=V.t+28; MG.scores={}; MG.prize=50;
+  MG.kind="hoop"; MG.until=V.t+HOOP_LEN; MG.scores={}; MG.prize=50;
   MG.perfect = 2 + Math.floor(Math.random()*7);          /* hidden sweet spot, 2-8 */
   toast("BASKETBALL — !SHOOT", "var(--loot)");
   log([{t:"BASKETBALL",c:"c-l"},{t:" — !vshoot 1 to 9 · the sweet spot is hidden, read the misses",c:"c-v"}]);
@@ -4978,7 +4980,7 @@ function stepSocial(){
   if (MG.kind==="royale-join" && V.t>=MG.until) beginRoyale();
   else if (MG.kind==="royale"){
     const left=V.ents.filter(e=>e.ff && e.alive && e.state!=="down");
-    if (left.length<=1 || V.t>=MG.until) endMG(left[0]||null, "the royale");
+    if (left.length<=1 || V.t>=MG.until){ left.sort((p,q)=>q.hp-p.hp); endMG(left[0]||null, "the royale"); }   /* time up: most health wins */
   } else if (MG.kind==="duel"){
     const a=MG.a, b=MG.b;
     if (!a || !b || !a.alive || !b.alive) endMG(null, "duel called");
