@@ -87,7 +87,7 @@ share-alike, no attribution required, and no restrictions at all.
 | `sprites/monsters50/boss*.png` (6 files) | isaiah658 | Same pack, alternative color palette | **CC0** | Alt-color variants used as boss sprites. |
 | `sprites/loot/*.png` (19 files) | DCSS contributors + Jam Kit Pixel FX | [DCSS tiles](https://opengameart.org/content/dungeon-crawl-32x32-tiles) + [Jam Kit](https://opengameart.org) | **CC0** | 32x32 item icons for the loot drop system. |
 | `sprites/vfx/explosion_small_strip10.png` etc. (12 files) | SpellSpark VFX Free | [SpellSpark](https://opengameart.org) | **CC0** | Animated pixel VFX strips (fireball, heal, lightning, slash, etc.). |
-| `sprites/vfx/pvfx_*.png` (33 files) | PVFX Foundry | [PVFX Foundry](https://opengameart.org) | **CC0** | Animated combat effect spritesheets (fire, ice, holy, arcane, shadow, melee, explosions). Scaled to 64px. |
+| `sprites/vfx/pvfx_*.png` (11 files still third-party: bigexplosion, hammersmash, toxicexplosion, watersplash, frostexplosion, frostnova, shockwave, deathpoof, firenova, poisoncloud, smoke/poof strips) | PVFX Foundry | [PVFX Foundry](https://opengameart.org) | **CC0** | Animated combat effect spritesheets (fire, ice, holy, arcane, shadow, melee, explosions). Scaled to 64px. |
 
 ## Original sprites
 
@@ -152,3 +152,4 @@ third-party libraries are bundled or loaded at runtime.
 | `sprites/sc_{goblin,golem,mushroom,slime}/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | monster redraw batch 8; replaces the earlier CC0 SpriteCanvas variants |
 | `sprites/scorpion/{idle,walk,attack,death}.png` | Drawn from scratch in Pixelwright for this project | **Ours.** No third-party rights. | scorpion redraw |
 | `sprites/vfx/{explosion_small,fireball,heal_plus,hit_spark,hit_star,lightning_bolt,magic_circle,pickup_burst,slash_arc,sparkle}_strip*.png` | Generated in Pixelwright for this project (effect library) | **Ours.** No third-party rights. | replaces the SpellSpark CC0 strips of the same name |
+| `sprites/vfx/pvfx_{arcanecast,arcaneorb,blinkdash,chainlightning,crithit,daggerslash,fireball,firecast,hitspark,holyheal,holynova,holysmite,iceshatter,incinerate,lightningstrike,shadowbolt,shadowclaw,shieldbash,snowball,souldrain,swordcombo,windgust}.png` | Generated in Pixelwright for this project (effect library) | **Ours.** No third-party rights. | replaces the PVFX CC0 sheets of the same name |
