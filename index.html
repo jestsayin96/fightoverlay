@@ -1334,7 +1334,7 @@ function drawDemonKingCutscene(c){
     ag.addColorStop(0,"rgba(255,50,20,"+(0.28+0.12*Math.sin(t*5))+")"); ag.addColorStop(1,"rgba(255,50,20,0)");
     c.fillStyle=ag; c.fillRect(kx-460,base-sink-700,920,900); c.restore();
     /* the command: his arm swings out from behind the shoulder and points at the heroes */
-    if (pointP && t<F.title+0.1){
+    if (false){
       const u = dkEase(dkSeg(t,F.fire,F.fire+0.6));
       const sx = kx+(57-80)*kScale, sy = base-sink-(122-46)*kScale;          /* the shoulder joint on the sprite */
       const ex = sx-190*u-10, ey = sy+38*u;                                    /* elbow */
