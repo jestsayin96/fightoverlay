@@ -1333,6 +1333,32 @@ function drawDemonKingCutscene(c){
     c.save(); const ag=c.createRadialGradient(kx,base-sink-240,20,kx,base-sink-240,420);
     ag.addColorStop(0,"rgba(255,50,20,"+(0.28+0.12*Math.sin(t*5))+")"); ag.addColorStop(1,"rgba(255,50,20,0)");
     c.fillStyle=ag; c.fillRect(kx-460,base-sink-700,920,900); c.restore();
+    /* the command: his arm swings out from behind the shoulder and points at the heroes */
+    if (pointP && t<F.title+0.1){
+      const u = dkEase(dkSeg(t,F.fire,F.fire+0.6));
+      const sx = kx+(57-80)*kScale, sy = base-sink-(122-46)*kScale;          /* the shoulder joint on the sprite */
+      const ex = sx-190*u-10, ey = sy+38*u;                                    /* elbow */
+      const wx = ex-230*u-10, wy = ey-26*u+Math.sin(t*3)*2;                    /* wrist, pointing at the heroes */
+      const limb=(x1,y1,x2,y2,w1,w2,col)=>{ const a=Math.atan2(y2-y1,x2-x1)+Math.PI/2, dx=Math.cos(a), dy=Math.sin(a);
+        c.fillStyle=col; c.beginPath(); c.moveTo(x1+dx*w1,y1+dy*w1); c.lineTo(x2+dx*w2,y2+dy*w2); c.lineTo(x2-dx*w2,y2-dy*w2); c.lineTo(x1-dx*w1,y1-dy*w1); c.closePath(); c.fill(); };
+      c.save(); c.lineJoin="round";
+      for (const [grow,col] of [[7,"#1a0a0e"],[0,null]]){
+        const a1=grow?"#1a0a0e":"#6a2024", a2=grow?"#1a0a0e":"#541a1e";
+        limb(sx,sy,ex,ey,30+grow,24+grow,a1);
+        limb(ex,ey,wx,wy,24+grow,17+grow,a2);
+        c.fillStyle=a2; c.beginPath(); c.arc(ex,ey,24+grow,0,6.283); c.fill();
+      }
+      /* the stone armband he wears, then the hand */
+      const bx=ex+(wx-ex)*0.35, by=ey+(wy-ey)*0.35;
+      c.fillStyle="#5d6677"; c.fillRect(bx-12,by-22,24,44);
+      c.fillStyle="#1a0a0e"; c.strokeStyle="#1a0a0e"; c.lineWidth=4;
+      c.fillStyle="#541a1e"; c.beginPath(); c.arc(wx-6,wy,26,0,6.283); c.fill(); c.stroke();
+      c.fillStyle="#e8dcc0";
+      for (const [dy,l] of [[-14,52],[0,98],[14,52]]){       /* three claws, the middle one long and pointing */
+        c.beginPath(); c.moveTo(wx-24,wy+dy-7); c.lineTo(wx-24-l*u,wy+dy+(dy?dy*0.2:0)); c.lineTo(wx-24,wy+dy+7); c.closePath(); c.fill(); c.stroke();
+      }
+      c.restore();
+    }
     c.save(); c.imageSmoothingEnabled=false;
     c.translate(kx, base-sink);
     if (seated){ c.rotate(0.035); }                                   /* head bowed */
@@ -1379,18 +1405,6 @@ function drawDemonKingCutscene(c){
         const h=18+22*hrand(i)*(0.6+0.4*Math.sin(t*12+i)); c.fillStyle=i%2?"#ff7a1a":"#ffd36a";
         c.globalAlpha=0.9*off; c.beginPath(); c.moveTo(fx0-10,DK.floor+24); c.quadraticCurveTo(fx0,DK.floor+24-h,fx0+Math.sin(t*10+i)*4,DK.floor+24-h*1.4); c.quadraticCurveTo(fx0+4,DK.floor+24-h,fx0+12,DK.floor+24); c.fill(); c.globalAlpha=1;
       }
-    }
-    /* the command: a long clawed arm points at the heroes */
-    if (pointP && t<F.title+0.1){
-      const u = dkEase(dkSeg(t,F.fire,F.fire+0.6));
-      const sx = kx-120*kScale/S, sy = base-sink-(122-50)*kScale;
-      const ex = sx-640*u, ey = sy+30*u+Math.sin(t*3)*3;
-      c.save(); c.lineCap="round"; c.strokeStyle="#12060a"; c.lineWidth=96; c.beginPath(); c.moveTo(sx,sy); c.lineTo((sx+ex)/2,(sy+ey)/2-16); c.lineTo(ex,ey); c.stroke();
-      c.strokeStyle="#5a1a1e"; c.lineWidth=80; c.stroke();
-      c.strokeStyle="#7c2a24"; c.lineWidth=26; c.beginPath(); c.moveTo(sx,sy-18); c.lineTo(ex,ey-18); c.stroke();
-      c.strokeStyle="#12060a"; c.lineWidth=3; c.fillStyle="#e8dcc0";
-      for (const [dy,l] of [[-24,66],[-6,86],[14,66]]){ c.beginPath(); c.moveTo(ex-10,ey+dy); c.lineTo(ex-10-l*u,ey+dy+(dy>0?6:-6)*0.5); c.lineTo(ex-10,ey+dy+10); c.closePath(); c.fill(); c.stroke(); }
-      c.restore();
     }
     /* sparks and embers drifting up through the whole scene after he wakes */
     if (t>F.eyes){
@@ -1469,7 +1483,7 @@ function drawDemonKingCutscene(c){
   if (t>=F.fire+0.2 && t<F.point+1.6){
     const a = Math.min(1,(t-F.fire-0.2)/0.3,(F.point+1.6-t)/0.4), j=(Math.random()-.5)*6;
     c.save(); c.translate(j,0);
-    text("\"ATTACK!!\"", 300, 130, "#ffd36a", a, "#ff5a00");
+    text("\"MINIONS... ATTACK!!\"", 300, 105, "#ffd36a", a, "#ff5a00");
     text("\"LEAVE NONE ALIVE!\"", 400, 52, "#ffffff", a*Math.min(1,(t-F.fire-1)/0.4), "#ff0000");
     c.restore();
   }
