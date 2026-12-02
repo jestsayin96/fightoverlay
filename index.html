@@ -4910,7 +4910,7 @@ function stepHoop(dt){
     if ((dist<hr.sr && b.heldT>0.8) || b.heldT>7){
       const guarded = foes.some(o=>Math.abs(o.x-h.x)<60 && Math.abs(o.y-h.y)<28);
       const blocker = foes.some(o=>o.role && o.role.pos==="C" && Math.abs(o.x-h.x)<90);
-      const pm = hr.pm*0.78 + (dist<hr.sr*0.5?0.08:0) - (guarded?0.1:0) - (blocker&&dist<300?0.08:0) + 0.04*clamp(behind,0,4);
+      const pm = hr.pm*0.6 + (dist<hr.sr*0.5?0.08:0) - (guarded?0.1:0) - (blocker&&dist<300?0.08:0) + 0.04*clamp(behind,0,4);
       b.shot = {shooter:h, sx:b.x, sy:h.y, t:0, T:0.95, hx, pts:dist>360?3:2, make:Math.random()<pm};
       b.holder=null; h.state="wave"; h.stateT=0.5; h.face=atk;
     }
@@ -5093,14 +5093,14 @@ function stepSoccer(dt){
       /* the goalie does not stop everything: a fast shot beats him some of the time */
       if (rp==="GK" && (b.gkRoll||0)<V.t){
         b.gkRoll = V.t+0.5;
-        const sv = clamp(1.0 - Math.hypot(b.vx,b.vy)/3600, 0.72, 0.9);
+        const sv = clamp(1.08 - Math.hypot(b.vx,b.vy)/4200, 0.9, 0.97);
         if (Math.random()>sv){ e.kickCd=V.t+0.5; e.state="wave"; e.stateT=0.3; num(e.x,e.y-70,"MISSED","#ff9fb0"); continue; }
         num(e.x,e.y-70,"SAVE!","#9ef01a");
       }
       const behind = MG.score[e.soc==="h"?"m":"h"] - MG.score[e.soc];          /* the team that is down kicks a little harder */
       const boost = ((e.kickBoost||0)>V.t ? 1.55 : 1) * (1 + 0.16*clamp(behind,0,4));
       const sp = (600+Math.random()*260)*boost, ang=(Math.random()-0.5)*0.4;
-      const slice = Math.random()<(rp==="GK"?0:rp==="FW"?0.12:0.22) ? -0.6 : 1;      /* a mishit sometimes goes the wrong way */
+      const slice = Math.random()<(rp==="GK"?0:rp==="FW"?0.2:0.3) ? -0.6 : 1;      /* a mishit sometimes goes the wrong way */
       b.vx = atk*sp*Math.cos(ang)*slice;
       b.vy = (Math.random()-0.5)*90 + (socMidY()-b.y)*0.8;
       const goalDist = Math.abs((e.soc==="h"?SOC.R:SOC.L)-b.x);
