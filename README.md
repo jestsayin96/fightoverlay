@@ -76,7 +76,7 @@ Actions: `!jump` `!dance` `!wave` `!sit` `!hug name` `!attack name` `!bomb` `!ex
 
 Points: `!vshop` `!vpoints` `!vbuy crown` `!vgive name 10` `!vtop` `!vavatar mage`
 
-Minigames: `!vslots 10` for points. Soccer, basketball, battle royale and duels are **channel point rewards** (name a reward with `soccer`, `basketball`, `royale` or `duel` in its title). Soccer and basketball are 6-a-side, heroes vs monsters: chatters play, followers fill empty hero spots (and walk off when it ends), spawned monsters fill the other side. Soccer runs 8 min, basketball 6, royale about 6. Suggested price 500 points, no cooldowns: redemptions go into an in-order queue (the HUD shows `NEXT:`) and start one after another.
+Minigames: `!vslots 10` for points. Soccer, basketball, battle royale and duels are **channel point rewards** (name a reward with `soccer`, `basketball`, `royale` or `duel` in its title). Soccer (6-a-side: GK, 2 DF, MF, 2 FW) and basketball (5-a-side: PG, SG, SF, PF, C) are heroes vs monsters, first to 10 wins (golden goal if still tied after 15 min). Every player shows a position tag. Chatters play, followers fill empty hero spots (and walk off when it ends), spawned monsters fill the other side. Royale runs about 6 min. In a duel everyone else stands back on their own side (heroes left, monsters right) and the two duellers fight in the middle ring. Suggested price 500 points, no cooldowns: redemptions go into an in-order queue (the HUD shows `NEXT:`) and start one after another.
 
 Broadcaster and mods only: `!vmass dance`. Bosses are
 deliberately not a free command - viewers summon them with channel points, and

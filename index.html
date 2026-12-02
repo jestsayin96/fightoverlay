@@ -112,6 +112,7 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;
   text-shadow:0 3px 18px rgba(0,0,0,.95);transition:opacity .22s,transform .22s;
   background:rgba(6,11,15,.85);padding:8px 18px;border-radius:6px;
   border:1px solid rgba(255,255,255,.12);max-width:80vw}
+body.dkcine #toast{display:none}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
 #mg{position:absolute;left:50%;top:78px;transform:translateX(-50%);
@@ -1183,29 +1184,20 @@ function spawnMegaBoss(by){
 ================================================================== */
 let demonKingCutscene = null;
 
+/* Timeline (seconds): the heroes storm the castle, the king wakes on his throne,
+   stands, roars, burns the hall with a breath of hellfire, then points and sends
+   his horde after them. Everything is drawn as a pure function of dk.t. */
+const DK_T = { fade:1.4, walk:5.2, eyes:6.4, rise:8.8, roar:11.4, fire:15.6, point:19.2, title:21.4, end:23.4 };
+const DK = { floor:840, kx:1420, S:4.1 };
+const dkEase = u => { u=clamp(u,0,1); return u<.5 ? 2*u*u : 1-Math.pow(-2*u+2,2)/2; };
+const dkSeg = (t,a,b) => clamp((t-a)/(b-a),0,1);
+
 function spawnDemonKing(by){
   if (V.boss && V.boss.alive){
     log([{t:"Something is already up",c:"c-v"}]); return; }
-  if (demonKingCutscene) return; // already playing
-
-  /* Start the cutscene — the boss spawns at the end of it */
-  demonKingCutscene = {
-    t: 0,
-    phase: 0,       // 0=blackout, 1=title, 2=lightning, 3=reveal, 4=fight
-    summoner: by || "Someone",
-    alpha: 0,
-    shakeAmt: 0,
-    textAlpha: 0,
-    lines: [
-      "THE DARKNESS STIRS...",
-      "AN ANCIENT EVIL AWAKENS",
-      "THE DEMON KING RISES",
-      (by || "Someone").toUpperCase() + " HAS DOOMED THE VILLAGE",
-    ],
-    lineIdx: 0,
-    lineT: 0,
-  };
-  /* Pause all combat during the cutscene */
+  if (demonKingCutscene) return;
+  const party = heroes().filter(h=>h.alive && h.state!=="down" && !h.isBoss).slice(0,8);
+  demonKingCutscene = { t:0, summoner:by||"Someone", party, snd:{}, seed:Math.random()*1000 };
   V.dkPause = true;
 }
 
@@ -1213,133 +1205,284 @@ function stepDemonKingCutscene(dt){
   const dk = demonKingCutscene;
   if (!dk) return;
   dk.t += dt;
-  dk.lineT += dt;
-
-  switch(dk.phase){
-    case 0: /* Fade to black — 1.5s */
-      dk.alpha = Math.min(1, dk.t / 1.5);
-      if (dk.t >= 1.5){ dk.phase = 1; dk.t = 0; dk.lineIdx = 0; dk.lineT = 0; }
-      break;
-    case 1: /* Text crawl — show each line for 1.4s */
-      dk.textAlpha = Math.min(1, dk.lineT / 0.25) * Math.max(0, 1 - (dk.lineT - 1.0) / 0.4);
-      if (dk.lineT >= 1.4){
-        dk.lineIdx++;
-        dk.lineT = 0;
-        if (dk.lineIdx >= dk.lines.length){ dk.phase = 2; dk.t = 0; }
-      }
-      break;
-    case 2: /* Lightning strikes — 2s of chaos */
-      dk.shakeAmt = 15 + Math.sin(dk.t * 30) * 10;
-      V.shake = Math.max(V.shake, dk.shakeAmt);
-      /* Flash white on lightning hits */
-      if (dk.t > 0.3 && dk.t < 0.35) dk.flashWhite = 1;
-      else if (dk.t > 0.9 && dk.t < 0.95) dk.flashWhite = 1;
-      else if (dk.t > 1.4 && dk.t < 0.45) dk.flashWhite = 1;
-      else dk.flashWhite = Math.max(0, (dk.flashWhite || 0) - dt * 5);
-      if (dk.t >= 2.0){ dk.phase = 3; dk.t = 0; }
-      break;
-    case 3: /* Reveal — "THE DEMON KING" title + fade from black */
-      dk.textAlpha = Math.min(1, dk.t / 0.5);
-      dk.alpha = Math.max(0, 1 - dk.t / 2.5);
-      dk.shakeAmt = Math.max(0, 8 - dk.t * 3);
-      V.shake = Math.max(V.shake, dk.shakeAmt);
-      if (dk.t >= 3.0){
-        /* Cutscene over — spawn the actual boss */
-        dk.phase = 4;
-        actuallySpawnDemonKing(dk.summoner);
-        V.dkPause = false;
-        demonKingCutscene = null;
-      }
-      break;
+  document.body.classList.add('dkcine');
+  const t = dk.t, mark = (k,at,fn)=>{ if (t>=at && !dk.snd[k]){ dk.snd[k]=1; fn(); } };
+  mark("rumble", DK_T.eyes, ()=>sfxBoss());
+  mark("rise",   DK_T.eyes+1.4, ()=>{ sfxBoss(); });
+  mark("roar",   DK_T.rise, ()=>{ sfxBoss(); setTimeout(sfxBoss,300); setTimeout(sfxMega,650); });
+  mark("fire",   DK_T.roar, ()=>{ for(let i=0;i<9;i++) setTimeout(()=>sfx(70+Math.random()*40,.25,"sawtooth",.1), i*190); });
+  mark("point",  DK_T.fire, ()=>{ sfxMega(); setTimeout(sfxBoss,400); });
+  mark("title",  DK_T.title, ()=>{ sfxBoss(); setTimeout(sfxMega,200); });
+  /* the camera shakes with the king */
+  let sh = 0;
+  if (t>DK_T.eyes && t<DK_T.rise) sh = 3 + 8*dkSeg(t,DK_T.eyes,DK_T.rise);
+  else if (t>=DK_T.rise && t<DK_T.roar) sh = 22;
+  else if (t>=DK_T.roar && t<DK_T.fire) sh = 12;
+  else if (t>=DK_T.fire && t<DK_T.point) sh = 9;
+  if (sh) V.shake = Math.max(V.shake, sh);
+  if (t >= DK_T.end){
+    actuallySpawnDemonKing(dk.summoner);
+    V.dkPause = false;
+    demonKingCutscene = null;
+    document.body.classList.remove('dkcine');
   }
+}
+
+function dkFlame(c, ox, oy, len, t, seed, thick){
+  /* a roaring stream of hellfire: hot white core, orange body, smoky red edge */
+  for (let layer=0; layer<3; layer++){
+    const n = 70;
+    for (let i=0;i<n;i++){
+      const u = i/n, d = u*len;
+      const wob = Math.sin(t*14 + u*9 + hrand(i+seed)*6)*thick*0.35*u;
+      const spread = (10 + u*thick*(layer===2?1.15:layer===1?0.8:0.45));
+      const r = spread*(0.55+0.45*hrand(i*3+layer+seed)) * (1-0.25*u);
+      const px = ox - d, py = oy + wob + (hrand(i*5+layer+seed)-.5)*spread*.8 + u*u*60;
+      const col = layer===0 ? "255,246,200" : layer===1 ? "255,150,30" : "200,40,10";
+      const a = (1-u*0.8) * (layer===2?0.35:layer===1?0.6:0.75);
+      const g = c.createRadialGradient(px,py,0,px,py,r);
+      g.addColorStop(0,"rgba("+col+","+a+")"); g.addColorStop(1,"rgba("+col+",0)");
+      c.fillStyle=g; c.beginPath(); c.arc(px,py,r,0,6.283); c.fill();
+    }
+  }
+  /* sparks */
+  c.fillStyle="#ffd36a";
+  for (let i=0;i<40;i++){
+    const u=hrand(i+seed+9), d=u*len*(0.5+0.6*hrand(i+3));
+    c.globalAlpha=0.9*(1-u); c.fillRect(ox-d, oy+(hrand(i+11)-.5)*thick*u*1.4 + Math.sin(t*20+i)*5, 4,4);
+  }
+  c.globalAlpha=1;
+}
+
+function dkBackdrop(c, t){
+  /* the throne hall: stone, torch light, a red carpet to the throne */
+  const g=c.createLinearGradient(0,0,0,DK.floor);
+  g.addColorStop(0,"#07040c"); g.addColorStop(.6,"#180b1c"); g.addColorStop(1,"#2a1220");
+  c.fillStyle=g; c.fillRect(0,0,1920,1080);
+  /* arched windows with a blood moon */
+  for (let i=0;i<4;i++){
+    const wx = 220+i*520, wy=170;
+    c.fillStyle="#12081a"; c.beginPath(); c.moveTo(wx-70,wy+220); c.lineTo(wx-70,wy); c.arc(wx,wy,70,Math.PI,0); c.lineTo(wx+70,wy+220); c.fill();
+    const mg=c.createRadialGradient(wx,wy+40,0,wx,wy+40,120); mg.addColorStop(0,"rgba(255,70,50,.55)"); mg.addColorStop(1,"rgba(255,70,50,0)");
+    c.fillStyle=mg; c.fillRect(wx-130,wy-80,260,300);
+    c.fillStyle="#b02a22"; c.beginPath(); c.arc(wx,wy+40,38,0,6.283); c.fill();
+    c.fillStyle="#0b0510"; c.fillRect(wx-3,wy-70,6,290); c.fillRect(wx-70,wy+80,140,6);
+  }
+  /* pillars */
+  for (let i=0;i<6;i++){
+    const px = 60+i*370;
+    c.fillStyle="#1c0f26"; c.fillRect(px-46,0,92,DK.floor);
+    c.fillStyle="#2b1838"; c.fillRect(px-46,0,16,DK.floor); c.fillStyle="#120918"; c.fillRect(px+30,0,16,DK.floor);
+    c.fillStyle="#34203f"; c.fillRect(px-58,DK.floor-34,116,34); c.fillRect(px-58,0,116,40);
+    /* torch */
+    const ty=470, fl=Math.sin(t*11+i*2)*.5+.5;
+    const tg=c.createRadialGradient(px,ty-40,0,px,ty-40,300+fl*50); tg.addColorStop(0,"rgba(255,140,40,.40)"); tg.addColorStop(1,"rgba(255,90,20,0)");
+    c.fillStyle=tg; c.fillRect(px-360,ty-340,720,700);
+    c.fillStyle="#3a2a20"; c.fillRect(px-7,ty,14,40); c.fillRect(px-14,ty-4,28,8);
+    for (let k=0;k<3;k++){
+      c.fillStyle=["#ff6a1a","#ffb02e","#fff2a0"][k]; const h=34-k*10+fl*10-k*2, w=15-k*4;
+      c.beginPath(); c.moveTo(px-w,ty-2); c.quadraticCurveTo(px-w*.4,ty-h*.6,px+Math.sin(t*9+i)*3,ty-h); c.quadraticCurveTo(px+w*.4,ty-h*.6,px+w,ty-2); c.fill();
+    }
+  }
+  /* floor and carpet */
+  const fg=c.createLinearGradient(0,DK.floor-20,0,1080); fg.addColorStop(0,"#241221"); fg.addColorStop(1,"#0c060d");
+  c.fillStyle=fg; c.fillRect(0,DK.floor-20,1920,1080);
+  c.strokeStyle="rgba(120,70,140,.18)"; c.lineWidth=2;
+  for (let i=0;i<14;i++){ const y=DK.floor-20+Math.pow(i/13,1.7)*190; c.beginPath(); c.moveTo(0,y); c.lineTo(1920,y); c.stroke(); }
+  c.fillStyle="#6a1018"; c.beginPath(); c.moveTo(0,DK.floor+8); c.lineTo(1500,DK.floor+8); c.lineTo(1500,1080); c.lineTo(0,1080); c.fill();
+  c.fillStyle="#d9a43a"; c.fillRect(0,DK.floor+8,1500,5); c.fillRect(0,1050,1500,5);
+  /* throne */
+  const kx=DK.kx;
+  c.fillStyle="#150a1c"; c.fillRect(kx-250,DK.floor-60,500,70); c.fillRect(kx-200,DK.floor-120,400,64);          /* dais steps */
+  c.fillStyle="#240f2c"; c.fillRect(kx-170,160,340,DK.floor-280);                                                /* high back */
+  c.beginPath(); c.moveTo(kx-170,160); for(let i=0;i<7;i++){ c.lineTo(kx-170+i*57+28,70+((i%2)*40)); c.lineTo(kx-170+(i+1)*57,160); } c.fill();
+  c.fillStyle="#3a1740"; c.fillRect(kx-170,160,26,DK.floor-280); c.fillRect(kx+144,160,26,DK.floor-280);
+  const rg=0.5+0.5*Math.sin(t*3);
+  c.fillStyle="rgba(255,60,40,"+(0.35+rg*0.4)+")";
+  for (let i=0;i<5;i++) c.fillRect(kx-8,230+i*70,16,30);                                                       /* glowing runes */
+  c.fillStyle="#1d0d24"; c.fillRect(kx-215,DK.floor-300,60,200); c.fillRect(kx+155,DK.floor-300,60,200);       /* arms */
 }
 
 function drawDemonKingCutscene(c){
   const dk = demonKingCutscene;
   if (!dk) return;
+  const t = dk.t, F = DK_T;
+  const fadeIn = 1 - dkSeg(t,0,F.fade);
+  const zoom = 1 + 0.07*dkSeg(t,0,F.eyes) + 0.10*dkSeg(t,F.rise,F.roar)*(1-dkSeg(t,F.fire,F.point)) ;
+  const shk = (t>F.eyes && t<F.title) ? (t>=F.rise&&t<F.roar ? 14 : t>=F.roar&&t<F.point ? 7 : t>=F.eyes&&t<F.rise ? 3 : 2) : 0;
+  c.save();
+  c.translate(960+ (Math.random()-.5)*shk, 540+(Math.random()-.5)*shk);
+  c.scale(zoom,zoom); c.translate(-960,-540+ (zoom-1)*-80);
+  dkBackdrop(c,t);
 
-  /* Black overlay */
-  if (dk.alpha > 0){
-    c.save();
-    c.globalAlpha = dk.alpha;
-    c.fillStyle = "#000000";
-    c.fillRect(0, 0, 1920, 1080);
+  /* ---- the king ---- */
+  const set = SPRITES["boss_demonking"];
+  const S = DK.S, kx = DK.kx, base = DK.floor+14;
+  const rise = dkEase(dkSeg(t,F.eyes+1.0,F.rise));
+  const roarP = dkSeg(t,F.rise,F.roar), fireP = dkSeg(t,F.roar,F.fire);
+  const pointP = t>=F.fire;
+  const seated = t<F.eyes+1.0;
+  const kScale = S*(0.82+0.18*rise) + (t>=F.rise&&t<F.roar ? Math.sin(t*28)*0.05 : 0);
+  const sink = (1-rise)*70;                     /* slumped on the throne, then up */
+  let sheet = set && set.idle, fr = 0;
+  if (t>=F.rise){ sheet = set.attack; fr = (t<F.roar) ? 1+((t*7)|0)%2 : (t<F.fire ? 2 : 1); }
+  else if (sheet) fr = ((t*2)|0)%2;
+  if (sheet && sheet.ready){
+    const mouthX = kx - 2*kScale, mouthY = base - sink - (122-33)*kScale;
+    /* aura */
+    c.save(); const ag=c.createRadialGradient(kx,base-sink-240,20,kx,base-sink-240,420);
+    ag.addColorStop(0,"rgba(255,50,20,"+(0.28+0.12*Math.sin(t*5))+")"); ag.addColorStop(1,"rgba(255,50,20,0)");
+    c.fillStyle=ag; c.fillRect(kx-460,base-sink-700,920,900); c.restore();
+    c.save(); c.imageSmoothingEnabled=false;
+    c.translate(kx, base-sink);
+    if (seated){ c.rotate(0.035); }                                   /* head bowed */
+    if (t>=F.rise && t<F.roar) c.rotate(-0.05);                       /* head thrown back for the roar */
+    c.scale(kScale,kScale);
+    const src = sheet.img || sheet.canvas || sheet;
+    const dim = seated ? 0.55 : 1;
+    c.globalAlpha = 1;
+    if (dim<1) c.filter="brightness("+dim+")";
+    c.drawImage(sheet.img, fr*set.cw, 0, set.cw, set.ch, -set.ax, -set.ay, set.cw, set.ch);
+    c.filter="none";
     c.restore();
-  }
-
-  /* White flash on lightning */
-  if (dk.flashWhite && dk.flashWhite > 0.1){
-    c.save();
-    c.globalAlpha = dk.flashWhite * 0.7;
-    c.fillStyle = "#ffffff";
-    c.fillRect(0, 0, 1920, 1080);
-    c.restore();
-  }
-
-  /* Text */
-  if (dk.phase === 1 && dk.lineIdx < dk.lines.length){
-    c.save();
-    c.globalAlpha = dk.textAlpha;
-    c.fillStyle = "#ff2222";
-    c.font = '900 52px "Silkscreen", monospace';
-    c.textAlign = "center";
-    c.shadowColor = "#ff0000";
-    c.shadowBlur = 30;
-    c.fillText(dk.lines[dk.lineIdx], 960, 520);
-    c.shadowBlur = 0;
-    /* Subtitle in smaller text */
-    c.fillStyle = "#aa1111";
-    c.font = '700 20px "Silkscreen", monospace';
-    c.fillText("5000 CHANNEL POINTS", 960, 570);
-    c.restore();
-  }
-
-  /* Phase 2 — lightning bolts across the screen */
-  if (dk.phase === 2){
-    c.save();
-    c.globalAlpha = 0.9;
-    for (let i = 0; i < 3; i++){
-      const x = 300 + Math.sin(dk.t * 7 + i * 2.1) * 600;
-      c.strokeStyle = "#88ddff";
-      c.lineWidth = 4;
-      c.shadowColor = "#88ddff";
-      c.shadowBlur = 20;
-      c.beginPath();
-      c.moveTo(x, 0);
-      let cy = 0;
-      while (cy < 1080){
-        cy += 40 + Math.random() * 60;
-        c.lineTo(x + (Math.random() - 0.5) * 80, cy);
+    /* glowing eyes open in the dark */
+    if (t>F.eyes-0.4 && t<F.rise){
+      const ea = dkSeg(t,F.eyes-0.4,F.eyes+0.5);
+      for (const ex of [-6,6]){
+        c.save(); c.globalAlpha=ea; c.shadowColor="#ff2a10"; c.shadowBlur=36; c.fillStyle="#ff4a1c";
+        c.fillRect(kx+ex*kScale-14, base-sink-(122-21)*kScale-6, 28, 12); c.restore();
       }
-      c.stroke();
+    }
+    /* roar: shock rings leave the mouth */
+    if (t>=F.rise && t<F.roar+0.6){
+      for (let r=0;r<5;r++){
+        const u = ((t-F.rise)*1.4 - r*0.18);
+        if (u<0||u>1) continue;
+        c.save(); c.globalAlpha=(1-u)*0.8; c.strokeStyle="#ffcf9a"; c.lineWidth=14*(1-u)+2;
+        c.beginPath(); c.ellipse(mouthX-60*u, mouthY, 60+u*820, 40+u*420, 0, 0, 6.283); c.stroke(); c.restore();
+      }
+      const vg=c.createRadialGradient(960,540,300,960,540,1150); vg.addColorStop(0,"rgba(120,0,0,0)"); vg.addColorStop(1,"rgba(160,0,0,.55)");
+      c.fillStyle=vg; c.fillRect(0,0,1920,1080);
+    }
+    /* flamethrower out of the mouth, across the whole hall */
+    if (t>=F.roar && t<F.fire){
+      const on = dkSeg(t,F.roar,F.roar+0.6), off = 1-dkSeg(t,F.fire-0.9,F.fire);
+      const len = 1500*on, th = 150*off*(0.7+0.3*on);
+      const mx = mouthX-34, my = mouthY+30;
+      c.save(); c.globalCompositeOperation="lighter"; dkFlame(c, mx, my, len, t, dk.seed, th); c.restore();
+      const fl=c.createRadialGradient(mx-len*.4,my+30,0,mx-len*.4,my+30,900);
+      fl.addColorStop(0,"rgba(255,140,40,"+0.32*off+")"); fl.addColorStop(1,"rgba(255,140,40,0)");
+      c.fillStyle=fl; c.fillRect(0,0,1920,1080);
+      /* the floor catches fire where the breath lands */
+      for (let i=0;i<14;i++){
+        const fx0 = mx - len*(0.2+0.8*hrand(i+4)); if (fx0<20) continue;
+        const h=18+22*hrand(i)*(0.6+0.4*Math.sin(t*12+i)); c.fillStyle=i%2?"#ff7a1a":"#ffd36a";
+        c.globalAlpha=0.9*off; c.beginPath(); c.moveTo(fx0-10,DK.floor+24); c.quadraticCurveTo(fx0,DK.floor+24-h,fx0+Math.sin(t*10+i)*4,DK.floor+24-h*1.4); c.quadraticCurveTo(fx0+4,DK.floor+24-h,fx0+12,DK.floor+24); c.fill(); c.globalAlpha=1;
+      }
+    }
+    /* the command: a long clawed arm points at the heroes */
+    if (pointP && t<F.title+0.1){
+      const u = dkEase(dkSeg(t,F.fire,F.fire+0.6));
+      const sx = kx-120*kScale/S, sy = base-sink-(122-50)*kScale;
+      const ex = sx-640*u, ey = sy+30*u+Math.sin(t*3)*3;
+      c.save(); c.lineCap="round"; c.strokeStyle="#12060a"; c.lineWidth=96; c.beginPath(); c.moveTo(sx,sy); c.lineTo((sx+ex)/2,(sy+ey)/2-16); c.lineTo(ex,ey); c.stroke();
+      c.strokeStyle="#5a1a1e"; c.lineWidth=80; c.stroke();
+      c.strokeStyle="#7c2a24"; c.lineWidth=26; c.beginPath(); c.moveTo(sx,sy-18); c.lineTo(ex,ey-18); c.stroke();
+      c.strokeStyle="#12060a"; c.lineWidth=3; c.fillStyle="#e8dcc0";
+      for (const [dy,l] of [[-24,66],[-6,86],[14,66]]){ c.beginPath(); c.moveTo(ex-10,ey+dy); c.lineTo(ex-10-l*u,ey+dy+(dy>0?6:-6)*0.5); c.lineTo(ex-10,ey+dy+10); c.closePath(); c.fill(); c.stroke(); }
+      c.restore();
+    }
+    /* sparks and embers drifting up through the whole scene after he wakes */
+    if (t>F.eyes){
+      c.fillStyle="#ff9a3a";
+      for (let i=0;i<60;i++){
+        const x=((hrand(i+1)*2100+t*30*hrand(i+3))%2100)-90, y=1080-((hrand(i+2)*1300+t*(60+hrand(i+4)*120))%1300);
+        c.globalAlpha=0.6*hrand(i+5); c.fillRect(x,y,3,3);
+      }
+      c.globalAlpha=1;
+    }
+  }
+
+  /* ---- the horde pours in behind him ---- */
+  if (t>=F.fire+0.7){
+    const run = (t-(F.fire+0.7))/2.4;
+    c.save();
+    for (let i=0;i<22;i++){
+      const lane = i%4, sz = 70+hrand(i+2)*80;
+      const x = 2150 - run*2700*(0.8+0.35*hrand(i+9)) + hrand(i+5)*500 - i*38;
+      if (x<-200||x>2200) continue;
+      const y = DK.floor+40+lane*26, bob = Math.abs(Math.sin(t*11+i))*10;
+      c.fillStyle="#08030a"; c.beginPath(); c.ellipse(x,y-sz*.5-bob,sz*.42,sz*.5,0,0,6.283); c.fill();
+      c.beginPath(); c.moveTo(x-sz*.3,y-sz-bob); c.lineTo(x-sz*.45,y-sz*1.35-bob); c.lineTo(x-sz*.1,y-sz*.95-bob); c.fill();
+      c.beginPath(); c.moveTo(x+sz*.3,y-sz-bob); c.lineTo(x+sz*.45,y-sz*1.35-bob); c.lineTo(x+sz*.1,y-sz*.95-bob); c.fill();
+      c.fillRect(x-sz*.34,y-bob-sz*.1,sz*.2,sz*.12); c.fillRect(x+sz*.14,y-bob-sz*.1,sz*.2,sz*.12);
+      c.shadowColor="#ff2a10"; c.shadowBlur=12; c.fillStyle="#ff3a1a"; c.fillRect(x-sz*.2,y-sz*.62-bob,sz*.1,sz*.07); c.fillRect(x+sz*.1,y-sz*.62-bob,sz*.1,sz*.07); c.shadowBlur=0;
     }
     c.restore();
   }
+  /* ---- the heroes ---- */
+  const party = dk.party;
+  party.forEach((e,i)=>{
+    const tx = 150 + i*(i%2?110:100) + (i>3?-60:0);
+    const x0 = -160 - i*110;
+    const w = dkEase(dkSeg(t,0.5,F.walk));
+    let x = x0 + (tx-x0)*w;
+    const walking = w<1;
+    let y = DK.floor + 46 + (i%3)*24;
+    let st = "march", sw = 0, fl = 0, back = 0;
+    if (t>=F.rise && t<F.roar) back = -18*dkSeg(t,F.rise,F.rise+0.4)*(1-dkSeg(t,F.roar-0.8,F.roar));         /* blown back by the roar */
+    if (t>=F.roar && t<F.fire){ fl = 0.28*(0.5+0.5*Math.sin(t*30+i)); back = -30; }                          /* scorched */
+    if (t>=F.fire){ sw = (Math.sin((t-F.fire)*7+i)>0.2) ? 0.5 : 0; back = 0; }                                  /* weapons up */
+    const sv = {x:e.x,y:e.y,face:e.face,state:e.state,walk:e.walk,moving:e.moving,swing:e.swing,flash:e.flash,cast:e.cast};
+    e.x=x+back; e.y=y; e.face=1; e.state=st; e.walk=t*9+i; e.moving=walking; e.swing=sw; e.flash=fl; e.cast=0;
+    c.save(); c.translate(x+back, y); c.scale(2.3,2.3);
+    if (!spriteSetFor(e)) c.scale(1/1.62*1.0,1/1.62*1.0);
+    const sh = spriteSetFor(e);
+    if (t>=F.roar && t<F.fire){ c.shadowColor="#ff7a1a"; c.shadowBlur=22; }
+    if (sh) drawSprite(c,e,sh); else drawHero(c,e);
+    c.restore();
+    Object.assign(e,sv);
+    /* name tags */
+    c.save(); c.font='700 18px "Silkscreen",monospace'; c.textAlign="center"; c.lineWidth=5; c.strokeStyle="rgba(0,0,0,.9)";
+    c.strokeText(e.name,x+back,y-170); c.fillStyle="#fff"; c.fillText(e.name,x+back,y-170); c.restore();
+  });
 
-  /* Phase 3 — "THE DEMON KING" reveal title */
-  if (dk.phase === 3){
-    c.save();
-    c.globalAlpha = dk.textAlpha;
-    /* Main title */
-    c.fillStyle = "#ff1111";
-    c.font = '900 72px "Silkscreen", monospace';
-    c.textAlign = "center";
-    c.shadowColor = "#ff0000";
-    c.shadowBlur = 50;
-    c.fillText("THE DEMON KING", 960, 480);
-    c.shadowBlur = 0;
-    /* Subtitle */
-    c.fillStyle = "#ffaa44";
-    c.font = '700 28px "Silkscreen", monospace';
-    c.fillText("SUMMONED BY " + dk.summoner.toUpperCase(), 960, 540);
-    /* Warning */
-    c.fillStyle = "#ff4444";
-    c.font = '700 18px "Silkscreen", monospace';
-    const pulse = 0.5 + Math.sin(dk.t * 6) * 0.5;
-    c.globalAlpha = dk.textAlpha * pulse;
-    c.fillText("⚔️  PREPARE FOR BATTLE  ⚔️", 960, 590);
+  c.restore();
+
+  /* ---- cinematic bars, captions, titles, fades (screen space, over the zoom) ---- */
+  const barH = 120*Math.min(1, t/0.9) * (1 - dkSeg(t,F.title+1.2,F.end));
+  c.fillStyle="#000"; c.fillRect(0,0,1920,barH); c.fillRect(0,1080-barH,1920,barH);
+  const text = (str,y,size,col,alpha,glow)=>{
+    c.save(); c.globalAlpha=alpha; c.textAlign="center"; c.font='900 '+size+'px "Silkscreen",monospace';
+    c.lineJoin="round"; c.lineWidth=Math.max(6,size/7); c.strokeStyle="rgba(0,0,0,.95)";
+    if (glow){ c.shadowColor=glow; c.shadowBlur=40; }
+    c.strokeText(str,960,y); c.fillStyle=col; c.fillText(str,960,y); c.restore();
+  };
+  const cap = (str,a,b)=>{ if (t>a && t<b) text(str,1080-barH/2+8,30,"#f2e6d0",Math.min(1,(t-a)/.4,(b-t)/.4)); };
+  cap("THE DEMON CASTLE", 0.8, 2.6);
+  cap(dk.summoner.toUpperCase()+" LEADS THE VILLAGE INTO THE KEEP...", 2.7, F.eyes-0.3);
+  cap("...AND SOMETHING ANCIENT OPENS ITS EYES", F.eyes+0.2, F.rise-0.2);
+  if (t>=F.rise && t<F.roar+0.4){
+    const a = Math.min(1,(t-F.rise)/0.25,(F.roar+0.4-t)/0.4), j=(Math.random()-.5)*14;
+    c.save(); c.translate(j,(Math.random()-.5)*10); text("ROOOAAAAAR!!!", 330, 150, "#ff3a1a", a, "#ff0000"); c.restore();
+  }
+  if (t>=F.fire+0.2 && t<F.point+1.6){
+    const a = Math.min(1,(t-F.fire-0.2)/0.3,(F.point+1.6-t)/0.4), j=(Math.random()-.5)*6;
+    c.save(); c.translate(j,0);
+    text("\"ATTACK!!\"", 300, 130, "#ffd36a", a, "#ff5a00");
+    text("\"LEAVE NONE ALIVE!\"", 400, 52, "#ffffff", a*Math.min(1,(t-F.fire-1)/0.4), "#ff0000");
     c.restore();
   }
+  if (t>=F.title){
+    const u = dkSeg(t,F.title,F.title+0.5), out = 1-dkSeg(t,F.end-1.0,F.end);
+    c.fillStyle="#fff"; c.globalAlpha=Math.max(0,1-(t-F.title)/0.5)*0.9; c.fillRect(0,0,1920,1080); c.globalAlpha=1;
+    c.fillStyle="rgba(0,0,0,"+(0.6*u*out)+")"; c.fillRect(0,0,1920,1080);
+    text("THE DEMON KING", 500, 120*(1+0.05*Math.sin(t*5)), "#ff1a10", u*out, "#ff0000");
+    text("SUMMONED BY "+dk.summoner.toUpperCase(), 580, 34, "#ffaa44", u*out);
+    text("DEFEND THE VILLAGE!", 650, 26, "#ffffff", u*out*(0.5+0.5*Math.sin(t*6)));
+  }
+  if (fadeIn>0){ c.fillStyle="rgba(0,0,0,"+fadeIn+")"; c.fillRect(0,0,1920,1080); }
+  if (t>F.end-0.5){ c.fillStyle="rgba(0,0,0,"+(0.0)+")"; }
 }
 
 function actuallySpawnDemonKing(by){
@@ -1429,6 +1572,13 @@ function act(a, what, arg){
    ABILITIES
 ================================================================== */
 function fx(o){ o.age=0; V.fx.push(o); return o; }
+function hrand(n){ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
+function forkPath(x,y0,y1){ const paths=[]; const main=[[x+rnd(-60,60),y0]]; let cx_=main[0][0]; const n=11;
+  for(let i=1;i<=n;i++){ const yy=y0+(y1-y0)*i/n; cx_+= rnd(-48,48)+(x-cx_)*0.18; main.push([i===n?x:cx_,yy]); }
+  paths.push({p:main,w:9});
+  for(let b=0;b<3;b++){ const st=main[2+Math.floor(Math.random()*6)]; const br=[st.slice()]; let bx=st[0],by=st[1]; const dir=Math.random()<.5?-1:1;
+    for(let i=0;i<5;i++){ bx+=dir*rnd(16,46); by+=rnd(22,60); br.push([bx,by]); } paths.push({p:br,w:4}); }
+  return paths; }
 /* Merge into a number already floating near this spot rather than
    stacking a second one on top of it. At the combat density the overlay
    now runs, damage numbers were landing three and four deep on the same
@@ -2389,7 +2539,9 @@ function step(dt){
 
     /* a line, not a pile — duels and royales close on a person, hangout spreads out */
     let goal;
-    if ((MG.kind==="duel" || MG.kind==="royale") && foe){
+    if (MG.kind==="duel" && e!==MG.a && e!==MG.b && !e.isBoss){
+      goal = duelSideGoal(e);
+    } else if ((MG.kind==="duel" || MG.kind==="royale") && foe){
       const dir = Math.sign(foe.x-e.x) || e.face || 1;
       goal = {x: foe.x - dir*T.frontGap, y: (T.stripTop+T.stripBot)/2 + (e.id%2?14:-14)};
     } else if (MG.kind==="soccer"){
@@ -3607,7 +3759,14 @@ function plate(c,e,top,fs,s, drawX, label){
   c.strokeText(txt, x, top);
   c.fillStyle = e.isBoss ? "#ffb224" : e.side===1 ? "#ffffff" : "#ff8fa3";
   c.fillText(txt, x, top);
-  if (T.showLevels && e.side===1 && e.rec && e.rec.level>1){
+  if (e.pos && e.soc && (MG.kind==="soccer"||MG.kind==="hoop")){
+    const pf=Math.max(9,fs*0.8);
+    c.font='700 '+pf.toFixed(1)+'px "Silkscreen",monospace';
+    c.lineWidth=4; c.strokeStyle="rgba(0,0,0,.94)";
+    c.strokeText(e.pos, x, top-fs-1); c.fillStyle = e.side===1 ? "#ffd166" : "#ffb09a"; c.fillText(e.pos, x, top-fs-1);
+    c.font="700 "+fs.toFixed(1)+'px "Silkscreen",monospace';
+  }
+  if (T.showLevels && e.side===1 && e.rec && e.rec.level>1 && !(e.pos && e.soc)){
     const lf=Math.max(10,10*Math.min(s,1.6));
     c.font='400 '+lf.toFixed(1)+'px "Silkscreen",monospace';
     c.strokeText("Lv"+e.rec.level, x, top-fs-1);
@@ -3773,6 +3932,187 @@ function drawFx(c){
           c.fill();
         }
         break;
+      case "snow":{            /* BLIZZARD: whiteout, wind-driven snow, frost on the ground */
+        const inK = Math.min(1, f.age/1.2), outK = Math.min(1, (f.life-f.age)/1.5), a = Math.min(inK,outK);
+        c.globalAlpha = a*0.55;
+        const g = c.createLinearGradient(0,0,0,1080);
+        g.addColorStop(0,"#9fc6e8"); g.addColorStop(.6,"#cfe6f7"); g.addColorStop(1,"#eef8ff");
+        c.fillStyle=g; c.fillRect(0,0,1920,1080);
+        /* drifting fog bands */
+        for(let i=0;i<5;i++){
+          const fx_ = ((f.age*(160+i*40) + i*480) % 2600) - 340;
+          c.globalAlpha = a*0.22; c.fillStyle="#ffffff";
+          c.beginPath(); c.ellipse(fx_, 260+i*170, 420, 70, 0,0,6.283); c.fill();
+        }
+        c.fillStyle="#ffffff";
+        for(let i=0;i<340;i++){
+          const sp = 380+hrand(i+1)*520, wd = 420+hrand(i+9)*260;
+          const x = ((hrand(i+3)*2300 + f.age*wd) % 2300) - 190;
+          const y = ((hrand(i+5)*1300 + f.age*sp) % 1300) - 110;
+          const sz = 2+hrand(i+7)*5;
+          c.globalAlpha = a*(0.55+hrand(i+11)*0.45);
+          if (sz>4.2){ c.fillRect(x,y,sz,sz); c.fillRect(x-sz,y+sz/2-1,sz*3,2); }   /* big flakes sparkle */
+          else c.fillRect(x,y,sz,sz*1.6);
+        }
+        c.globalAlpha = a*0.8; c.fillStyle="#e4f6ff"; c.fillRect(0,T.stripTop+30,1920,60);   /* frost on the street */
+        c.globalAlpha = a*0.5; c.fillStyle="#7fd0ff";
+        for(let i=0;i<60;i++){ const x=hrand(i+40)*1920; c.fillRect(x,T.stripTop+30,3,10+hrand(i+60)*18); }
+        break; }
+      case "cloud":{           /* LIGHTNING STORM: black thunderheads and sheets of rain */
+        const a = Math.min(1, f.age/1.0, (f.life-f.age)/1.2);
+        c.globalAlpha = a*0.9;
+        const g = c.createLinearGradient(0,0,0,520);
+        g.addColorStop(0,"#07080f"); g.addColorStop(.7,"#161a2a"); g.addColorStop(1,"rgba(22,26,42,0)");
+        c.fillStyle=g; c.fillRect(0,0,1920,520);
+        for(let i=0;i<14;i++){
+          const x = (i*150 + Math.sin(f.age*.4+i)*50), y = 40+hrand(i+2)*120;
+          c.globalAlpha = a*0.8; c.fillStyle = i%2? "#1b2036":"#10131f";
+          c.beginPath(); c.ellipse(x,y,170,70+hrand(i+4)*40,0,0,6.283); c.fill();
+        }
+        c.globalAlpha = a*0.12; c.fillStyle="#0a1030"; c.fillRect(0,0,1920,1080);    /* darken the whole scene */
+        c.strokeStyle="#9ab8ff"; c.lineWidth=2; c.globalAlpha=a*0.5;
+        c.beginPath();
+        for(let i=0;i<190;i++){
+          const x = ((hrand(i+1)*2100 + f.age*260) % 2100)-90, y = ((hrand(i+2)*1300 + f.age*1500) % 1300)-100;
+          c.moveTo(x,y); c.lineTo(x-14,y+46);
+        }
+        c.stroke();
+        break; }
+      case "flash":
+        c.globalAlpha = Math.pow(fade,1.6)*(f.a||0.6); c.fillStyle=f.col||"#dfe9ff"; c.fillRect(0,0,1920,1080); break;
+      case "forkbolt":{        /* jagged, branching bolt that stays where it struck */
+        const hold = k<0.25 ? 1 : fade/0.75;
+        c.globalAlpha = hold; c.lineJoin="round"; c.lineCap="round";
+        c.shadowColor="#8fd0ff"; c.shadowBlur=32;
+        for(const pass of [0,1]){
+          for(const br of f.paths){
+            c.strokeStyle = pass? "#ffffff" : "#7fc4ff";
+            c.lineWidth = (pass? 0.38 : 1) * br.w;
+            c.beginPath(); c.moveTo(br.p[0][0], br.p[0][1]);
+            for(let i=1;i<br.p.length;i++) c.lineTo(br.p[i][0], br.p[i][1]);
+            c.stroke();
+          }
+        }
+        /* ground glow */
+        c.shadowBlur=0; c.globalAlpha = hold*0.8;
+        const gg=c.createRadialGradient(f.x,f.y,0,f.x,f.y,110);
+        gg.addColorStop(0,"#ffffff"); gg.addColorStop(.35,"#8fd0ff"); gg.addColorStop(1,"rgba(40,80,200,0)");
+        c.fillStyle=gg; c.beginPath(); c.ellipse(f.x,f.y,110,50,0,0,6.283); c.fill();
+        break; }
+      case "coinrain":{        /* LOOT RAIN: coins, gems and loot actually falling out of the sky */
+        const a = Math.min(1, f.age/0.5, (f.life-f.age)/0.8);
+        for(let i=0;i<f.n;i++){
+          const t0 = hrand(i+1)*(f.life-1.6), dur = 0.9+hrand(i+2)*0.5, tt = f.age - t0;
+          if (tt<0) continue;
+          const x = 120+hrand(i+3)*1680;
+          const gy = T.stripTop+8+hrand(i+4)*(T.stripBot-T.stripTop-24);
+          const fall = Math.min(1, tt/dur);
+          let y = -40 + (gy+40)*fall*fall;
+          let bounce = 0;
+          if (tt>dur){ const bt=tt-dur; bounce = Math.abs(Math.sin(bt*9))*Math.max(0,22-bt*30); }
+          if (tt>dur+1.4) c.globalAlpha = a*Math.max(0, 1-(tt-dur-1.4)/0.8); else c.globalAlpha = a;
+          y -= bounce;
+          const kind = i%5;
+          const spin = Math.cos(tt*10+i);
+          c.save(); c.translate(x,y);
+          if (kind<3){                                             /* gold coin, spinning */
+            c.fillStyle="#ffcf3a"; c.strokeStyle="#9a5a00"; c.lineWidth=2;
+            c.beginPath(); c.ellipse(0,0,Math.max(2,10*Math.abs(spin)),10,0,0,6.283); c.fill(); c.stroke();
+            c.fillStyle="#fff2a0"; c.fillRect(-1,-5,2,10*Math.abs(spin)>3?8:0);
+          } else if (kind===3){                                    /* gem */
+            const gc=["#46e6ff","#ff5ad9","#6dff7a"][i%3];
+            c.fillStyle=gc; c.strokeStyle="#102030"; c.lineWidth=2; c.rotate(Math.sin(tt*4+i)*.4);
+            c.beginPath(); c.moveTo(0,-12); c.lineTo(10,-2); c.lineTo(0,12); c.lineTo(-10,-2); c.closePath(); c.fill(); c.stroke();
+            c.fillStyle="#ffffff"; c.fillRect(-3,-7,3,4);
+          } else {                                                 /* loot item sprite */
+            const keys=Object.keys(LOOT_IMGS), im = keys.length? LOOT_IMGS[keys[i%keys.length]] : null;
+            if (im && im.ready){ c.rotate(Math.sin(tt*3+i)*.3); c.drawImage(im,-18,-18,36,36); }
+            else { c.fillStyle="#b87333"; c.fillRect(-10,-8,20,16); }
+          }
+          c.restore();
+          if (tt>dur && tt<dur+0.35){ c.globalAlpha=a*(1-(tt-dur)/0.35); c.fillStyle="#fff6b0";
+            for(let q=0;q<4;q++){ const aa=q*1.57+i; c.fillRect(x+Math.cos(aa)*(tt-dur)*90-2, gy+Math.sin(aa)*(tt-dur)*40-2, 4,4); } }
+        }
+        break; }
+      case "rocket":{          /* FIREWORKS: a rocket climbs, then bursts into a real starburst */
+        const rise = f.rise, shape = f.shape;
+        if (f.age<rise){
+          const t = f.age/rise, y = f.y0 + (f.y1-f.y0)*(1-Math.pow(1-t,2)), x = f.x + Math.sin(t*9)*6;
+          c.globalAlpha=1; c.fillStyle="#fff2c0"; c.fillRect(x-2,y-2,4,8);
+          for(let i=0;i<14;i++){ c.globalAlpha=(1-i/14)*.8; c.fillStyle=i%2?"#ffb224":"#ff6633"; c.fillRect(x-2+Math.sin(i+f.age*30)*3, y+8+i*5, 4,4); }
+        } else {
+          const tb = f.age-rise, life = f.life-rise, a = Math.max(0,1-tb/life);
+          if (tb<0.12){ c.globalAlpha=1-tb/0.12; const gg=c.createRadialGradient(f.x,f.y1,0,f.x,f.y1,150);
+            gg.addColorStop(0,"#ffffff"); gg.addColorStop(.4,f.col); gg.addColorStop(1,"rgba(0,0,0,0)");
+            c.fillStyle=gg; c.beginPath(); c.arc(f.x,f.y1,150,0,6.283); c.fill(); }
+          const N = shape==="ring"?36:shape==="willow"?46:62;
+          for(let i=0;i<N;i++){
+            const ang = shape==="ring" ? i/N*6.283 : hrand(i+f.seed)*6.283;
+            const sp = shape==="ring" ? 230 : (shape==="willow"? 120+hrand(i+3)*150 : 80+hrand(i+3)*250);
+            const grav = shape==="willow" ? 340 : 190;
+            const px = f.x + Math.cos(ang)*sp*tb*(1-tb*.18), py = f.y1 + Math.sin(ang)*sp*tb*(1-tb*.18) + grav*tb*tb;
+            const col = (shape==="peony" && i%3===0) ? "#ffffff" : (shape==="willow"?"#ffd36a":f.col);
+            for(let tr=0;tr<(shape==="willow"?6:3);tr++){        /* sparkle tails */
+              const tt2 = Math.max(0,tb - tr*0.035);
+              const tx = f.x + Math.cos(ang)*sp*tt2*(1-tt2*.18), ty = f.y1 + Math.sin(ang)*sp*tt2*(1-tt2*.18) + grav*tt2*tt2;
+              c.globalAlpha = a*(1-tr*0.28)*(0.6+0.4*Math.sin(f.age*40+i)); c.fillStyle=col;
+              const z = tr===0?8:5; c.shadowColor=col; c.shadowBlur=14; c.fillRect(tx-z/2,ty-z/2,z,z);
+            }
+          }
+        }
+        break; }
+      case "nuke":{            /* NUKE: warning, missile, white-out, fireball, shockwave, mushroom cloud */
+        const t = f.age, HIT = f.hit;
+        if (t<HIT){
+          const w = t/HIT;
+          c.globalAlpha = (0.15+0.2*Math.abs(Math.sin(t*7)))*Math.min(1,t*3); c.fillStyle="#ff1010"; c.fillRect(0,0,1920,1080);
+          c.globalAlpha = 1; c.font='700 54px "Silkscreen",monospace'; c.textAlign="center"; c.lineWidth=8; c.strokeStyle="#000";
+          if (Math.sin(t*9)>-0.3){ c.strokeText("☢ NUCLEAR LAUNCH DETECTED ☢",960,170); c.fillStyle="#ff3a2a"; c.fillText("☢ NUCLEAR LAUNCH DETECTED ☢",960,170); }
+          const mx = f.x - 260*(1-w), my = -120 + (f.y+120)*Math.pow(w,1.6);        /* the missile screaming in */
+          c.save(); c.translate(mx,my); c.rotate(Math.atan2((f.y+120), 260)*-1 + Math.PI/2 + 0.0);
+          c.fillStyle="#cfd6dc"; c.fillRect(-9,-44,18,70); c.fillStyle="#d4271b"; c.beginPath(); c.moveTo(-9,-44); c.lineTo(0,-72); c.lineTo(9,-44); c.fill();
+          c.fillStyle="#9aa3ab"; c.fillRect(-16,12,7,18); c.fillRect(9,12,7,18);
+          c.restore();
+          for(let i=0;i<26;i++){ const q=w-i*0.012; if(q<0) break; const tx=f.x-260*(1-q), ty=-120+(f.y+120)*Math.pow(q,1.6);
+            c.globalAlpha=(1-i/26)*.8; c.fillStyle=i%2?"#ffd060":"#ff6a20"; const z=22-i*.7; c.beginPath(); c.arc(tx,ty-30,Math.max(2,z/2),0,6.283); c.fill(); }
+        } else {
+          const e = t-HIT, X=f.x, Y=f.y;
+          /* white-out */
+          c.globalAlpha = Math.max(0, 1-e/1.4); c.fillStyle="#ffffff"; c.fillRect(0,0,1920,1080);
+          /* orange sky glow */
+          c.globalAlpha = Math.max(0, 0.26*(1-e/5)); c.fillStyle="#ff7a18"; c.fillRect(0,0,1920,1080);
+          /* shockwave rings across the whole street */
+          for(let r=0;r<3;r++){ const ee=e-r*0.18; if(ee<0||ee>2.2) continue;
+            c.globalAlpha=Math.max(0,1-ee/2.2)*.9; c.strokeStyle=r? "#ffd9a0":"#ffffff"; c.lineWidth=18-r*5;
+            c.beginPath(); c.ellipse(X,Y,ee*1100,ee*260,0,0,6.283); c.stroke(); }
+          /* fireball */
+          const fb = Math.min(1,e/0.7), fr = 60+300*fb*(1-0.25*Math.min(1,e/4));
+          if (e<4.5){ c.globalAlpha=Math.max(0,1-e/4.5);
+            const g=c.createRadialGradient(X,Y-fr*.55,0,X,Y-fr*.55,fr);
+            g.addColorStop(0,"#ffffff"); g.addColorStop(.25,"#ffe27a"); g.addColorStop(.6,"#ff7a18"); g.addColorStop(1,"rgba(120,20,0,0)");
+            c.fillStyle=g; c.beginPath(); c.arc(X,Y-fr*.55,fr,0,6.283); c.fill(); }
+          /* mushroom: stem climbing, cap blooming on top */
+          const rise = Math.min(1,e/3.2), top = Y-80-rise*620, m = Math.max(0,1-Math.max(0,e-3.2)/3.2);
+          if (e>0.2){
+            c.globalAlpha=m*.95;
+            const sg=c.createLinearGradient(0,top,0,Y); sg.addColorStop(0,"#ffb24a"); sg.addColorStop(.5,"#8a3a18"); sg.addColorStop(1,"#2a1410");
+            c.fillStyle=sg; c.beginPath(); c.moveTo(X-70,Y); c.quadraticCurveTo(X-24,(Y+top)/2,X-34,top+30); c.lineTo(X+34,top+30); c.quadraticCurveTo(X+24,(Y+top)/2,X+70,Y); c.closePath(); c.fill();
+            const cr = 70+150*Math.min(1,e/2.5);
+            const cols=["#3a1a12","#7a3216","#c4561c","#ffa23a"];
+            for(let i=0;i<9;i++){
+              const ang = i/9*6.283, rx = Math.cos(ang)*cr*0.8, ry = Math.sin(ang)*cr*0.32;
+              c.fillStyle=cols[i%4]; c.beginPath(); c.arc(X+rx, top+ry, cr*0.46, 0,6.283); c.fill();
+            }
+            c.fillStyle="#ffcf6a"; c.beginPath(); c.ellipse(X, top-cr*0.12, cr*.7, cr*.3, 0,0,6.283); c.fill();
+            c.globalAlpha=m*.4; c.fillStyle="#ff7a18"; c.beginPath(); c.ellipse(X,Y,260+e*60,40,0,0,6.283); c.fill();
+          }
+          /* debris and embers */
+          c.fillStyle="#ffb04a";
+          for(let i=0;i<70;i++){ const a=hrand(i+2)*6.283, sp=200+hrand(i+4)*700;
+            const dx=Math.cos(a)*sp*Math.min(e,2), dy=-Math.abs(Math.sin(a))*sp*Math.min(e,2)+380*e*e*.6;
+            c.globalAlpha=Math.max(0,1-e/2.6); c.fillRect(X+dx,Y+dy*0.6-20,5,5); }
+        }
+        break; }
       case "vfx":{
         const sheet = VFX_SHEETS[f.vfxName];
         if (!sheet || !sheet.ready) break;
@@ -3930,6 +4270,7 @@ function render(){
   drawShots(cx);
   drawHoop(cx);
   drawSoccer(cx);
+  drawDuelArena(cx);
   drawBombs(cx);
   drawFx(cx);
   cx.restore();
@@ -4034,9 +4375,9 @@ function hud(dt){
     label="LAST ONE STANDING   "+n+" LEFT";
   } else if (MG.kind==="duel" && MG.a && MG.b) label="DUEL   "+MG.a.name+"  VS  "+MG.b.name;
   else if (MG.kind==="hoop"){
-    label="BASKETBALL   HEROES "+MG.score.h+" – "+MG.score.m+" MONSTERS   "+fmtClock(MG.until-V.t);
+    label="BASKETBALL   HEROES "+MG.score.h+" – "+MG.score.m+" MONSTERS   "+(MG.sudden?"GOLDEN BASKET":"FIRST TO "+WIN_SCORE);
   } else if (MG.kind==="soccer"){
-    label="SOCCER   HEROES "+MG.score.h+" – "+MG.score.m+" MONSTERS   "+fmtClock(MG.until-V.t);
+    label="SOCCER   HEROES "+MG.score.h+" – "+MG.score.m+" MONSTERS   "+(MG.sudden?"GOLDEN GOAL":"FIRST TO "+WIN_SCORE);
   } else if (MG.pending) label=MG.pending.to.name+" — TYPE !ACCEPT";
   if (V.evQ.length){
     const nx = V.evQ.slice(0,3).map(e=>EV_LABEL[e.kind]+" ("+e.name+")").join(", ");
@@ -4415,6 +4756,23 @@ function buildTeams(size, first){
   for (let i=0; i<30 && live().length<size; i++) spawnMonster();
   return {h:hs, m:live().slice(0,size)};
 }
+/* A duel: everyone else stands back on their own side (heroes left, monsters right)
+   and the two duellers take the middle of the street. */
+function duelSideGoal(e){
+  const mid = (T.stripTop+T.stripBot)/2;
+  const left = e.side===1;
+  const i = (e.id*7)%11;
+  return {x: left ? 260 + (i%6)*55 : 1660 - (i%6)*55, y: clamp(mid + ((i%5)-2)*14, T.stripTop, T.stripBot)};
+}
+function drawDuelArena(c){
+  if (MG.kind!=="duel" || !MG.a || !MG.b) return;
+  const cx=(MG.a.x+MG.b.x)/2, y=(T.stripTop+T.stripBot)/2+14, k=V.t*2;
+  c.save();
+  c.globalAlpha=.55; c.strokeStyle="#ffcf5a"; c.lineWidth=4; c.setLineDash([16,10]); c.lineDashOffset=-k*20;
+  c.beginPath(); c.ellipse(cx,y,250,46,0,0,6.283); c.stroke();
+  c.setLineDash([]); c.globalAlpha=.16; c.fillStyle="#ffcf5a"; c.beginPath(); c.ellipse(cx,y,250,46,0,0,6.283); c.fill();
+  c.restore();
+}
 function dismissGuests(){
   for (const e of V.ents) if (e.guest && e.alive && !e.leaving){
     e.leaving=true; e.side=0; e.soc=null; e.ff=false; e.hp=e.maxHp; e.state="march"; e.stun=0;
@@ -4456,41 +4814,39 @@ function startHoop(by){
   if (MG.kind){ log([{t:"A minigame is already running",c:"c-v"}]); return; }
   if (V.boss && V.boss.alive) return;
   const first = by ? findHero(by) : null;
-  const tm = buildTeams(TEAM_SIZE, first);
+  const tm = buildTeams(HOOP_TEAM, first);
   if (!tm.h.length){ log([{t:"No heroes to field a team",c:"c-v"}]); return; }
-  MG.kind="hoop"; MG.until=V.t+HOOP_LEN; MG.score={h:0,m:0}; MG.team=tm;
+  MG.kind="hoop"; MG.until=V.t+GAME_CAP; MG.sudden=false; MG.score={h:0,m:0}; MG.team=tm;
   MG.freezeUntil=V.t+2.2;
   tm.h.forEach(e=>e.soc="h"); tm.m.forEach(e=>e.soc="m");
+  assignRoles(tm.h, HOOP_FORM, 0, first); assignRoles(tm.m, HOOP_FORM, 0, null);
   V.bb = {x:(SOC.L+SOC.R)/2, y:socMidY(), z:0, holder:null, shot:null, pref:null, prefUntil:0, heldT:0, stealCd:0, noGrab:0};
   socKickoff();
-  toast("BASKETBALL — HEROES VS MONSTERS", "var(--loot)");
-  log([{t:"BASKETBALL",c:"c-l"},{t:" — heroes vs monsters, a hoop at each end",c:"c-v"}]);
+  toast("BASKETBALL — FIRST TO "+WIN_SCORE, "var(--loot)");
+  log([{t:"BASKETBALL",c:"c-l"},{t:" — heroes vs monsters, first to "+WIN_SCORE+" wins",c:"c-v"}]);
 }
 function hoopGoal(e){
   const b = V.bb;
-  if (!b || !e.soc) return {x:120+(e.id%6)*30, y:T.stripTop+8+(e.id%4)*14};
-  const mine = e.soc, atk = mine==="h" ? 1 : -1;
-  const hx = mine==="h" ? HP.R : HP.L, own = mine==="h" ? HP.L : HP.R;
+  if (!b || !e.soc || !e.role) return {x:120+(e.id%6)*30, y:T.stripTop+8+(e.id%4)*14};
+  const mine = e.soc, atk = mine==="h" ? 1 : -1, r = e.role;
+  const hx = mine==="h" ? HP.R : HP.L, own = mine==="h" ? HP.L : HP.R, midY = socMidY();
   const mates = (mine==="h"?MG.team.h:MG.team.m).filter(o=>o.alive && o.state!=="down");
-  const midY = socMidY();
-  if (b.holder===e) return {x:hx-atk*(240+(e.id%3)*50), y:midY+((e.id%3)-1)*14};
-  if (b.holder && b.holder.soc===mine){
-    const k = mates.filter(o=>o!==b.holder).indexOf(e);
-    if (k<2) return {x:hx-atk*(340+k*100), y:midY+(k?20:-20)};
-    return {x:b.holder.x-atk*(50+k*40), y:midY+((k%3)-1)*16};
+  const foes  = (mine==="h"?MG.team.m:MG.team.h).filter(o=>o.alive && o.state!=="down");
+  const spot  = {x:hx-atk*r.d, y:midY+r.y};
+  if (b.holder===e) return {x:hx-atk*Math.min(r.d,r.sr-40), y:midY+r.y*0.6};         /* the carrier drives to his spot */
+  if (b.holder && b.holder.soc===mine) return spot;                                      /* teammates set up on offence */
+  if (b.holder){                                                                         /* man to man: each stays with his matchup */
+    const mark = foes.find(o=>o.role && o.role.pos===r.pos) || b.holder;
+    return {x:mark.x-atk*26, y:mark.y};
   }
-  if (b.holder){
-    const order = mates.slice().sort((p,q)=>Math.abs(p.x-b.holder.x)-Math.abs(q.x-b.holder.x));
-    if (order.indexOf(e)<2) return {x:b.holder.x-atk*20, y:b.holder.y+(order.indexOf(e)?10:-10)};
-    return {x:own+atk*clamp(Math.abs(b.holder.x-own)*0.5,120,520), y:midY+((e.id%3)-1)*18};
-  }
-  const order = mates.slice().sort((p,q)=>Math.abs(p.x-b.x)-Math.abs(q.x-b.x));
+  const order = mates.slice().sort((p,q)=>Math.abs(p.x-b.x)-Math.abs(q.x-b.x));          /* loose ball: two nearest go for it */
   if (order.indexOf(e)<2) return {x:b.x, y:b.y};
-  return {x:own+atk*clamp(Math.abs(b.x-own)*0.55,120,520), y:midY+((e.id%3)-1)*18};
+  return {x:own+atk*clamp(Math.abs(b.x-own)*0.55,120,520), y:midY+r.y};
 }
 function hoopScored(shot){
   const side = shot.shooter.soc;
   MG.score[side]+=shot.pts;
+  const over = MG.score[side]>=WIN_SCORE || MG.sudden;
   const hx = shot.hx;
   num(hx, hoopTop()-24, "+"+shot.pts, "#ffd166");
   fx({k:"spark", x:hx, y:hoopTop(), col:"#ffd166", life:.6});
@@ -4500,6 +4856,7 @@ function hoopScored(shot){
   b.shot=null; b.holder=null; b.x=(SOC.L+SOC.R)/2; b.y=socMidY(); b.z=0;
   b.pref = side==="h" ? "m" : "h"; b.prefUntil=V.t+3.5; b.noGrab=V.t+1.4;
   MG.freezeUntil=V.t+1.4;
+  if (over){ endSoccer(); return; }
   socKickoff();
 }
 function stepHoop(dt){
@@ -4530,7 +4887,7 @@ function stepHoop(dt){
     /* steal: a defender on top of the carrier gets a swipe */
     if (V.t>b.stealCd){
       const d = foes.find(o=>Math.abs(o.x-h.x)<36 && Math.abs(o.y-h.y)<20);
-      if (d && Math.random() < dt*(0.85 + 0.12*clamp(-behind,0,4))){
+      if (d && Math.random() < dt*(0.6 + 0.12*clamp(-behind,0,4))){
         b.holder=d; b.heldT=0; b.stealCd=V.t+0.8; d.face=d.soc==="h"?1:-1; d.state="wave"; d.stateT=0.25;
         fx({k:"spark", x:d.x, y:d.y-30, col:"#ffffff", life:.3});
         return;
@@ -4538,9 +4895,22 @@ function stepHoop(dt){
     }
     const hx = h.soc==="h" ? HP.R : HP.L, atk = h.soc==="h" ? 1 : -1;
     const dist = Math.abs(hx-h.x);
-    if ((dist<430 && b.heldT>0.8) || b.heldT>7){
+    const hr = h.role || HOOP_FORM[2];
+    /* a pass: the carrier looks for a teammate who is closer to the hoop and not marked */
+    if (b.heldT>0.9 && dist>hr.sr-60 && Math.random()<dt*0.9){
+      const mates = (h.soc==="h"?MG.team.h:MG.team.m).filter(o=>o!==h && o.alive && o.state!=="down" &&
+        Math.abs(hx-o.x)<dist-40 && !foes.some(f=>Math.abs(f.x-o.x)<50 && Math.abs(f.y-o.y)<24));
+      const to = mates.sort((p,q)=>Math.abs(hx-p.x)-Math.abs(hx-q.x))[0];
+      if (to){
+        b.holder=to; b.heldT=0; b.stealCd=V.t+0.5; h.state="wave"; h.stateT=0.2;
+        fx({k:"spark", x:to.x, y:to.y-30, col:"#ffd166", life:.3}); num(h.x,h.y-70,"PASS","#ffd166");
+        return;
+      }
+    }
+    if ((dist<hr.sr && b.heldT>0.8) || b.heldT>7){
       const guarded = foes.some(o=>Math.abs(o.x-h.x)<60 && Math.abs(o.y-h.y)<28);
-      const pm = 0.36 + (dist<300?0.12:0) - (guarded?0.1:0) + 0.04*clamp(behind,0,4);
+      const blocker = foes.some(o=>o.role && o.role.pos==="C" && Math.abs(o.x-h.x)<90);
+      const pm = hr.pm*0.78 + (dist<hr.sr*0.5?0.08:0) - (guarded?0.1:0) - (blocker&&dist<300?0.08:0) + 0.04*clamp(behind,0,4);
       b.shot = {shooter:h, sx:b.x, sy:h.y, t:0, T:0.95, hx, pts:dist>360?3:2, make:Math.random()<pm};
       b.holder=null; h.state="wave"; h.stateT=0.5; h.face=atk;
     }
@@ -4589,6 +4959,31 @@ function drawHoop(c){
    it runs - the horde's attention is the ball.
    --------------------------------------------------------------------- */
 const SOC = { L:330, R:1610 };
+/* Every player on the pitch has a position. f0/f1 = how far up the pitch the position
+   stands (share of its length) when the ball is at its own end / the far end; ch = how
+   far from the ball it will leave its post to chase; y = lane. */
+const SOC_FORM = [
+  {pos:"GK",f0:.045,f1:.07,ch:0,  y:0},
+  {pos:"DF",f0:.13, f1:.34,ch:340,y:-18},
+  {pos:"DF",f0:.13, f1:.34,ch:340,y:18},
+  {pos:"MF",f0:.30, f1:.60,ch:520,y:0},
+  {pos:"FW",f0:.56, f1:.86,ch:720,y:-16},
+  {pos:"FW",f0:.56, f1:.86,ch:720,y:16},
+];
+/* basketball: d = how far from the hoop it sets up on offence, sr = shooting range, pm = shot make chance */
+const HOOP_FORM = [
+  {pos:"PG",d:390,y:0,  sr:430,pm:.30},
+  {pos:"SG",d:370,y:-22,sr:430,pm:.32},
+  {pos:"SF",d:300,y:22, sr:400,pm:.36},
+  {pos:"PF",d:190,y:-12,sr:270,pm:.46},
+  {pos:"C", d:90, y:10, sr:190,pm:.56},
+];
+function assignRoles(list, form, starIdx, star){
+  const l = list.slice();
+  if (star && l.includes(star)){ l.splice(l.indexOf(star),1); l.splice(Math.min(starIdx,l.length),0,star); }
+  l.forEach((e,i)=>{ e.role = form[i%form.length]; e.pos = e.role.pos; });
+}
+
 const SOC_RB = 38;       /* the pitch leans toward whoever is behind */
 const socMidY = ()=>(T.stripTop+T.stripBot)/2;
 function startSoccer(by){
@@ -4598,24 +4993,27 @@ function startSoccer(by){
   const tm = buildTeams(TEAM_SIZE, first);
   if (!tm.h.length){ log([{t:"No heroes to field a team",c:"c-v"}]); return; }
   const hs=tm.h, ms=tm.m;
-  MG.kind="soccer"; MG.until=V.t+SOCCER_LEN; MG.score={h:0,m:0}; MG.team=tm;
+  MG.kind="soccer"; MG.until=V.t+GAME_CAP; MG.sudden=false; MG.score={h:0,m:0}; MG.team=tm;
   MG.freezeUntil = V.t+2.2; MG.tilt = Math.random()*2-1;
   for (const e of hs) e.soc="h";
   for (const e of ms) e.soc="m";
+  assignRoles(hs, SOC_FORM, 4, first); assignRoles(ms, SOC_FORM, 4, null);
   if (first) first.kickBoost = V.t+8;
   V.sball = {x:(SOC.L+SOC.R)/2, y:socMidY(), vx:0, vy:0, z:0, vz:0, last:null};
   socKickoff();
-  toast("SOCCER — HEROES VS MONSTERS", "var(--loot)");
-  log([{t:"SOCCER",c:"c-l"},{t:" — heroes vs monsters, a goal at each end",c:"c-v"}]);
+  toast("SOCCER — FIRST TO "+WIN_SCORE, "var(--loot)");
+  log([{t:"SOCCER",c:"c-l"},{t:" — heroes vs monsters, first to "+WIN_SCORE+" wins",c:"c-v"}]);
 }
 function socKickoff(){
-  const mx=(SOC.L+SOC.R)/2;
-  for (const [list, dir] of [[MG.team.h,-1],[MG.team.m,1]]){
+  const mx=(SOC.L+SOC.R)/2, len=SOC.R-SOC.L;
+  for (const [list, dir, ownX] of [[MG.team.h,-1,SOC.L],[MG.team.m,1,SOC.R]]){
+    const atk = -dir;
     list.forEach((e,i)=>{
       if (!e.alive || e.state==="down") return;
-      e.x = mx + dir*(70 + (i*60)%300);
-      e.y = socMidY() + ((i%3)-1)*14;
-      e.face = -dir; e.state="march"; e.stateT=0; e.kickCd=0;
+      const r = e.role || SOC_FORM[i%SOC_FORM.length];
+      if (MG.kind==="hoop"){ e.x = mx + dir*(60+(i%5)*55); e.y = socMidY()+(r.y||0); }
+      else { e.x = ownX + atk*Math.min(r.f0*len, len*0.46); e.y = socMidY()+r.y; }
+      e.face = atk; e.state="march"; e.stateT=0; e.kickCd=0;
     });
   }
 }
@@ -4639,27 +5037,44 @@ function socMove(e,dt){
 }
 function soccerGoal(e){
   const b = V.sball;
-  if (!b || !e.soc){      /* the bench: heroes by their gate, monsters by theirs */
+  if (!b || !e.soc || !e.role){      /* the bench: heroes by their gate, monsters by theirs */
     return {x: e.side===1 ? 120+(e.id%6)*30 : 1790+(e.id%6)*26, y: T.stripTop+8+(e.id%4)*14};
   }
-  const atk = e.soc==="h" ? 1 : -1;
-  const mates = (e.soc==="h" ? MG.team.h : MG.team.m).filter(o=>o.alive && o.state!=="down")
+  const atk = e.soc==="h" ? 1 : -1, ownX = e.soc==="h" ? SOC.L : SOC.R, len = SOC.R-SOC.L, r = e.role;
+  const midY = socMidY();
+  if (r.pos==="GK"){                /* holds the goal line, only leaves it for a ball in his own end */
+    const d = Math.abs(b.x-ownX);
+    const near = d<330;
+    return {x: ownX+atk*(128+(near ? clamp(d-128,0,110)*0.5 : 0)),
+            y: near ? clamp(b.y,T.stripTop+8,T.stripBot-8) : midY};
+  }
+  const field = (e.soc==="h" ? MG.team.h : MG.team.m).filter(o=>o.alive && o.state!=="down" && o.role && o.role.pos!=="GK")
     .sort((p,q)=>Math.abs(p.x-b.x)-Math.abs(q.x-b.x));
-  const rank = mates.indexOf(e);
-  if (rank<2) return {x:b.x-atk*14, y:b.y};      /* the three nearest go for the ball */
-  const ownX = e.soc==="h" ? SOC.L : SOC.R;       /* the rest hold a line between ball and goal */
-  const hold = ownX + atk*clamp(Math.abs(b.x-ownX)*0.55, 110, 640);
-  return {x:hold, y:socMidY() + ((e.id%3)-1)*18};
+  const rank = field.indexOf(e), dist = Math.abs(e.x-b.x);
+  if (rank===0 || (rank===1 && dist<r.ch)) return {x:b.x-atk*14, y:b.y};      /* the nearest two go for it */
+  const bf = clamp(Math.abs(b.x-ownX)/len,0,1);
+  return {x: ownX+atk*(r.f0+(r.f1-r.f0)*bf)*len, y: midY+r.y};
+}
+function capReached(){
+  if (MG.score.h===MG.score.m && !MG.sudden){
+    MG.sudden=true; MG.until=V.t+99999;
+    toast("GOLDEN GOAL — NEXT SCORE WINS", "var(--loot)");
+    log([{t:"Tied at the final whistle — golden goal",c:"c-v"}]);
+    return;
+  }
+  endSoccer();
 }
 function socGoalScored(side){
   MG.score[side]++;
   const b = V.sball, who = b.last;
+  const over = MG.score[side]>=WIN_SCORE || MG.sudden;
   toast("GOAL — "+(side==="h"?"HEROES":"MONSTERS")+"!  "+MG.score.h+" – "+MG.score.m, "var(--loot)");
   if (who && who.name) log([{t:who.name,c:side==="h"?"c-l":"c-t"},{t:" scores for the "+(side==="h"?"heroes":"monsters"),c:"c-v"}]);
   const gx = side==="h" ? SOC.R : SOC.L;
   fx({k:"spark", x:gx, y:socMidY(), col:"#ffd166", life:.7});
   if (who && who.alive && who.soc===side){ who.state="dance"; who.stateT=1.6; }
   b.x=(SOC.L+SOC.R)/2; b.y=socMidY(); b.vx=b.vy=0; b.z=b.vz=0; b.last=null;
+  if (over){ endSoccer(); return; }
   MG.freezeUntil = V.t+2.2;
   socKickoff();
 }
@@ -4671,17 +5086,29 @@ function stepSoccer(dt){
   for (const e of order){
     if ((b.lock||0)>V.t) break;                                              /* one touch, then the ball is free */
     if (!e.alive || e.state==="down" || (e.kickCd||0)>V.t) continue;
-    if (Math.abs(e.x-b.x)<30 && Math.abs(e.y-b.y)<18 && b.z<22){
+    const rp = e.role ? e.role.pos : "MF";
+    const reach = rp==="GK" ? 52 : 30;                                  /* the goalie covers more of the mouth */
+    if (Math.abs(e.x-b.x)<reach && Math.abs(e.y-b.y)<(rp==="GK"?20:18) && b.z<(rp==="GK"?30:22)){
       const atk = e.soc==="h" ? 1 : -1;
+      /* the goalie does not stop everything: a fast shot beats him some of the time */
+      if (rp==="GK" && (b.gkRoll||0)<V.t){
+        b.gkRoll = V.t+0.5;
+        const sv = clamp(1.0 - Math.hypot(b.vx,b.vy)/3600, 0.72, 0.9);
+        if (Math.random()>sv){ e.kickCd=V.t+0.5; e.state="wave"; e.stateT=0.3; num(e.x,e.y-70,"MISSED","#ff9fb0"); continue; }
+        num(e.x,e.y-70,"SAVE!","#9ef01a");
+      }
       const behind = MG.score[e.soc==="h"?"m":"h"] - MG.score[e.soc];          /* the team that is down kicks a little harder */
       const boost = ((e.kickBoost||0)>V.t ? 1.55 : 1) * (1 + 0.16*clamp(behind,0,4));
       const sp = (600+Math.random()*260)*boost, ang=(Math.random()-0.5)*0.4;
-      const slice = Math.random()<0.2 ? -0.6 : 1;      /* a mishit sometimes goes the wrong way */
+      const slice = Math.random()<(rp==="GK"?0:rp==="FW"?0.12:0.22) ? -0.6 : 1;      /* a mishit sometimes goes the wrong way */
       b.vx = atk*sp*Math.cos(ang)*slice;
       b.vy = (Math.random()-0.5)*90 + (socMidY()-b.y)*0.8;
-      const nearGoal = Math.abs((e.soc==="h"?SOC.R:SOC.L)-b.x)<520;
-      if (nearGoal){ b.vx*=1.2; }
-      b.vz = nearGoal ? 40+Math.random()*50 : 170+Math.random()*90;
+      const goalDist = Math.abs((e.soc==="h"?SOC.R:SOC.L)-b.x);
+      const shot = (rp==="FW" || rp==="MF") && goalDist<640;
+      if (shot){ b.vx*=1.2; }
+      /* a shot from range is sometimes lofted over the defenders and the goalie's reach */
+      const loft = shot && Math.random()<(rp==="FW"?0.3:0.18);
+      b.vz = loft ? 330+Math.random()*140 : shot ? 40+Math.random()*50 : 170+Math.random()*90;
       e.kickCd = V.t+0.55; e.kickBoost = 0; e.face = atk; e.state="wave"; e.stateT=0.28;
       b.last = e; b.lock = V.t+0.32;
       fx({k:"spark", x:b.x, y:b.y, col:"#ffffff", life:.3});
@@ -4742,7 +5169,7 @@ function drawSoccer(c){
 }
 
 function clearMG(){
-  for (const e of V.ents){ e.ff = false; e.soc = null; if (e._rmax){ e.maxHp=e._rmax; e.hp=Math.min(e.hp,e.maxHp); e._rmax=0; } }
+  for (const e of V.ents){ e.ff = false; e.soc = null; e.role = null; e.pos = null; if (e._rmax){ e.maxHp=e._rmax; e.hp=Math.min(e.hp,e.maxHp); e._rmax=0; } }
   V.sball = null; V.bb = null;
   dismissGuests();
   V.evNext = V.t + 6;       /* a breather before the next queued event */
@@ -4790,12 +5217,13 @@ function beginDuel(a, b, wager){
     a.rec.coins -= wager; b.rec.coins -= wager; Save.put();
   }
   MG.kind="duel"; MG.a=a; MG.b=b; MG.wager=wager; MG.until=V.t+60; MG.pending=null;
-  a.x=820; b.x=1100; a.y=b.y=(T.stripTop+T.stripBot)/2;
+  a.x=880; b.x=1040; a.y=b.y=(T.stripTop+T.stripBot)/2;
   a.hp=a.maxHp; b.hp=b.maxHp; a.state=b.state="march"; a.stun=b.stun=0;
   toast("DUEL", "var(--horde)");
   log([{t:"DUEL",c:"c-h"},{t:" "+a.name+" vs "+b.name,c:"c-v"}]);
 }
-const ROYALE_LEN=420, ROYALE_HP=6, HOOP_LEN=360, SOCCER_LEN=480;
+const ROYALE_LEN=420, ROYALE_HP=6;
+const WIN_SCORE=10, GAME_CAP=900, HOOP_TEAM=5;   /* first to 10 wins; the cap only guards against a stalemate */
 function startRoyale(by){
   if (MG.kind){ log([{t:"A minigame is already running",c:"c-v"}]); return; }
   if (V.boss && V.boss.alive) return;
@@ -5090,10 +5518,10 @@ function stepSocial(){
     }
   } else if (MG.kind==="soccer"){
     stepSoccer(dt);
-    if (V.t>=MG.until) endSoccer();
+    if (V.t>=MG.until) capReached();
   } else if (MG.kind==="hoop"){
     stepHoop(dt);
-    if (V.t>=MG.until) endSoccer();
+    if (V.t>=MG.until) capReached();
   }
 }
 function stepCue(){
@@ -5215,11 +5643,14 @@ const Game = {
         toast("💀 "+name+" SUMMONED A MEGA BOSS!", "#ff3344", 6);
         sfxBoss();
         break;
-      case "lootrain":
-        for(let i=0;i<8;i++) setTimeout(()=>dropLoot(name), i*300);
+      case "lootrain":{
+        fx({k:"coinrain",life:7,n:150});
+        const gold=hrand(V.t); void gold;
+        for(let i=0;i<8;i++) setTimeout(()=>dropLoot(name), 1200+i*650);     /* the chests land as it pours */
+        fx({k:"flash",col:"#ffe38a",a:.25,life:.5});
         toast("🎁 "+name+" MADE IT RAIN LOOT!", "#ffb224", 5);
         sfxLevelUp();
-        break;
+        break; }
       case "healall":{
         const hs = heroes();
         for(const h of hs){
@@ -5243,50 +5674,49 @@ const Game = {
         toast("⬆️ "+name+" GAVE EVERYONE A LEVEL UP!", "#cc88ff", 5);
         sfxLevelUp();
         break; }
-      case "fireworks":
-        for(let i=0;i<12;i++){
-          const delay = i*180;
+      case "fireworks":{
+        const cols=["#ff3344","#ffb224","#2de6c8","#8f6bff","#ff7ad9","#5affc8","#6fb7ff"];
+        const shapes=["peony","ring","willow"];
+        for(let i=0;i<16;i++){
           setTimeout(()=>{
-            const rx = rnd(200,1700), ry = rnd(200,600);
-            const cols = ["#ff3344","#ffb224","#2de6c8","#8f6bff","#ff7ad9","#5affc8"];
-            fx({k:"burst",x:rx,y:ry,r1:80+rnd(0,60),col:pick(cols),life:.7});
-            fx({k:"ring",x:rx,y:ry,r0:5,r1:120,col:pick(cols),w:3,life:.8});
-            spawnVfx(pick(["explosion","pvfx_bigexplosion","pvfx_firenova"]),rx,ry,2.0,0.6);
-          }, delay);
+            const rx=rnd(220,1700), y1=rnd(140,520), col=pick(cols), shape=pick(shapes);
+            fx({k:"rocket",x:rx,y0:T.stripTop,y1,col,shape,seed:Math.floor(rnd(0,999)),rise:.8,life:3.6});
+            setTimeout(()=>{ V.shake=Math.max(V.shake,2); fx({k:"flash",col,a:.1,life:.3}); }, 800);
+          }, i*340);
         }
         toast("🎆 "+name+" SET OFF FIREWORKS!", "#ff7ad9", 5);
-        break;
-      case "storm":
-        for(let i=0;i<8;i++){
+        break; }
+      case "storm":{
+        fx({k:"cloud",life:8});
+        for(let i=0;i<12;i++){
           setTimeout(()=>{
-            const tx = rnd(300,1600), ty = rnd(T.stripTop,T.stripBot);
+            const tx=rnd(260,1660), ty=rnd(T.stripTop+4,T.stripBot-8);
+            fx({k:"flash",col:"#dfe9ff",a:.7,life:.45});
+            fx({k:"forkbolt",x:tx,y:ty,paths:forkPath(tx,0,ty),life:.7});
             spawnVfx("pvfx_strike", tx, ty-30, 2.0, 0.5);
-            spawnVfx("lightning", tx, ty-40, 2.0, 0.4);
-            fx({k:"burst",x:tx,y:ty,r1:60,col:"#88ddff",life:.3});
-            V.shake = Math.max(V.shake, 4);
-            /* Zap nearby enemies */
-            for(const m of V.ents.filter(e=>e.alive && e.side===-1 && Math.abs(e.x-tx)<80)){
-              m.hp -= 20; m.flash = 0.3; num(m.x, m.y-60, 20, "#88ddff");
-              if(m.hp <= 0){ m.alive = false; m.fading = V.t; V.slain++; }
+            fx({k:"ring",x:tx,y:ty,r0:10,r1:170,col:"#9fd8ff",w:5,life:.5});
+            V.shake=Math.max(V.shake,7);
+            for(const m of V.ents.filter(e=>e.alive && e.side===-1 && Math.abs(e.x-tx)<140)){
+              m.hp-=30; m.flash=.3; m.slow=Math.max(m.slow||0,1); num(m.x,m.y-60,30,"#88ddff");
+              if(m.hp<=0){ m.alive=false; m.fading=V.t; V.slain++; }
             }
-          }, i*350);
+          }, 900+i*560);
         }
         toast("⚡ "+name+" SUMMONED A LIGHTNING STORM!", "#88ddff", 5);
-        break;
-      case "blizzard":
-        for(let i=0;i<6;i++){
+        break; }
+      case "blizzard":{
+        fx({k:"snow",life:10});
+        for(let i=0;i<10;i++){
           setTimeout(()=>{
-            const bx = rnd(200,1700), by_ = rnd(T.stripTop,T.stripBot);
-            spawnVfx("pvfx_frostexplosion", bx, by_-20, 2.2, 0.6);
-            spawnVfx("pvfx_frostnova", bx, by_, 1.8, 0.5);
-            /* Slow and damage all enemies nearby */
-            for(const m of V.ents.filter(e=>e.alive && e.side===-1 && Math.abs(e.x-bx)<120)){
-              m.hp -= 15; m.flash = 0.2; m.slow = 4; num(m.x, m.y-60, 15, "#aaeeff");
+            for(const m of V.ents.filter(e=>e.alive && e.side===-1)){
+              m.hp-=8; m.flash=.15; m.slow=Math.max(m.slow||0,2.5);
+              fx({k:"shatter",x:m.x,y:m.y-30,col:"#bfeaff",life:.5});
+              if(m.hp<=0){ m.alive=false; m.fading=V.t; V.slain++; }
             }
-          }, i*400);
+          }, 1200+i*800);
         }
         toast("❄️ "+name+" UNLEASHED A BLIZZARD!", "#aaeeff", 5);
-        break;
+        break; }
       case "meteors":
         for(let i=0;i<6;i++){
           setTimeout(()=>{
@@ -5314,14 +5744,20 @@ const Game = {
         break; }
       case "nuke":{
         const mobs = V.ents.filter(e=>e.alive && e.side===-1 && !e.isBoss);
-        for(const m of mobs){
-          m.hp = 0; m.alive = false; m.fading = V.t; V.slain++;
-          spawnVfx("explosion", m.x, m.y-20, 1.5, 0.4);
-        }
-        spawnVfx("pvfx_bigexplosion", 960, 750, 4.0, 1.0);
-        V.shake = Math.max(V.shake, 20);
-        toast("💥 "+name+" NUKED ALL "+mobs.length+" MONSTERS!", "#ffdd44", 6);
-        sfxMega();
+        const NX=1260, NY=T.stripBot-6;
+        fx({k:"nuke",x:NX,y:NY,hit:2.2,life:9});
+        toast("☢️ "+name+" LAUNCHED A NUKE!", "#ff3a2a", 6);
+        sfxBoss();
+        setTimeout(()=>{
+          V.shake=Math.max(V.shake,34);
+          for(const m of V.ents.filter(e=>e.alive && e.side===-1 && !e.isBoss)){
+            spawnVfx("explosion", m.x, m.y-20, 1.8, 0.5);
+            m.hp=0; m.alive=false; m.fading=V.t; V.slain++;
+          }
+          spawnVfx("pvfx_bigexplosion", NX, NY-60, 5.0, 1.0);
+          sfxMega();
+          toast("💥 "+name+" NUKED "+mobs.length+" MONSTERS!", "#ffdd44", 6);
+        }, 2200);
         break; }
       case "earthquake":
         V.shake = Math.max(V.shake, 30);
