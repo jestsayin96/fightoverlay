@@ -2901,7 +2901,7 @@ function step(dt){
         e.fallT -= dt;
         e.moving = false;
       } else {
-        e.x = clamp(e.x - e.adv * T.march * 0.9 * dt, -90, 2010);   // crawl off the edge and wait there
+        e.x = clamp(e.x - e.adv * T.march * 0.9 * dt, e.inField ? 30 : -90, e.inField ? 1890 : 2010);   // crawl off the edge and wait there
         e.walk += dt * 7;
         e.moving = true;
         e.dust = (e.dust||0) - dt;
@@ -2927,6 +2927,7 @@ function step(dt){
         e.kb *= Math.exp(-2.4*dt);
         if (Math.abs(e.kb)<20) e.kb=0;
       }
+      if (e.inField && !e.leaving && (e.x<30 || e.x>1890)){ e.x = clamp(e.x,30,1890); e.kb = 0; }
       if (e.x<-40 || e.x>1960){ yeet(e); continue; }
       e.y = clamp(e.y, T.stripTop, T.stripBot);
       if (e.stun<=0) e.state="march";
@@ -3146,10 +3147,15 @@ function step(dt){
       }
     }
 
+    /* Once a fighter has walked into the field it stays in it: nobody wanders,
+       gets shoved or crawls past a castle and off the screen. */
+    if (e.x >= 30 && e.x <= 1890) e.inField = true;
+    if (e.inField && !e.leaving) e.x = clamp(e.x, 30, 1890);
     e.x = clamp(e.x, T.heroGate-200, T.mobGate+200);
   }
 
   stepAbilities(dt);
+  for (const e of V.ents) if (e.alive && e.inField && !e.leaving) e.x = clamp(e.x, 30, 1890);   // dashes, knockbacks and timers run after the main clamp
 
   for (const p of V.props) if (p.alive) p.bob += dt*3;
   V.props = V.props.filter(p=>p.alive);
