@@ -1327,13 +1327,13 @@ function drawDemonKingCutscene(c){
   const roarP = dkSeg(t,F.rise,F.roar), fireP = dkSeg(t,F.roar,F.fire);
   const pointP = t>=F.fire;
   const seated = t<F.eyes+1.0;
-  const kScale = S*(0.82+0.18*rise) + (t>=F.rise&&t<F.roar ? Math.sin(t*28)*0.05 : 0);
+  const kScale = S*0.92*(0.82+0.18*rise) + (t>=F.rise&&t<F.roar ? Math.sin(t*28)*0.05 : 0);
   const sink = (1-rise)*70;                     /* slumped on the throne, then up */
   let sheet = set && set.idle, fr = 0;
   if (t>=F.rise){ sheet = set.attack; fr = (t<F.roar) ? 1+((t*7)|0)%2 : (t<F.fire ? 2 : 1); }
   else if (sheet) fr = ((t*2)|0)%2;
   if (sheet && sheet.ready){
-    const mouthX = kx - 2*kScale, mouthY = base - sink - (122-33)*kScale;
+    const mouthX = kx - 2*kScale, mouthY = base - sink - (set.ay-48)*kScale;
     /* aura */
     c.save(); const ag=c.createRadialGradient(kx,base-sink-240,20,kx,base-sink-240,420);
     ag.addColorStop(0,"rgba(255,50,20,"+(0.28+0.12*Math.sin(t*5))+")"); ag.addColorStop(1,"rgba(255,50,20,0)");
@@ -1381,7 +1381,7 @@ function drawDemonKingCutscene(c){
       const ea = dkSeg(t,F.eyes-0.4,F.eyes+0.5);
       for (const ex of [-6,6]){
         c.save(); c.globalAlpha=ea; c.shadowColor="#ff2a10"; c.shadowBlur=36; c.fillStyle="#ff4a1c";
-        c.fillRect(kx+ex*kScale-14, base-sink-(122-21)*kScale-6, 28, 12); c.restore();
+        c.fillRect(kx+ex*kScale-14, base-sink-(set.ay-40)*kScale-6, 28, 12); c.restore();
       }
     }
     /* roar: shock rings leave the mouth */
@@ -2740,6 +2740,10 @@ function defSprite(key, files, geo){
   const dir = g.dir || SPRITE_DIR;
   for (const anim in files){
     const a={src:dir+files[anim], img:new Image(), frames:1, ready:false};
+    if (g.holds && g.holds[anim]){
+      a.holds = g.holds[anim];
+      a.holdTot = a.holds.reduce((s,x)=>s+x,0);
+    }
     a.img.onload = ()=>{ a.frames = Math.max(1, Math.round(a.img.width/set.cw));
                          a.ready = true; };
     a.img.onerror = ()=>console.warn("sprite missing:", a.src);
@@ -2751,12 +2755,6 @@ function defSprite(key, files, geo){
 /* Original art, drawn in Pixelwright and owned outright: 80x80 cells, feet
    at (36,74). It is the first set with real attack and death clips, so
    animOf plays those straight instead of borrowing the hurt cell. */
-defSprite("knight",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:66, dir:"sprites/knight/"});
-defSprite("mage",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:62, dir:"sprites/mage/"});
 /* The streamer's own character, from his artwork (tools/make_jester.py).
    120x120 cells, a touch taller than the viewers so he reads as the host.
    noDye: every viewer sprite is re-tinted to the viewer's colour, which would
@@ -2765,21 +2763,9 @@ defSprite("jester",
   {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
   {cw:120, ch:120, ax:60, ay:112, fh:104, dir:"sprites/jester/"});
 SPRITES.jester.noDye = true;
-defSprite("rogue",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:56, dir:"sprites/rogue/"});
 /* ax is the torso centre, not the bounding box centre: the axe juts far
    enough right that the box put it at 44 and stood him off-centre. */
-defSprite("barbarian",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:62, dir:"sprites/barbarian/"});
 /* ax is the torso centre again: the shield juts left, the hammer right */
-defSprite("paladin",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:62, dir:"sprites/paladin/"});
-defSprite("cleric",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:60, dir:"sprites/cleric/"});
 
 /* The Ranger, 60px: between the paladin (62) and the rogue (56). The hook
    is the bow, and it is the only hero whose attack clip is a ranged one -
@@ -2788,9 +2774,6 @@ defSprite("cleric",
    rotate, so the bent string is a second picture of the bow entirely.
    build_char.py put ax at 42 because the bow and the loosed arrow jut
    right; the feet centre on 40. */
-defSprite("ranger",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:60, dir:"sprites/ranger/"});
 
 /* The Necromancer, 64px to the top of its staff. Kept apart from the mage
    by having no face at all: the hood is empty except two green eyes, which
@@ -2800,56 +2783,32 @@ defSprite("ranger",
    build_char.py put ax at 44 because the staff juts right; the feet
    centre on 40. fh counts the staff, which is deliberate - it keeps the
    nameplate above the skull rather than through it. */
-defSprite("necromancer",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:64, dir:"sprites/necromancer/"});
 /* Original art, same pipeline as the knight: 80x80 cells, feet at (38,72).
    It stands 52px where the 0x72 monsters stand 30px, because that pack
    draws its monsters at half the height of its heroes and the replacements
    use a more natural 1.3:1. The rest of the pack follows. */
-defSprite("mob_goblin",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:50, dir:"sprites/goblin/"});
-defSprite("mob_skelet",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:56, dir:"sprites/skeleton/"});
 
 /* The Orc Warrior, 62px: taller than the goblin (52) and skeleton (54),
    which is what a warrior should look like next to them. build_char.py
    put ax at 44 because the axe juts right; the torso centre is 40. */
-defSprite("mob_orc_warrior",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:62, dir:"sprites/orc_warrior/"});
 
 /* The Imp, 50px: the smallest thing on the field, which is the point -
    next to a 62px orc it reads as a different kind of threat. ax
    overridden from 34 to the torso centre; the wing drags the box left. */
-defSprite("mob_imp",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:56, dir:"sprites/imp/"});
 
 /* The Chort, 58px. Blue: the one colour the monster side did not have,
    against the goblin's green, the skeleton's bone, the orc's dark green
    and the imp's red. No weapon and no wing, so for once build_char.py's
    anchor needed no correction. */
-defSprite("mob_chort",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:62, dir:"sprites/chort/"});
 
 /* The Zombie, 58px. Brown flesh with green rot and one bared bone hand -
    kept off both the skeleton's all-bone palette and the Big Zombie
    boss's green, so the three undead read as three different stages of
    the same unpleasant process rather than three sizes of one monster. */
-defSprite("mob_zombie",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:58, dir:"sprites/zombie/"});
 
 /* The Masked Orc, 58px. Grey hide under a red war mask with white eye
    slits - the only monster whose face is hidden, which is the whole
    point of it: at stream size you read the mask, not a head. */
-defSprite("mob_masked_orc",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:60, dir:"sprites/masked_orc/"});
 
 /* Swampy, 58px tall and 74px wide - the only monster wider than it is
    tall. Seven upright humanoids were starting to read as one shape in
@@ -2857,9 +2816,6 @@ defSprite("mob_masked_orc",
    a pseudopod instead of an arm. It dies by flattening into a puddle,
    which is the one death in the cast that is not a figure falling over.
    Symmetric, so build_char.py's anchor needed no correction. */
-defSprite("mob_swampy",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:56, dir:"sprites/swampy/"});
 
 /* The Wraith, 56px. MONSTER_KINDS has named Wraiths since the beginning
    with no sprite to match, so a monster called one looked like a goblin.
@@ -2868,9 +2824,6 @@ defSprite("mob_swampy",
    death shrinks it to nothing instead of toppling it. Neither the
    bounding box nor the wisp tip gives a usable ax - the box says 42, the
    tip 38 - so it takes the figure's own axis, 40. */
-defSprite("mob_wraith",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:58, dir:"sprites/wraith/"});
 
 /* The Kobold, 46px - the smallest thing on the field, under the Imp's 50.
    MONSTER_KINDS has named Kobolds from the start with nothing to show for
@@ -2879,157 +2832,99 @@ defSprite("mob_wraith",
    monsters already are, and it fights with a crude spear it thrusts
    rather than swings. Its leg drops its outline where the spear shaft
    runs beside it, so the two do not meet as a 2px seam. */
-defSprite("mob_kobold",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:54, dir:"sprites/kobold/"});
 /* The first boss drawn here: 112x112 cells, feet at (56,102). It stands
    88px against the 0x72 bosses' 90px, so it drops in beside them without
    rescaling, and it is the only boss with real attack and death clips.
    Defined after the loop above so it replaces the 0x72 ogre. The bbox
    centre is the torso centre for once: the two arms jut equally. */
-defSprite("boss_ogre",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:160, ch:128, ax:80, ay:122, fh:104, dir:"sprites/ogre/"});
 
 /* The Demon, 90px: exactly the 0x72 bosses' height. build_char.py put its
    anchor at ax 46 because the wing drags the bounding box 10px left of
    where the demon actually stands; ax is overridden to the centre of its
    feet, the same correction the barbarian's axe needed. */
-defSprite("boss_demon",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:160, ch:128, ax:80, ay:122, fh:104, dir:"sprites/demon/"});
 
 /* The Big Zombie, 88px. Its arms balance, so build_char.py's bounding-box
    centre was already the torso centre and ax needed no correction.
    With this the three bosses are all original art and nothing on the
    field is 0x72 any more. */
-defSprite("boss_bigzombie",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:160, ch:128, ax:80, ay:122, fh:106, dir:"sprites/bigzombie/"});
 
 /* ── NEW HEROES ── */
-defSprite("samurai",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:62, dir:"sprites/samurai/"});
-defSprite("monk",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:60, dir:"sprites/monk/"});
-defSprite("bard",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:60, dir:"sprites/bard/"});
-defSprite("druid",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:64, dir:"sprites/druid/"});
-defSprite("warlock",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:64, dir:"sprites/warlock/"});
-defSprite("berserker",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:62, dir:"sprites/berserker/"});
-defSprite("crossbowman",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:58, dir:"sprites/crossbowman/"});
-defSprite("priest",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:62, dir:"sprites/priest/"});
-defSprite("pirate",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:58, dir:"sprites/pirate/"});
-defSprite("ninja",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:56, dir:"sprites/ninja/"});
 
-defSprite("medic",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:74, fh:60, dir:"sprites/medic/"});
 
 /* ── NEW MONSTERS ── */
-defSprite("mob_spider",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:50, dir:"sprites/spider/"});
-defSprite("mob_rat",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:56, dir:"sprites/rat/"});
-defSprite("mob_mushroom",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:50, dir:"sprites/mushroom/"});
-defSprite("mob_eyebeast",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:56, dir:"sprites/eyebeast/"});
-defSprite("mob_bat",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:52, dir:"sprites/bat/"});
 
-defSprite("mob_scorpion",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:70, dir:"sprites/scorpion/"});
-defSprite("mob_wolf",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:50, dir:"sprites/wolf/"});
-defSprite("mob_beetle",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:70, dir:"sprites/beetle/"});
-defSprite("mob_harpy",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:76, dir:"sprites/harpy/"});
-defSprite("mob_toad",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:60, dir:"sprites/toad/"});
-defSprite("mob_bandit",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:76, dir:"sprites/bandit/"});
-defSprite("mob_shade",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:72, dir:"sprites/shade/"});
-defSprite("mob_golem",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:76, dir:"sprites/golem/"});
-defSprite("mob_serpent",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:70, dir:"sprites/serpent/"});
-defSprite("mob_gargoyle",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:76, dir:"sprites/gargoyle/"});
-defSprite("mob_worm",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:70, dir:"sprites/worm/"});
-defSprite("mob_flamesprite",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:74, dir:"sprites/flamesprite/"});
-defSprite("mob_iceelem",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:76, dir:"sprites/iceelem/"});
-defSprite("mob_scarecrow",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:76, dir:"sprites/scarecrow/"});
-defSprite("mob_mimic",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:80, ch:80, ax:40, ay:72, fh:64, dir:"sprites/mimic/"});
 
 /* ── NEW BOSSES ── */
-defSprite("boss_dragon",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:160, ch:128, ax:80, ay:122, fh:106, dir:"sprites/dragon/"});
-defSprite("boss_lich",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:160, ch:128, ax:80, ay:122, fh:106, dir:"sprites/lich/"});
-defSprite("boss_minotaur",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:160, ch:128, ax:80, ay:122, fh:106, dir:"sprites/minotaur/"});
 
 /* ── NEW MEGA BOSSES ── */
-defSprite("boss_hydra",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:160, ch:128, ax:80, ay:122, fh:108, dir:"sprites/hydra/"});
 /* THE DEMON KING: original art drawn in Pixelwright, 64x64 exported at 2x ->
    128x128 cells, feet at (64,122), 2/4/7/4 frames. Horned, winged, fanged,
    hellfire cracked down the chest. Used only by the 5,000-point Demon King. */
-defSprite("boss_demonking",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:160, ch:128, ax:80, ay:122, fh:120, dir:"sprites/demonking/"});
-defSprite("boss_deathknight",
-  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
-  {cw:160, ch:128, ax:80, ay:122, fh:108, dir:"sprites/deathknight/"});
+
+/* ── GROK-ART ROSTER (rigged by tools/autorig.py) ──
+   Every hero and monster below is built from one piece of original
+   artwork, rigged into idle/walk/attack/death with per-frame hold times
+   (60Hz ticks, see holds) so each pose lingers as long as it should.
+   Square cells (120, bosses 160), feet at (cell/2, cell-8). */
+const FILES4 = {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"};
+defSprite("knight", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:92, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/knight/"});
+defSprite("mage", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:94, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/mage/"});
+defSprite("cleric", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:92, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/cleric/"});
+defSprite("rogue", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:87, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/rogue/"});
+defSprite("barbarian", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:96, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/barbarian/"});
+defSprite("ranger", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:90, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/ranger/"});
+defSprite("necromancer", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:94, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/necromancer/"});
+defSprite("samurai", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:92, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/samurai/"});
+defSprite("monk", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:83, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/monk/"});
+defSprite("bard", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:88, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/bard/"});
+defSprite("druid", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:96, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/druid/"});
+defSprite("warlock", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:92, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/warlock/"});
+defSprite("berserker", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:92, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/berserker/"});
+defSprite("crossbowman", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:92, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/crossbowman/"});
+defSprite("priest", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:96, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/priest/"});
+defSprite("pirate", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:90, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/pirate/"});
+defSprite("ninja", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:87, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/ninja/"});
+defSprite("medic", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:85, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/medic/"});
+defSprite("mob_skelet", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:84, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/skeleton/"});
+defSprite("mob_orc_warrior", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:94, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/orc_warrior/"});
+defSprite("mob_imp", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:65, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/imp/"});
+defSprite("mob_chort", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:96, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/chort/"});
+defSprite("mob_zombie", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:87, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/zombie/"});
+defSprite("mob_masked_orc", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:91, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/masked_orc/"});
+defSprite("mob_swampy", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:87, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/swampy/"});
+defSprite("mob_wraith", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:87, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/wraith/"});
+defSprite("mob_kobold", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:65, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/kobold/"});
+defSprite("mob_spider", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:50, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/spider/"});
+defSprite("mob_rat", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:55, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/rat/"});
+defSprite("mob_mushroom", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:64, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/mushroom/"});
+defSprite("mob_eyebeast", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:75, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/eyebeast/"});
+defSprite("mob_bat", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:53, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/bat/"});
+defSprite("mob_scorpion", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:52, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/scorpion/"});
+defSprite("mob_wolf", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:64, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/wolf/"});
+defSprite("mob_beetle", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:55, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/beetle/"});
+defSprite("mob_harpy", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:82, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/harpy/"});
+defSprite("mob_toad", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:53, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/toad/"});
+defSprite("mob_bandit", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:86, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/bandit/"});
+defSprite("mob_shade", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:82, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/shade/"});
+defSprite("mob_golem", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:98, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/golem/"});
+defSprite("mob_serpent", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:87, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/serpent/"});
+defSprite("mob_gargoyle", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:89, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/gargoyle/"});
+defSprite("mob_worm", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:91, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/worm/"});
+defSprite("mob_flamesprite", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:77, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/flamesprite/"});
+defSprite("mob_iceelem", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:91, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/iceelem/"});
+defSprite("mob_scarecrow", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:87, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/scarecrow/"});
+defSprite("mob_mimic", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:65, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/mimic/"});
+defSprite("boss_ogre", FILES4, {cw:160, ch:160, ax:80, ay:152, fh:116, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/ogre/"});
+defSprite("boss_demon", FILES4, {cw:160, ch:160, ax:80, ay:152, fh:118, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/demon/"});
+defSprite("boss_bigzombie", FILES4, {cw:160, ch:160, ax:80, ay:152, fh:118, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/bigzombie/"});
+defSprite("boss_dragon", FILES4, {cw:160, ch:160, ax:80, ay:152, fh:116, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/dragon/"});
+defSprite("boss_lich", FILES4, {cw:160, ch:160, ax:80, ay:152, fh:118, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/lich/"});
+defSprite("boss_minotaur", FILES4, {cw:160, ch:160, ax:80, ay:152, fh:120, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/minotaur/"});
+defSprite("boss_hydra", FILES4, {cw:160, ch:160, ax:80, ay:152, fh:120, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/hydra/"});
+defSprite("boss_demonking", FILES4, {cw:160, ch:160, ax:80, ay:152, fh:134, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/demonking/"});
+defSprite("boss_deathknight", FILES4, {cw:160, ch:160, ax:80, ay:152, fh:122, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/deathknight/"});
+defSprite("paladin", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:92, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/paladin/"});
+defSprite("mob_goblin", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:67, holds:{"idle":[22,18,22,18],"walk":[6,6,6,6,6,6],"attack":[10,8,12,3,8,7,6],"death":[4,6,8,40]}, dir:"sprites/goblin/"});
 
 /* ── 50+ Monsters Pack (CC0, by isaiah658) ──
    64x64 static front-facing sprites. Single-frame idle used for all anims;
@@ -3078,6 +2973,17 @@ function fadeLife(e){
   return (s && s.death && s.death.ready) ? 1.9 : 1.2;
 }
 
+/* frame for progress k (0..1) through a clip, honouring per-frame holds */
+function holdFrame(a, k){
+  if (!a.holds) return Math.min(a.frames-1, Math.floor(clamp(k,0,1)*a.frames));
+  let t = clamp(k, 0, 0.9999) * a.holdTot;
+  for (let i=0;i<a.holds.length;i++){
+    if (t < a.holds[i]) return Math.min(i, a.frames-1);
+    t -= a.holds[i];
+  }
+  return a.frames-1;
+}
+
 function animOf(e, set){
   const hasAtk  = set.attack && set.attack.ready;
   const hasDead = set.death  && set.death.ready;
@@ -3088,15 +2994,14 @@ function animOf(e, set){
   if (!e.alive && hasDead){
     const a = set.death;
     const k = clamp((V.t - e.fading) / 0.84, 0, 1);   // land, then hold
-    return {a, f:Math.min(a.frames-1, Math.floor(k*a.frames)), real:true};
+    return {a, f:holdFrame(a,k), real:true};
   }
   if (e.state === "down"){
     if (hasDead){
       const a = set.death;
       /* fallT counts down from 0.42s; hold the last cell once it lands */
       const p = (e.fallT||0) > 0 ? 1 - e.fallT/0.42 : 1;
-      return {a, f:Math.min(a.frames-1, Math.floor(clamp(p,0,1)*a.frames)),
-              real:true};
+      return {a, f:holdFrame(a,clamp(p,0,1)), real:true};
     }
     return {a:(set.hurt && set.hurt.ready)?set.hurt:set.idle, f:0, fell:true};
   }
@@ -3104,7 +3009,7 @@ function animOf(e, set){
     const k = 1 - clamp(e.swing, 0, 1);          // 0 windup → 1 recover
     if (hasAtk){
       const a = set.attack;
-      return {a, f:Math.min(a.frames-1, Math.floor(k*a.frames)), real:true};
+      return {a, f:holdFrame(a,k), real:true};
     }
     if (k < 0.30){
       const u = k / 0.30;
@@ -3143,6 +3048,7 @@ function animOf(e, set){
     return {a, f:((Math.floor(e.walk/(Math.PI/2))%a.frames)+a.frames)%a.frames};
   }
   const a=set.idle;
+  if (a.holds) return {a, f:holdFrame(a, (((V.t*60 + (e.id||0)*13) % a.holdTot) / a.holdTot))};
   return {a, f:Math.floor(V.t*6)%a.frames};
 }
 
@@ -3863,7 +3769,7 @@ function drawFx(c){
         c.globalAlpha = fade*0.9; c.strokeStyle=f.col;
         c.lineWidth = (f.w||5)*fade + 1;
         c.beginPath();
-        c.ellipse(f.x, f.y, f.r0+(f.r1-f.r0)*k, (f.r0+(f.r1-f.r0)*k)*0.34, 0,0,6.283);
+        { const rr=Math.max(0.1,f.r0+(f.r1-f.r0)*k); c.ellipse(f.x, f.y, rr, rr*0.34, 0,0,6.283); }
         c.stroke(); break;
       case "burst":{
         const r = Math.max(0.1, f.r1*Math.min(1,k*1.8));
