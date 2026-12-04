@@ -145,8 +145,36 @@ body.dkcine #toast{display:none}
 .card select{width:100%;background:#060b0f;border:1px solid #1d2d33;color:var(--ink);
   font-family:var(--log);font-size:18px;padding:8px 9px;border-radius:3px}
 .card select:focus{outline:2px solid var(--teal);outline-offset:1px}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-@media (max-width:520px){.opts{grid-template-columns:1fr}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:2px}
+.opts .hint{font-family:var(--log);font-size:14px;line-height:1.2;color:#5f7f7a;margin:4px 0 0}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
+.card{width:min(660px,100%)}
+.card .head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.card .head h1{margin:0}
+.card .tag{font-size:9px;letter-spacing:.2em;color:var(--dim);border:1px solid #1d2d33;padding:3px 7px;border-radius:2px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #16262c;margin-bottom:6px}
+.tabs .tab{background:transparent;color:var(--dim);border:0;border-bottom:2px solid transparent;
+  border-radius:0;padding:10px 14px 9px;margin-bottom:-1px;font-size:10px}
+.tabs .tab:hover{color:var(--ink);filter:none}
+.tabs .tab.on{color:var(--teal);border-bottom-color:var(--teal)}
+.panes{min-height:450px}
+.pane>.sub{font-size:15px;margin:8px 0 0;color:var(--dim)}
+#f-obswrap{margin-top:14px;padding:12px;background:#0c1a1f;border:1px solid #16363a;border-radius:3px;font-size:14px;line-height:1.4}
+#f-obswrap button{margin-bottom:8px}
+.card .head{margin-bottom:10px}
+.opts label{margin-top:14px}
+.pane{display:none}.pane.on{display:block}
+.card details.more{margin-top:12px;border:1px solid #16262c;border-radius:3px;background:#080e13}
+.card details.more>summary{cursor:pointer;list-style:none;padding:10px 12px;font-size:9px;letter-spacing:.14em;color:var(--teal)}
+.card details.more>summary::-webkit-details-marker{display:none}
+.card details.more>summary i{font-style:normal;color:var(--dim);margin-left:8px}
+.card details.more>summary::after{content:"+";float:right;color:var(--dim)}
+.card details.more[open]>summary::after{content:"–"}
+.card details.more>*:not(summary){margin-left:12px;margin-right:12px}
+.card details.more>*:last-child{margin-bottom:12px}
+.card details.more .cmds{background:none;padding:0;font-size:15px;color:var(--dim)}
+button.warn{color:#ff8fa3;border-color:#5a2a35}
+.btns{margin-top:16px}
 .btns{display:flex;gap:9px;margin-top:20px;flex-wrap:wrap}
 button{font-family:var(--ui);font-size:10px;letter-spacing:.09em;padding:11px 15px;
   border-radius:3px;border:1px solid var(--teal);background:var(--teal);color:#04231e;cursor:pointer}
@@ -203,42 +231,49 @@ button:hover{filter:brightness(1.12)}
 
 <div id="setup">
   <div class="card">
-    <h1>JESTER'S VILLAGE — SETUP</h1>
-    <p class="sub">Chat avatars need nothing but your channel name. Loyalty points,
-      slots run from chat; soccer, basketball, royale and duels are channel point rewards. Follows and channel
-      points below are optional.</p>
-    <p class="sub cmds">!vdance !vhug name !vattack name !vbomb !vexplode · !vslots 10  · !vpoints !vshop !vbuy crown · !vtop · !vavatar mage · !vmass dance (mods) · !vlounge !vwar</p>
-
-    <label for="f-chan">TWITCH CHANNEL</label>
-    <input id="f-chan" placeholder="JestSayin96" autocomplete="off" spellcheck="false">
-
-    <div class="sec">GAME OPTIONS</div>
-    <label for="o-preset">PRESET</label>
-    <select id="o-preset"></select>
-    <div class="opts" id="f-opts"></div>
-    <p class="sub" id="o-note">Changes apply right away. They ride along in the OBS link below.</p>
-
-    <div class="sec">OPTIONAL — FOLLOWS &amp; CHANNEL POINTS</div>
-    <label for="f-cid">CLIENT ID</label>
-    <input id="f-cid" placeholder="leave blank to skip" autocomplete="off" spellcheck="false">
-    <label for="f-tok">OAUTH TOKEN</label>
-    <input id="f-tok" type="password" placeholder="leave blank to skip" autocomplete="off" spellcheck="false">
-    <p class="sub" id="f-authwrap" style="display:none">
-      <a id="f-auth" href="#" target="_top">Authorize with Twitch and fill this in &rarr;</a><br>
-      <span id="f-redir"></span>
-    </p>
-
-    <p class="sub" id="f-obswrap" style="display:none">
-      <button id="b-copy" class="ghost" type="button">COPY OBS URL</button>
-      <span id="f-copied"></span><br>
-      Paste this into your OBS browser source. It carries the token, so
-      keep it off stream.
-    </p>
-
+    <div class="head"><h1>JESTER'S VILLAGE</h1><span class="tag">SETUP</span></div>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab on" data-tab="connect">CONNECT</button>
+      <button type="button" class="tab" data-tab="battle">BATTLE</button>
+      <button type="button" class="tab" data-tab="heroes">HEROES</button>
+      <button type="button" class="tab" data-tab="display">DISPLAY</button>
+    </div>
+    <div class="panes">
+      <div class="pane on" id="tab-connect">
+        <label for="f-chan">TWITCH CHANNEL</label>
+        <input id="f-chan" placeholder="JestSayin96" autocomplete="off" spellcheck="false">
+        <p class="sub">Chat avatars need nothing but your channel name.</p>
+        <details class="more"><summary>FOLLOWS &amp; CHANNEL POINTS <i>optional</i></summary>
+          <label for="f-cid">CLIENT ID</label>
+          <input id="f-cid" placeholder="leave blank to skip" autocomplete="off" spellcheck="false">
+          <label for="f-tok">OAUTH TOKEN</label>
+          <input id="f-tok" type="password" placeholder="leave blank to skip" autocomplete="off" spellcheck="false">
+          <p class="sub" id="f-authwrap" style="display:none">
+            <a id="f-auth" href="#" target="_top">Authorize with Twitch and fill this in &rarr;</a><br>
+            <span id="f-redir"></span>
+          </p>
+        </details>
+        <p class="sub" id="f-obswrap" style="display:none">
+          <button id="b-copy" class="ghost" type="button">COPY OBS URL</button>
+          <span id="f-copied"></span><br>
+          Paste into an OBS browser source. It carries your options and token, so keep it off stream.
+        </p>
+        <details class="more"><summary>CHAT COMMANDS</summary>
+          <p class="sub cmds">!vdance !vhug name !vattack name !vbomb !vexplode · !vslots 10 · !vpoints !vshop !vbuy crown · !vtop · !vavatar mage · !vmass dance (mods) · !vlounge !vwar</p>
+        </details>
+      </div>
+      <div class="pane" id="tab-battle">
+        <label for="o-preset">PRESET</label>
+        <select id="o-preset"></select>
+        <div class="opts" id="o-battle"></div>
+      </div>
+      <div class="pane" id="tab-heroes"><div class="opts" id="o-heroes"></div></div>
+      <div class="pane" id="tab-display"><div class="opts" id="o-display"></div></div>
+    </div>
     <div class="btns">
       <button id="b-go">START</button>
       <button id="b-demo" class="ghost">DEMO</button>
-      <button id="b-wipe" class="ghost">WIPE SAVE</button>
+      <button id="b-wipe" class="ghost warn">WIPE SAVE</button>
     </div>
     <div id="status"></div>
   </div>
@@ -339,6 +374,7 @@ const T = {
   lootHold:   25,      // seconds a chest stays reserved for whoever paid
                        //   for it. 0 restores first-come-first-served.
   optMul:     1,       // setup option: monster strength
+  heroPow: 1, heroTough: 1, speed: 1, autoBoss: 0, monNames: 2, sfxVol: 1,
   eliteEvery: 3,       // setup option: every Nth monster is an elite (0 = none)
   ultOn:      true, burstRate: 1,
   dmgNums:    true, shakeOn: true,
@@ -705,7 +741,8 @@ function sfx(freq, dur, type, vol){
   if(!audioCtx || audioCtx.state!=="running") return;
   const o=audioCtx.createOscillator(), g=audioCtx.createGain();
   o.type=type||"square"; o.frequency.value=freq;
-  g.gain.value=vol||0.08;
+  if (!T.sfxVol) return;
+  g.gain.value=(vol||0.08)*T.sfxVol;
   g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur);
   o.connect(g); g.connect(audioCtx.destination);
   o.start(); o.stop(audioCtx.currentTime+dur);
@@ -1669,6 +1706,7 @@ function num(x,y,txt,col){
 
 function abHit(src,dst,dmg,col){
   if(!dst || !dst.alive || dst.state==="down") return;
+  dmg *= dmgMod(src, dst);
   dst.hp -= dmg; dst.flash = .3;
   if (src && !V.noBurst){ gainBurst(src, 2.5); gainBurst(dst, 1.5); }
   { const sg = src && SIG[src.spriteKey];
@@ -2354,9 +2392,12 @@ function nearestFoe(e){
   return best;
 }
 
+function dmgMod(src, dst){
+  return (src && src.side===1 ? T.heroPow : 1) / (dst && dst.side===1 ? T.heroTough : 1);
+}
 function hit(src, dst){
   const dmg = src.atk * (src.isBoss ? 1 : (0.85 + Math.random()*0.3))
-              * (src.side===-1 && !src.isBoss ? V.mobPower : 1);
+              * (src.side===-1 && !src.isBoss ? V.mobPower : 1) * dmgMod(src, dst);
   dst.hp -= dmg; dst.flash = .28; src.swing = 1;
   gainBurst(src, 4); gainBurst(dst, 2.5);
   if (dst.firstHit == null) dst.firstHit = V.t;   // steers difficulty, below
@@ -2789,6 +2830,10 @@ function step(dt){
       spawnVfx(pick(["pvfx_firenova","pvfx_firecast","pvfx_fireball","pvfx_darkpulse"]),
         200 + Math.random() * 1500, 850 + Math.random() * 100, 1.8, 0.6);
     }
+  }
+  if (T.autoBoss > 0 && SCENE==="war" && !MG.kind && !demonKingCutscene && !(V.boss && V.boss.alive) && heroes().length >= 3){
+    V.autoBossT = (V.autoBossT==null ? T.autoBoss : V.autoBossT) - dt;
+    if (V.autoBossT <= 0){ V.autoBossT = T.autoBoss; spawnBoss(); }
   }
   steerDifficulty(dt);
 
@@ -3979,7 +4024,9 @@ function castGlow(c,e){
 /* plates are queued during the entity pass, then laid out so they
    never sit on top of each other, then drawn above the whole scene */
 let PLATES = [];
-function queuePlate(e){ PLATES.push(e); }
+function queuePlate(e){
+  if (e.side===-1 && !e.isBoss && T.monNames < 2 && !(T.monNames===1 && e.elite)) return;
+  PLATES.push(e); }
 
 /* How much a name is worth showing right now. A full field has more plates
    than clear air, so whatever gets dropped should be an idle bystander and
@@ -6662,49 +6709,72 @@ addEventListener("message", (ev)=>{
    OBS link. Each one just sets a tuning value in T.
 ================================================================== */
 const OPTLIST = [
-  {k:"ratio",   label:"MONSTERS PER HERO", def:"3", ch:[["1","1 : 1"],["2","1 : 2"],["3","1 : 3 (default)"],["4","1 : 4"],["5","1 : 5"]],
-    set:v=>{ T.mobPerHero = +v; }},
-  {k:"strength",label:"MONSTER STRENGTH",  def:"1", ch:[["0.7","Easy"],["1","Normal"],["1.4","Hard"],["2","Brutal"]],
-    set:v=>{ T.optMul = +v; }},
-  {k:"castle",  label:"CASTLE HEALTH",     def:"20000", ch:[["5000","5,000"],["10000","10,000"],["20000","20,000 (default)"],["35000","35,000"],["50000","50,000"]],
+  /* BATTLE */
+  {tab:"battle", k:"ratio", label:"MONSTERS PER HERO", hint:"How big the horde is for each hero", def:"3",
+    ch:[["1","1 : 1"],["2","1 : 2"],["3","1 : 3 (default)"],["4","1 : 4"],["5","1 : 5"]], set:v=>{ T.mobPerHero = +v; }},
+  {tab:"battle", k:"strength", label:"MONSTER STRENGTH", hint:"Their health and damage", def:"1",
+    ch:[["0.7","Easy"],["1","Normal"],["1.4","Hard"],["2","Brutal"]], set:v=>{ T.optMul = +v; }},
+  {tab:"battle", k:"elite", label:"ELITE MONSTERS", hint:"Tougher, red-glowing, starred", def:"3",
+    ch:[["0","None"],["5","1 in 5"],["3","1 in 3 (default)"],["2","1 in 2"]], set:v=>{ T.eliteEvery = +v; }},
+  {tab:"battle", k:"castle", label:"CASTLE HEALTH", hint:"When one falls, both sides reset", def:"20000",
+    ch:[["5000","5,000"],["10000","10,000"],["20000","20,000 (default)"],["35000","35,000"],["50000","50,000"]],
     set:v=>{ const c = T.castleHp !== +v; T.castleHp = +v; if (c && typeof resetCastles==="function") resetCastles(); }},
-  {k:"elite",   label:"ELITE MONSTERS",    def:"3", ch:[["0","None"],["5","1 in 5"],["3","1 in 3 (default)"],["2","1 in 2"]],
-    set:v=>{ T.eliteEvery = +v; }},
-  {k:"siege",   label:"CASTLE SIEGES",     def:"0.18", ch:[["0","Off"],["0.08","Rare"],["0.18","Normal (default)"],["0.35","Frequent"]],
-    set:v=>{ T.siegeShare = +v; }},
-  {k:"ult",     label:"ULTIMATES",         def:"1", ch:[["0","Off"],["0.6","Slow"],["1","Normal (default)"],["1.8","Fast"]],
-    set:v=>{ T.ultOn = +v > 0; T.burstRate = +v || 1; }},
-  {k:"cap",     label:"MAX MONSTERS ON SCREEN", def:"84", ch:[["30","30 (light)"],["50","50"],["84","84 (default)"],["120","120 (heavy)"]],
-    set:v=>{ T.maxMobs = +v; }},
-  {k:"nums",    label:"DAMAGE NUMBERS",    def:"1", ch:[["1","On"],["0","Off"]],
-    set:v=>{ T.dmgNums = v==="1"; }},
-  {k:"shake",   label:"SCREEN SHAKE",      def:"1", ch:[["1","On"],["0","Off"]],
-    set:v=>{ T.shakeOn = v==="1"; }},
-  {k:"levels",  label:"VIEWER LEVELS",     def:"1", ch:[["1","Show"],["0","Hide"]],
-    set:v=>{ T.showLevels = v==="1"; }},
-  {k:"home",    label:"SILENT HEROES LEAVE AFTER", def:"1800", ch:[["600","10 minutes"],["1800","30 minutes (default)"],["7200","2 hours"],["999999999","Never"]],
-    set:v=>{ T.idleFor = +v; }},
+  {tab:"battle", k:"siege", label:"CASTLE SIEGES", hint:"Fighters who storm the enemy castle", def:"0.18",
+    ch:[["0","Off"],["0.08","Rare"],["0.18","Normal (default)"],["0.35","Frequent"]], set:v=>{ T.siegeShare = +v; }},
+  {tab:"battle", k:"pace", label:"MONSTER ARRIVALS", hint:"How fast new monsters stream in", def:"1",
+    ch:[["1.8","Slow"],["1","Normal (default)"],["0.6","Fast"],["0.35","Flood"]], set:v=>{ T.spawnGap = +v; }},
+  {tab:"battle", k:"boss", label:"AUTO BOSS", hint:"A boss crashes in on its own", def:"0",
+    ch:[["0","Off (default)"],["1200","Every 20 min"],["600","Every 10 min"],["300","Every 5 min"]],
+    set:v=>{ T.autoBoss = +v; V.autoBossT = null; }},
+  {tab:"battle", k:"speed", label:"GAME SPEED", hint:"Everything runs faster or slower", def:"1",
+    ch:[["0.75","Slow"],["1","Normal (default)"],["1.25","Fast"],["1.5","Turbo"]], set:v=>{ T.speed = +v; }},
+  /* HEROES */
+  {tab:"heroes", k:"hpow", label:"HERO DAMAGE", hint:"How hard heroes hit", def:"1",
+    ch:[["0.75","Weak"],["1","Normal (default)"],["1.5","Strong"],["2","Mighty"]], set:v=>{ T.heroPow = +v; }},
+  {tab:"heroes", k:"hto", label:"HERO TOUGHNESS", hint:"How much damage heroes can take", def:"1",
+    ch:[["0.7","Fragile"],["1","Normal (default)"],["1.5","Sturdy"],["2","Tanky"]], set:v=>{ T.heroTough = +v; }},
+  {tab:"heroes", k:"down", label:"KNOCKDOWN TIME", hint:"How long a fallen hero stays down", def:"4.5",
+    ch:[["2","Quick"],["4.5","Normal (default)"],["9","Long"],["15","Very long"]], set:v=>{ T.downTime = +v; }},
+  {tab:"heroes", k:"ult", label:"ULTIMATES", hint:"How fast the burst gauge fills", def:"1",
+    ch:[["0","Off"],["0.6","Slow"],["1","Normal (default)"],["1.8","Fast"]], set:v=>{ T.ultOn = +v > 0; T.burstRate = +v || 1; }},
+  {tab:"heroes", k:"home", label:"SILENT HEROES LEAVE", hint:"After no chat for this long", def:"1800",
+    ch:[["600","10 minutes"],["1800","30 minutes (default)"],["7200","2 hours"],["999999999","Never"]], set:v=>{ T.idleFor = +v; }},
+  {tab:"heroes", k:"levels", label:"VIEWER LEVELS", hint:"Lv tag on name plates", def:"1",
+    ch:[["1","Show"],["0","Hide"]], set:v=>{ T.showLevels = v==="1"; }},
+  /* DISPLAY */
+  {tab:"display", k:"names", label:"MONSTER NAMES", hint:"Fewer names = a cleaner screen", def:"2",
+    ch:[["2","All monsters (default)"],["1","Elites only"],["0","Hidden"]], set:v=>{ T.monNames = +v; }},
+  {tab:"display", k:"nums", label:"DAMAGE NUMBERS", hint:"The floating hit numbers", def:"1",
+    ch:[["1","On"],["0","Off"]], set:v=>{ T.dmgNums = v==="1"; }},
+  {tab:"display", k:"shake", label:"SCREEN SHAKE", hint:"Turn off if it bothers you", def:"1",
+    ch:[["1","On"],["0","Off"]], set:v=>{ T.shakeOn = v==="1"; }},
+  {tab:"display", k:"cap", label:"MAX MONSTERS", hint:"Lower this on a slow PC", def:"84",
+    ch:[["30","30 (light)"],["50","50"],["84","84 (default)"],["120","120 (heavy)"]], set:v=>{ T.maxMobs = +v; }},
+  {tab:"display", k:"vol", label:"SOUND EFFECTS", hint:"Blips, kills and level-ups", def:"1",
+    ch:[["0","Off"],["0.4","Quiet"],["1","Normal (default)"]], set:v=>{ T.sfxVol = +v; }},
 ];
 const OPTDEF = {}; OPTLIST.forEach(o=>{ OPTDEF[o.k]=o; });
 const PRESETS = {
   "":        {label:"Custom"},
-  chill:     {label:"Chill — relaxed chat",  v:{ratio:"2",strength:"0.7",castle:"10000",elite:"0",siege:"0.08"}},
-  standard:  {label:"Standard",              v:{ratio:"3",strength:"1",castle:"20000",elite:"3",siege:"0.18",ult:"1"}},
-  hardcore:  {label:"Hardcore — tough fights",v:{ratio:"4",strength:"1.4",castle:"35000",elite:"2",siege:"0.18"}},
-  raid:      {label:"Raid night — big crowd", v:{ratio:"3",strength:"1",castle:"50000",elite:"3",siege:"0.35",ult:"1.8",cap:"120"}},
-  light:     {label:"Low-power PC",           v:{ratio:"2",cap:"30",nums:"0",shake:"0",ult:"0.6"}},
+  chill:     {label:"Chill — relaxed chat",   v:{ratio:"2",strength:"0.7",castle:"10000",elite:"0",siege:"0.08",hto:"1.5"}},
+  standard:  {label:"Standard",               v:{}},
+  hardcore:  {label:"Hardcore — tough fights", v:{ratio:"4",strength:"1.4",castle:"35000",elite:"2",hto:"0.7",down:"9"}},
+  raid:      {label:"Raid night — big crowd",  v:{ratio:"3",castle:"50000",siege:"0.35",ult:"1.8",cap:"120",boss:"600",pace:"0.6"}},
+  light:     {label:"Low-power PC",            v:{ratio:"2",cap:"30",nums:"0",shake:"0",ult:"0.6",names:"1"}},
 };
 function optVal(k){ const v = CFG.opts && CFG.opts[k]; return (v!=null && OPTDEF[k].ch.some(c=>c[0]===String(v))) ? String(v) : OPTDEF[k].def; }
 function applyOpts(){ for (const o of OPTLIST) o.set(optVal(o.k)); }
 function buildOptsUi(){
-  const box = $("f-opts"); if (!box || box.childElementCount) return;
+  if ($("o-battle").childElementCount) return;
   for (const o of OPTLIST){
+    const box = $("o-"+o.tab);
     const wrap = document.createElement("div");
     const lab = document.createElement("label"); lab.textContent = o.label; lab.htmlFor = "o-"+o.k;
     const sel = document.createElement("select"); sel.id = "o-"+o.k;
     for (const [v,t] of o.ch){ const op = document.createElement("option"); op.value=v; op.textContent=t; sel.appendChild(op); }
     sel.onchange = ()=>{ CFG.opts[o.k] = sel.value; saveCfg(); applyOpts(); $("o-preset").value = ""; syncObsLink(); };
-    wrap.appendChild(lab); wrap.appendChild(sel); box.appendChild(wrap);
+    const ht = document.createElement("p"); ht.className = "hint"; ht.textContent = o.hint || "";
+    wrap.appendChild(lab); wrap.appendChild(sel); wrap.appendChild(ht); box.appendChild(wrap);
   }
   const ps = $("o-preset");
   for (const k in PRESETS){ const op=document.createElement("option"); op.value=k; op.textContent=PRESETS[k].label; ps.appendChild(op); }
@@ -6714,6 +6784,12 @@ function buildOptsUi(){
     saveCfg(); applyOpts(); syncOptsUi(); ps.value = ps.value; syncObsLink();
   };
 }
+function showTab(name){
+  document.querySelectorAll("#setup .tab").forEach(b=>b.classList.toggle("on", b.dataset.tab===name));
+  document.querySelectorAll("#setup .pane").forEach(p=>p.classList.toggle("on", p.id==="tab-"+name));
+  try{ sessionStorage.setItem("jv-tab", name); }catch(e){}
+}
+document.querySelectorAll("#setup .tab").forEach(b=>{ b.onclick = ()=>showTab(b.dataset.tab); });
 function syncOptsUi(){ for (const o of OPTLIST){ const sel=$("o-"+o.k); if (sel) sel.value = optVal(o.k); } }
 applyOpts();
 
@@ -6722,6 +6798,7 @@ applyOpts();
 ================================================================== */
 function openSetup(){
   buildOptsUi(); syncOptsUi();
+  { let t="connect"; try{ t = sessionStorage.getItem("jv-tab") || (CFG.channel ? "battle" : "connect"); }catch(e){} showTab(t); }
   $("f-chan").value=CFG.channel; $("f-cid").value=CFG.clientId; $("f-tok").value=CFG.token;
   syncAuthLink();
   syncObsLink();
@@ -6815,7 +6892,7 @@ addEventListener("keydown",e=>{
 
 let last=performance.now();
 (function frame(now){
-  const dt=Math.min((now-last)/1000,.05); last=now;
+  const dt=Math.min((now-last)/1000,.05)*T.speed; last=now;
   try {
     step(dt); stepSocial(dt); stepCue(); demoTick(dt); render(); hud(dt);
     stepHint(dt); stepLog();
