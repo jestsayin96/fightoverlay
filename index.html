@@ -1692,6 +1692,19 @@ function forkPath(x,y0,y1){ const paths=[]; const main=[[x+rnd(-60,60),y0]]; let
 function num(x,y,txt,col){
   if (!T.dmgNums) return;
   const v = typeof txt === "number" ? txt : null;
+  /* heals arrive as strings ("+38"); a mass heal on a pile of allies printed
+     "+3838" over itself. Sum them like damage, and shed the overflow when the
+     screen already holds a dozen numbers - the crowd is unreadable past that. */
+  const hm = typeof txt === "string" && /^\+\d+$/.test(txt) ? +txt.slice(1) : null;
+  if (hm != null){
+    for (const f of V.fx){
+      if (f.k === "num" && f.heal != null && f.age < 0.6 && Math.abs(f.x - x) < 40 && Math.abs(f.y - y) < 36){
+        f.heal += hm; f.txt = "+" + f.heal; f.age = Math.min(f.age, 0.2); return f;
+      }
+    }
+  }
+  let live = 0; for (const f of V.fx) if (f.k === "num") live++;
+  if (live > 14 && (v == null ? hm != null : v < 60)) return;
   if (v != null){
     for (const f of V.fx){
       if (f.k === "num" && f.val != null && f.col === col &&
@@ -1701,7 +1714,7 @@ function num(x,y,txt,col){
       }
     }
   }
-  return fx({k:"num", x, y, txt:String(txt), col, life:0.85, val:v});
+  return fx({k:"num", x, y, txt:String(txt), col, life:0.85, val:v, heal:hm});
 }
 
 function abHit(src,dst,dmg,col){
@@ -1978,7 +1991,7 @@ function tryUltimate(e, foe){
      is scaled to the fight rather than to a basic swing */
   const A = e.isBoss ? e.atk * (e.isMega ? 0.4 : 0.75) : e.atk * T.ultMul;
   fx({k:"ultflash", col:u.col, life:.35});
-  fx({k:"ulttext", x:e.x, y:e.y-100, text:u.name.toUpperCase(), col:u.col, life:1.5});
+  fx({k:"ulttext", x:e.x, y:e.y-170, text:u.name.toUpperCase(), col:u.col, life:1.5});
   fx({k:"ring", x:e.x, y:e.y-8, r0:6, r1:70, col:u.col, life:.5, w:6});
   e.glowCol = u.col; e.glowT = V.t + 1.3;
   log([{t:e.name,c:"c-t"},{t:" unleashes ",c:"c-v"},{t:u.name,c:"c-l"}]);
@@ -4507,8 +4520,8 @@ function drawFx(c){
         c.globalAlpha = Math.max(0,(1-k))*0.16; c.fillStyle=f.col; c.fillRect(0,0,1920,1080); break;
       case "ulttext":
         c.globalAlpha = Math.min(1,(1-k)*2.4);
-        c.font='700 24px "Silkscreen",monospace'; c.textAlign="center";
-        c.lineWidth=7; c.strokeStyle="rgba(0,0,0,.92)"; c.shadowColor=f.col; c.shadowBlur=20;
+        c.font='700 20px "Silkscreen",monospace'; c.textAlign="center";
+        c.lineWidth=6; c.strokeStyle="rgba(0,0,0,.92)"; c.shadowColor=f.col; c.shadowBlur=20;
         c.strokeText(f.text, f.x, f.y-k*44); c.fillStyle=f.col; c.fillText(f.text, f.x, f.y-k*44); break;
       case "hbeam":{
         const d=f.dir, x0=f.x, x1=f.x+d*f.len, lx=Math.min(x0,x1);
