@@ -327,6 +327,7 @@ const T = {
                        //   is noise. The sub crown is unaffected.
   lootHold:   25,      // seconds a chest stays reserved for whoever paid
                        //   for it. 0 restores first-come-first-served.
+  ultMul:     11,      // ultimate damage base = hero attack x this
   heroHold:   860,     // with nothing to fight, heroes hold this line
   mobHold:    1080,    // ...and monsters hold this one. Closer together
                        //   than they were: 420px apart meant the two
@@ -1641,6 +1642,7 @@ function num(x,y,txt,col){
 function abHit(src,dst,dmg,col){
   if(!dst || !dst.alive || dst.state==="down") return;
   dst.hp -= dmg; dst.flash = .3;
+  if (src && !V.noBurst){ gainBurst(src, 2.5); gainBurst(dst, 1.5); }
   { const sg = src && SIG[src.spriteKey];
     if (sg && V.fx.length<380) fx({k:"sigimpact",x:dst.x,y:dst.y-34,sig:sg,big:0,life:.34,seed:Math.random()*100}); }
   num(dst.x, dst.y-70, Math.round(dmg), col);
@@ -1672,7 +1674,7 @@ function castleFall(which){
   log([{t:"🏰 "+(which==="R"?"Demon castle":"Village")+" destroyed — "+winner+" win, the battle begins again",c:"c-l"}]);
   /* a fresh war: monsters and shots cleared, heroes healed and sent back to their gate */
   V.ents = V.ents.filter(o => o.side===1 && !o.isBoss);
-  V.boss = null; V.shots = []; V.clouds = [];
+  V.boss = null; V.shots = []; V.clouds = []; V.timers = [];
   for (const h of V.ents){
     h.hp = h.maxHp; if (h.state==="down") h.state = "march"; h.fallT = 0; h.flash = 0;
     h.x = T.heroGate - rnd(0,120); h.siege = undefined; h.cd = 0.5;
@@ -1690,7 +1692,7 @@ function rangedAttack(e, foe){
   const dmg = e.atk * (e.isBoss ? 1 : (0.85 + Math.random()*0.3))
               * (e.side===-1 && !e.isBoss ? V.mobPower : 1);
   if (foe.firstHit == null) foe.firstHit = V.t;
-  e.swing = 1;
+  e.swing = 1; gainBurst(e, 2);
   pushShot({k:"fireball", x:e.x+18*e.face, y:e.y-26, vx:(e.side===1?760:620)*e.face, owner:e,
             dmg, col:(e.ab&&e.ab.col)||"#ffffff", single:true});
   const sg = SIG[e.spriteKey];
@@ -1699,6 +1701,222 @@ function rangedAttack(e, foe){
 function foesNear(e,x,r){
   return V.ents.filter(o=>o.alive && o.side!==e.side && o.state!=="down" &&
     Math.abs(o.x-x) < r);
+}
+
+/* ==================================================================
+   MOVES — every fighter has two attacks, and a burst gauge that fills as
+   it fights. Melee fighters throw something while they close in (goblins
+   fling daggers); shooters swing when cornered; every fourth close swing
+   is a heavy cleave. When the gauge is full a hero unleashes its own
+   ultimate, and bosses charge theirs on a timer.
+================================================================== */
+function later(sec, fn){ (V.timers||(V.timers=[])).push({t:sec, fn}); }
+function stepTimers(dt){
+  if (!V.timers || !V.timers.length) return;
+  for (const q of V.timers) q.t -= dt;
+  const due = V.timers.filter(q=>q.t<=0);
+  V.timers = V.timers.filter(q=>q.t>0);
+  for (const q of due){ try{ q.fn(); }catch(_){} }
+}
+function gainBurst(e, n){
+  if (!e || !e.alive || e.state==="down" || V.noBurst) return;
+  e.burst = Math.min(100, (e.burst||0) + n*(e.isBoss ? 0.4 : 1));
+}
+function foesAhead(e, reach){
+  return V.ents.filter(o=>o.alive && o.side!==e.side && o.state!=="down" &&
+    (o.x-e.x)*e.face > -30 && Math.abs(o.x-e.x) < reach);
+}
+function alliesNear(e, r){
+  return V.ents.filter(o=>o.alive && o.side===e.side && o.state!=="down" && Math.abs(o.x-e.x) < r);
+}
+function ultHit(e, t, dmg, col){ V.noBurst = true; abHit(e, t, dmg, col); V.noBurst = false; }
+const sigCol = e => (SIG[e.spriteKey] && SIG[e.spriteKey][2]) || "#ffffff";
+
+/* second attack for melee fighters: thrown while closing, never stops the march */
+function throwAttack(e, foe){
+  const dmg = e.atk * 0.62 * (0.85 + Math.random()*0.3)
+              * (e.side===-1 && !e.isBoss ? V.mobPower : 1);
+  if (foe.firstHit == null) foe.firstHit = V.t;
+  e.swing = 1;
+  pushShot({k:"fireball", x:e.x+14*e.face, y:e.y-24, vx:(e.side===1?720:580)*e.face,
+            owner:e, dmg, col:sigCol(e), single:true});
+  gainBurst(e, 2);
+}
+/* every fourth close swing: a heavy cleave that also clips two neighbours */
+function heavyHit(e, foe){
+  hit(e, foe);
+  const col = sigCol(e);
+  fx({k:"ring", x:foe.x, y:foe.y-14, r0:8, r1:84, col, life:.34, w:6});
+  abHit(e, foe, e.atk*0.55, col);
+  let n = 0;
+  for (const o of foesNear(e, foe.x, 88)){ if (o===foe || n>=2) continue; n++; abHit(e, o, e.atk*0.7, col); }
+  V.shake = Math.max(V.shake, 2.5);
+}
+
+/* ---- ultimate building blocks ---- */
+function ultNova(e, r, A, col, o){
+  o = o || {};
+  fx({k:"ring", x:e.x, y:e.y-16, r0:10, r1:r, col, life:.62, w:8});
+  fx({k:"ring", x:e.x, y:e.y-16, r0:6, r1:r*.7, col:"#ffffff", life:.45, w:4});
+  fx({k:"burst", x:e.x, y:e.y-24, r1:r*.55, col, life:.5});
+  if (o.vfx) spawnVfx(o.vfx, e.x, e.y-16, o.vs||2.2, .7);
+  for (const t of foesNear(e, e.x, r)){
+    ultHit(e, t, A, col);
+    if (o.slow) t.slow = o.slow;
+    if (o.stun && !t.isBoss) t.stun = o.stun;
+  }
+  V.shake = Math.max(V.shake, 9);
+}
+function ultRain(e, cx, span, n, A, col, dur){
+  for (let i=0;i<n;i++) later(i*dur/n, ()=>{
+    if (!e.alive) return;
+    const x = clamp(cx + rnd(-span, span), 60, 1860);
+    const y = T.stripTop + rnd(10, T.stripBot-T.stripTop);
+    fx({k:"meteor", x, y, col, life:.75, owner:e, dmg:A, fired:false});
+  });
+  V.shake = Math.max(V.shake, 6);
+}
+function ultVolley(e, n, A, col, vx, dur, big){
+  for (let i=0;i<n;i++) later(i*dur/n, ()=>{
+    if (!e.alive || e.state==="down") return;
+    pushShot({k:"fireball", x:e.x+18*e.face, y:e.y-30+((i%3)-1)*12, vx:vx*e.face,
+              owner:e, dmg:A, col, single:!big});
+  });
+}
+function ultDash(e, foe, A, col, hits){
+  spawnVfx("pvfx_blinkdash", e.x, e.y-20, 1.4, .35);
+  fx({k:"ring", x:e.x, y:e.y-10, r0:8, r1:70, col, life:.3, w:5});
+  e.x = clamp(foe.x - e.face*34, 40, 1880);
+  for (let i=0;i<hits;i++) later(.1+i*.12, ()=>{
+    if (!e.alive || e.state==="down") return;
+    for (const t of foesNear(e, e.x, 112)) ultHit(e, t, A, col);
+    fx({k:"slash", x:e.x+e.face*38, y:e.y-34, dir:e.face, col, life:.26});
+    fx({k:"impact", x:e.x+e.face*38, y:e.y-34, col, life:.3, n:8, r:44});
+  });
+}
+function ultBeam(e, reach, A, col, ticks){
+  fx({k:"hbeam", x:e.x+e.face*(e.isBoss?60:22), y:e.y-(e.isBoss?78:34), dir:e.face, len:reach, col, life:.95});
+  for (let i=0;i<ticks;i++) later(.12+i*.14, ()=>{
+    if (!e.alive || e.state==="down") return;
+    for (const t of foesAhead(e, reach)) ultHit(e, t, A, col);
+    V.shake = Math.max(V.shake, 4);
+  });
+}
+function ultHeal(e, r, pct, col){
+  fx({k:"ring", x:e.x, y:e.y-16, r0:10, r1:r*.8, col, life:.7, w:5});
+  spawnVfx("pvfx_holyheal", e.x, e.y-20, 2.0, .7);
+  for (const h of alliesNear(e, r)){
+    const amt = Math.round(h.maxHp*pct);
+    h.hp = Math.min(h.maxHp, h.hp + amt);
+    fx({k:"spark", x:h.x, y:h.y-30, col, life:.8});
+    num(h.x, h.y-46, "+"+amt, "#40ff90");
+  }
+}
+function ultBuff(e, r, mul, dur, col){
+  for (const h of alliesNear(e, r)){
+    const d = Math.max(1, Math.round(h.atk*(mul-1)));
+    h.atk += d; h.glowCol = col; h.glowT = V.t + dur;
+    later(dur, ()=>{ h.atk = Math.max(1, h.atk - d); });
+    fx({k:"spark", x:h.x, y:h.y-34, col, life:.8});
+  }
+}
+function ultQuake(e, A, col, n, reach){
+  for (let i=0;i<n;i++) later(i*.09, ()=>{
+    if (!e.alive) return;
+    const x = e.x + e.face*(50 + i*(reach||70));
+    fx({k:"burst", x, y:e.y-4, r1:70, col, life:.4});
+    fx({k:"ring", x, y:e.y, r0:6, r1:64, col, life:.4, w:5});
+    for (const t of foesNear(e, x, 76)){ ultHit(e, t, A, col); if (!t.isBoss) t.stun = Math.max(t.stun||0, .7); }
+    V.shake = Math.max(V.shake, 7);
+  });
+}
+function ultSmite(e, count, A, col){
+  const tg = V.ents.filter(o=>o.alive && o.side!==e.side && o.state!=="down" && Math.abs(o.x-e.x)<760)
+    .sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x)).slice(0, count);
+  tg.forEach((t,i)=> later(i*.12, ()=>{
+    if (!e.alive) return;
+    fx({k:"beam", x:t.x, y:t.y, col, life:.5});
+    spawnVfx("pvfx_holysmite", t.x, t.y-20, 1.6, .5);
+    ultHit(e, t, A, col);
+    V.shake = Math.max(V.shake, 5);
+  }));
+}
+function ultChain(e, count, A, col){
+  const tg = V.ents.filter(o=>o.alive && o.side!==e.side && o.state!=="down" && Math.abs(o.x-e.x)<820)
+    .sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x)).slice(0, count);
+  let from = {x:e.x+14*e.face, y:e.y-30};
+  tg.forEach((t,i)=>{
+    const f0 = from;
+    later(i*.09, ()=>{
+      fx({k:"bolt", x1:f0.x, y1:f0.y, x2:t.x, y2:t.y-26, col, life:.34});
+      spawnVfx("pvfx_chain", t.x, t.y-20, 1.1, .35);
+      ultHit(e, t, A, col);
+    });
+    from = {x:t.x, y:t.y-26};
+  });
+}
+function ultCloud(e, x, r, A, col, life){
+  V.clouds.push({x, y:e.y, r, life, age:0, dmg:A, owner:e, col, tick:0});
+}
+
+const ULTS = {};
+const ULT_NEAR = {monk:190, berserker:190, bard:230, cleric:230, medic:420, druid:420};
+function U(keys, name, col, fn){ for (const k of keys.split(" ")) ULTS[k] = {name, col, fn}; }
+/* heroes */
+U("knight", "Crown Breaker", "#9fc4ff", (e,f,A)=>{ ultDash(e,f,A*1.7,"#9fc4ff",2);
+  later(.5, ()=>{ if(e.alive) ultNova(e,170,A*1.5,"#dfe8f5",{stun:.9}); }); });
+U("mage", "Starfall", "#6fb4ff", (e,f,A)=>ultRain(e, f.x, 270, 8, A*1.7, "#6fb4ff", 1.7));
+U("cleric", "Sanctum", "#ffe27a", (e,f,A)=>{ ultHeal(e,380,.42,"#ffe27a"); ultNova(e,210,A*1.4,"#ffe27a",{vfx:"pvfx_holynova"}); });
+U("rogue", "Thousand Cuts", "#6bff9a", (e,f,A)=>ultDash(e,f,A*.85,"#6bff9a",6));
+U("barbarian", "Earthsplitter", "#ff7a4d", (e,f,A)=>ultQuake(e,A*2.3,"#ff7a4d",7,72));
+U("ranger", "Skyfall Volley", "#7bd14a", (e,f,A)=>ultVolley(e,11,A*1.6,"#7bd14a",1150,1.3));
+U("necromancer", "Soul Harvest", "#58ff7a", (e,f,A)=>{ ultBeam(e,540,A*1.0,"#58ff7a",5);
+  later(.7, ()=>{ if(e.alive){ e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.3); fx({k:"spark",x:e.x,y:e.y-30,col:"#58ff7a",life:.8}); } }); });
+U("samurai", "Moonlit Iaido", "#ff3b4d", (e,f,A)=>{ ultDash(e,f,A*2.1,"#ff3b4d",2);
+  later(.35, ()=>{ if(e.alive) fx({k:"ring",x:e.x,y:e.y-20,r0:10,r1:190,col:"#ffffff",life:.5,w:3}); }); });
+U("monk", "Hundred Fists", "#ffa13a", (e,f,A)=>{ for (let i=0;i<7;i++) later(i*.11, ()=>{ if(e.alive) ultNova(e,118,A*.7,"#ffa13a",{stun:.35}); }); });
+U("bard", "Anthem of Heroes", "#ff8ad9", (e,f,A)=>{ ultBuff(e,520,1.35,10,"#ff8ad9"); ultHeal(e,520,.16,"#ff8ad9"); ultNova(e,170,A*.9,"#ff8ad9"); });
+U("druid", "Wild Bloom", "#69d048", (e,f,A)=>{ for (let i=-1;i<=1;i++) ultCloud(e, f.x+i*110, 100, A*.9, "#69d048", 7);
+  ultHeal(e,320,.26,"#69d048"); spawnVfx("pvfx_poisoncloud", f.x, e.y-16, 2.4, .8); });
+U("warlock", "Hellgate", "#d12cff", (e,f,A)=>{ ultBeam(e,620,A*1.1,"#d12cff",4); ultRain(e,f.x,170,4,A*1.6,"#ff3a6d",.9); });
+U("berserker", "Bloodrage", "#ff3a2a", (e,f,A)=>{ ultBuff(e,10,1.5,8,"#ff3a2a");
+  for (let i=0;i<3;i++) later(i*.2, ()=>{ if(e.alive) ultNova(e,150,A*1.1,"#ff3a2a"); }); });
+U("crossbowman", "Ballista Barrage", "#ffd27a", (e,f,A)=>ultVolley(e,8,A*1.9,"#ffd27a",1250,1.0));
+U("priest", "Divine Judgment", "#c78bff", (e,f,A)=>ultSmite(e,5,A*2.5,"#c78bff"));
+U("pirate", "Broadside", "#ff8a3d", (e,f,A)=>ultVolley(e,6,A*1.55,"#ff8a3d",820,1.2,true));
+U("ninja", "Shadow Storm", "#6f7dff", (e,f,A)=>{ spawnVfx("pvfx_shadowbolt", e.x, e.y-20, 1.6, .4); ultVolley(e,15,A*1.0,"#6f7dff",1050,1.1); });
+U("medic", "Field Hospital", "#40ff90", (e,f,A)=>{ ultHeal(e,540,.5,"#40ff90"); ultBuff(e,540,1.15,8,"#40ff90"); });
+U("paladin", "Hammer of Dawn", "#ffd24a", (e,f,A)=>{ ultSmite(e,3,A*2.7,"#ffd24a"); ultHeal(e,280,.2,"#ffd24a"); });
+U("jester", "Grand Finale", "#a46bff", (e,f,A)=>{ ultChain(e,6,A*1.9,"#a46bff"); ultNova(e,190,A*1.2,"#4fe3ff"); });
+/* bosses */
+U("boss_ogre", "Ground Pound", "#ff7a3a", (e,f,A)=>ultQuake(e,A*2.4,"#ff7a3a",9,80));
+U("boss_demon", "Hellfire Rain", "#ff3a1a", (e,f,A)=>ultRain(e, e.x+e.face*380, 400, 10, A*1.6, "#ff3a1a", 2.0));
+U("boss_bigzombie", "Plague Burst", "#a6c43a", (e,f,A)=>{ ultNova(e,280,A*2,"#a6c43a",{vfx:"pvfx_poisoncloud",slow:2});
+  for (let i=1;i<=3;i++) ultCloud(e, e.x+e.face*i*140, 110, A*.5, "#a6c43a", 7); });
+U("boss_dragon", "Inferno Breath", "#ff5a1a", (e,f,A)=>ultBeam(e,960,A*1.0,"#ff5a1a",7));
+U("boss_lich", "Soul Storm", "#58ff9a", (e,f,A)=>{ ultChain(e,9,A*1.7,"#58ff9a"); later(.6, ()=>{ if(e.alive) ultChain(e,9,A*1.7,"#58ff9a"); }); });
+U("boss_minotaur", "Stampede", "#ff4a2a", (e,f,A)=>{ ultDash(e,f,A*2.4,"#ff4a2a",2); later(.4, ()=>{ if(e.alive) ultNova(e,220,A*1.6,"#ff4a2a",{stun:1}); }); });
+U("boss_hydra", "Venom Geyser", "#7aff2a", (e,f,A)=>{ for (let i=1;i<=4;i++) ultCloud(e, e.x+e.face*i*130, 100, A*.55, "#7aff2a", 8);
+  ultNova(e,240,A*1.8,"#7aff2a",{vfx:"pvfx_poisoncloud"}); });
+U("boss_deathknight", "Final Execution", "#9fc4ff", (e,f,A)=>{ ultDash(e,f,A*3.0,"#9fc4ff",2); later(.45, ()=>{ if(e.alive) ultNova(e,260,A*1.8,"#dfe8f5",{stun:1}); }); });
+U("boss_demonking", "Apocalypse", "#ff2a2a", (e,f,A)=>{ ultRain(e, 960, 900, 16, A*1.5, "#ff2a2a", 2.8); ultNova(e,360,A*2,"#ff8a1a",{vfx:"pvfx_bigexplosion",vs:3}); });
+
+function tryUltimate(e, foe){
+  const u = ULTS[e.spriteKey];
+  if (!u){ e.burst = 0; return; }
+  if (ULT_NEAR[e.spriteKey] && Math.abs(foe.x-e.x) > ULT_NEAR[e.spriteKey]) return;   // point-blank ones wait for a target
+  if (!e.isBoss && V.t - (V.lastUlt||0) < 1.6) return;      // keep the screen readable
+  e.burst = 0; V.lastUlt = V.t; e.swing = 1; e.cast = .6;
+  e.face = Math.sign(foe.x - e.x) || e.face;
+  /* heroes hit for single digits and a monster has hundreds, so an ultimate
+     is scaled to the fight rather than to a basic swing */
+  const A = e.isBoss ? e.atk * (e.isMega ? 0.4 : 0.75) : e.atk * T.ultMul;
+  fx({k:"ultflash", col:u.col, life:.35});
+  fx({k:"ulttext", x:e.x, y:e.y-100, text:u.name.toUpperCase(), col:u.col, life:1.5});
+  fx({k:"ring", x:e.x, y:e.y-8, r0:6, r1:70, col:u.col, life:.5, w:6});
+  e.glowCol = u.col; e.glowT = V.t + 1.3;
+  log([{t:e.name,c:"c-t"},{t:" unleashes ",c:"c-v"},{t:u.name,c:"c-l"}]);
+  u.fn(e, foe, A);
 }
 
 function cast(e, foe){
@@ -1883,6 +2101,7 @@ function cast(e, foe){
 }
 
 function stepAbilities(dt){
+  stepTimers(dt);
   for(const s of V.shots){
     s.x += s.vx*dt;
     if(s.k==="fireball"){
@@ -2111,6 +2330,7 @@ function hit(src, dst){
   const dmg = src.atk * (src.isBoss ? 1 : (0.85 + Math.random()*0.3))
               * (src.side===-1 && !src.isBoss ? V.mobPower : 1);
   dst.hp -= dmg; dst.flash = .28; src.swing = 1;
+  gainBurst(src, 4); gainBurst(dst, 2.5);
   if (dst.firstHit == null) dst.firstHit = V.t;   // steers difficulty, below
   // the clash itself: a slash arc where the weapon lands, sparks, a number
   const mx = (src.x + dst.x)/2, my = dst.y - 34;
@@ -2417,6 +2637,21 @@ function lineGoal(e, foe){
   const n=Math.max(1, mates.length);
   let i=0;
   for (let k=0;k<mates.length;k++) if (mates[k].id===e.id) i=k;
+  /* Standing around with nothing to fight: three staggered rows, fighters
+     in front and shooters and healers behind them, so nameplates and
+     bodies do not hide each other. Only when idle - the measured fight
+     formation below is left alone. */
+  if (!foe && SCENE==="war" && !MG.kind && e.side===1 && mates.length > 2){
+    const role = o => SUPPORT_CLS[o.spriteKey] ? 2 : (engageOf(o) > T.engage ? 1 : 0);
+    const ord = mates.slice().sort((a,b)=> role(a)-role(b) || a.id-b.id);
+    let j=0; for (let k=0;k<ord.length;k++) if (ord[k].id===e.id) j=k;
+    const rows=3, row=j%rows, col=Math.floor(j/rows), cols=Math.ceil(ord.length/rows);
+    const SH2=T.stripBot-T.stripTop;
+    const yy=T.stripTop + SH2*(row===0?0.18:row===1?0.55:0.92);
+    const stag = row===1 ? 46 : 0;
+    const gp = Math.min(104, 560/Math.max(1,cols-1));
+    return { x: holdLine(e) - e.adv*(col*gp + stag + (role(e)>0 ? 70 : 0)), y: yy };
+  }
   const lane=i%2;
   const file=Math.floor(i/2);
   const files=Math.max(1, Math.ceil(n/2));
@@ -2641,6 +2876,10 @@ function step(dt){
       e.abcd -= dt;
       if (e.abcd <= 0) cast(e, foe);
     }
+    /* burst gauge: heroes fill it by fighting, bosses by the clock too */
+    if (e.isBoss && foe && !MG.kind) e.burst = Math.min(100, (e.burst||0) + dt*4.5);
+    if (foe && (e.side===1 || e.isBoss) && !MG.kind && !demonKingCutscene &&
+        (e.burst||0) >= 100 && gap < (e.isBoss ? 1000 : 760)) tryUltimate(e, foe);
 
     /* a line, not a pile — duels and royales close on a person, hangout spreads out */
     let goal;
@@ -2724,7 +2963,7 @@ function step(dt){
                 Math.abs(o.x-e.x) < T.engage+70) hit(e,o);
           e.swing = 1;
         } else if (ranged && gap > T.engage + 20) rangedAttack(e, foe);
-        else hit(e, foe);
+        else { e.nSwing = (e.nSwing||0) + 1; if (e.nSwing % 4 === 0) heavyHit(e, foe); else hit(e, foe); }
       }
     } else if (siegeOn && Math.abs(e.x - siegeStand) < 40){
       e.face = e.side===1 ? 1 : -1; e.state = "fight";
@@ -2738,6 +2977,12 @@ function step(dt){
         }
         castleHit(siegeTo, e.atk * T.siegeMul * (e.elite ? 1.3 : 1) * (e.side===1 ? 1.5 : 1), e);
       }
+    }
+
+    /* second attack: a melee fighter throws something while it closes in */
+    if (!ranged && !e.isBoss && foe && !siegeOn && gap > T.engage + 36 && gap < 300){
+      e.tcd = (e.tcd == null ? rnd(.4, 2) : e.tcd) - dt;
+      if (e.tcd <= 0){ e.tcd = rnd(2.2, 3.4); throwAttack(e, foe); }
     }
 
     /* chests */
@@ -3835,6 +4080,12 @@ function plate(c,e,top,fs,s, drawX, label){
     c.fillStyle = e.side===1 ? (e.hp/e.maxHp>.35?"#2de6c8":"#ff4d6d") : "#ff4d6d";
     c.fillRect(x-w/2, top+4, w*clamp(e.hp/e.maxHp,0,1), h);
   }
+  if (e.side===1 && !e.isBoss && (e.burst||0) >= 15){
+    const w=40*Math.min(s,1.6);
+    c.fillStyle="rgba(0,0,0,.6)"; c.fillRect(x-w/2-1, top+10, w+2, 4);
+    c.fillStyle = e.burst>=100 ? "#fff2a8" : "#ffc233";
+    c.fillRect(x-w/2, top+11, w*clamp(e.burst/100,0,1), 2);
+  }
 }
 
 /* ---------- spell effects ---------- */
@@ -3871,7 +4122,7 @@ const SIG = {
  jester:["soul","#e8ffff","#4fe3ff","#a46bff"],
  knight:["blade","#ffffff","#9fc4ff","#dfe8f5"], paladin:["holy","#fff6d0","#ffd24a","#ffffff"],
  mage:["orb","#f2f8ff","#4d8dff","#9fe0ff"], cleric:["holy","#fffbe6","#ffe27a","#ffffff"],
- rogue:["claw","#ffffff","#6bff9a","#2e6b45"], barbarian:["axe","#f4efe6","#ff7a4d","#b9b3a8"],
+ rogue:["dagger","#ffffff","#6bff9a","#2e6b45"], barbarian:["axe","#f4efe6","#ff7a4d","#b9b3a8"],
  ranger:["arrow","#f4ffe9","#7bd14a","#c9a15a"], necromancer:["skull","#eaffe0","#58ff7a","#7a2cff"],
  samurai:["blade","#ffffff","#ff3b4d","#ffb0b8"], monk:["chi","#fff3d8","#ffa13a","#ffe08a"],
  bard:["note","#fff7c2","#ff8ad9","#7ad7ff"], druid:["leaf","#e7ffd2","#69d048","#b8f27a"],
@@ -3879,7 +4130,7 @@ const SIG = {
  crossbowman:["arrow","#ffffff","#ffd27a","#8a8f99"], priest:["holy","#f6e8ff","#c78bff","#ffffff"],
  pirate:["cannon","#ffd9a0","#ff8a3d","#777777"], ninja:["shuriken","#e8f0ff","#6f7dff","#b8c4ff"],
  medic:["flask","#eaffee","#40ff90","#ffffff"],
- mob_goblin:["claw","#eaffd0","#9ad43a","#4a6b1f"], mob_skelet:["skull","#f5f7ff","#6fc4ff","#c9d3e6"],
+ mob_goblin:["dagger","#eaffd0","#9ad43a","#4a6b1f"], mob_skelet:["skull","#f5f7ff","#6fc4ff","#c9d3e6"],
  mob_orc_warrior:["axe","#eef5e0","#7acb3a","#c9d2bb"], mob_imp:["flame","#fff0c8","#ff5a1f","#ffb040"],
  mob_chort:["axe","#ffe7dc","#ff3b2a","#8a1f1f"], mob_zombie:["glob","#ecffc9","#9fc43a","#5b6b1f"],
  mob_masked_orc:["bolt","#f0ffd0","#7cff4a","#c9ff8a"], mob_swampy:["glob","#e7ffd0","#8bbf3a","#4b5a1f"],
@@ -3889,7 +4140,7 @@ const SIG = {
  mob_bat:["fang","#ffffff","#a04dff","#5a2a8a"], mob_scorpion:["glob","#fff4d0","#e6b83a","#4a3a1a"],
  mob_wolf:["fang","#ffffff","#ffb13a","#aab4c0"], mob_beetle:["rock","#e9fff9","#3affc8","#2a7a6a"],
  mob_harpy:["leaf","#e9f4ff","#4d8dff","#1a2a5a"], mob_toad:["glob","#f0ffc8","#6bff2a","#2a6b1a"],
- mob_bandit:["claw","#ffffff","#ffd24a","#8a6b2a"], mob_shade:["wisp","#ffffff","#2a3a7a","#8fe0ff"],
+ mob_bandit:["dagger","#ffffff","#ffd24a","#8a6b2a"], mob_shade:["wisp","#ffffff","#2a3a7a","#8fe0ff"],
  mob_golem:["rock","#e6f2e0","#4dffc8","#7a8a70"], mob_serpent:["fang","#e6ffff","#38d9ff","#1a6b8a"],
  mob_gargoyle:["rock","#ffe9e0","#ff3b3b","#8a8f99"], mob_worm:["glob","#f0e6ff","#38e6d9","#2a4a6b"],
  mob_flamesprite:["flame","#fffbe0","#ff6a1a","#ffd24a"], mob_iceelem:["shard","#ffffff","#7ad9ff","#c9f2ff"],
@@ -3918,6 +4169,12 @@ function glowAt(c,x,y,r,col,a){
 function sigPoly(c,pts){ c.beginPath(); c.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length;i++) c.lineTo(pts[i][0],pts[i][1]); c.closePath(); }
 /* each drawer paints one projectile at the origin, flying toward +x */
 const SIG_DRAW = {
+  dagger(c,t,k,g,a){
+    c.rotate(t*16);
+    c.fillStyle=a; sigPoly(c,[[-12,-2.4],[8,-2.8],[16,0],[8,2.8],[-12,2.4]]); c.fill();
+    c.fillStyle=k; sigPoly(c,[[-3,-1.2],[13,0],[-3,1.2]]); c.fill();
+    c.fillStyle=g; c.fillRect(-16,-4,4,8); c.fillRect(-12,-1.5,-6,3);
+  },
   orb(c,t,k,g,a){
     c.strokeStyle=g; c.lineWidth=2; c.globalAlpha=.85;
     c.beginPath(); c.ellipse(0,0,14,5,t*3,0,6.283); c.stroke();
@@ -4168,6 +4425,23 @@ function drawFx(c){
     switch(f.k){
       case "sigimpact": drawSigImpact(c,f,k); break;
       case "sigcast":   drawSigCast(c,f,k); break;
+      case "ultflash":
+        c.globalAlpha = Math.max(0,(1-k))*0.16; c.fillStyle=f.col; c.fillRect(0,0,1920,1080); break;
+      case "ulttext":
+        c.globalAlpha = Math.min(1,(1-k)*2.4);
+        c.font='700 24px "Silkscreen",monospace'; c.textAlign="center";
+        c.lineWidth=7; c.strokeStyle="rgba(0,0,0,.92)"; c.shadowColor=f.col; c.shadowBlur=20;
+        c.strokeText(f.text, f.x, f.y-k*44); c.fillStyle=f.col; c.fillText(f.text, f.x, f.y-k*44); break;
+      case "hbeam":{
+        const d=f.dir, x0=f.x, x1=f.x+d*f.len, lx=Math.min(x0,x1);
+        const w = 14 + 40*Math.sin(Math.min(1,k*1.4)*Math.PI*.85+.25);
+        const g=c.createLinearGradient(x0,0,x1,0);
+        g.addColorStop(0,"#ffffff"); g.addColorStop(.1,f.col); g.addColorStop(.85,hexA(f.col,.55)); g.addColorStop(1,hexA(f.col,0));
+        c.shadowColor=f.col; c.shadowBlur=26;
+        c.globalAlpha=Math.min(1,fade*1.6)*.55; c.fillStyle=g; c.fillRect(lx, f.y-w, f.len, w*2);
+        c.globalAlpha=Math.min(1,fade*1.8)*.95; c.fillRect(lx, f.y-w*.55, f.len, w*1.1);
+        const g2=c.createLinearGradient(x0,0,x1,0); g2.addColorStop(0,"#ffffff"); g2.addColorStop(.9,hexA("#ffffff",.5)); g2.addColorStop(1,hexA("#ffffff",0));
+        c.fillStyle=g2; c.globalAlpha=Math.min(1,fade*2); c.fillRect(lx, f.y-w*.18, f.len, w*.36); break; }
       case "ring":
         c.globalAlpha = fade*0.9; c.strokeStyle=f.col;
         c.lineWidth = (f.w||5)*fade + 1;
