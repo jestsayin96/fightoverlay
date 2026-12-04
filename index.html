@@ -3059,7 +3059,7 @@ function step(dt){
       /* Face the enemy, not the direction of travel: a fighter walking to a
          slot behind itself used to turn its back on the fight. Games and the
          lounge still face where they walk. */
-      if (Math.abs(dx) > 14) e.face = Math.sign(dx);
+      if (foe && !siegeOn && !MG.kind) faceToward(e, foe.x); else if (Math.abs(dx) > 14) e.face = Math.sign(dx);
       /* Advance the leg cycle by distance covered, not by time. It used to
          be a flat dt*8.5, which meant the legs ran at one rate whatever the
          speed - so raising march speed just made everyone moonwalk. */
