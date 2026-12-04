@@ -5660,7 +5660,7 @@ const Game = {
       case "lootrain":{
         fx({k:"coinrain",life:7,n:150});
         const gold=hrand(V.t); void gold;
-        for(let i=0;i<8;i++) setTimeout(()=>dropLoot(name), 1200+i*650);     /* the chests land as it pours */
+        for(let i=0;i<8;i++) setTimeout(()=>dropLoot(null), 1200+i*650);     /* unowned chests: any hero can grab them */
         fx({k:"flash",col:"#ffe38a",a:.25,life:.5});
         toast("🎁 "+name+" MADE IT RAIN LOOT!", "#ffb224", 5);
         sfxLevelUp();
