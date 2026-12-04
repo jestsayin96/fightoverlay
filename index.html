@@ -4104,8 +4104,10 @@ function layoutPlates(c){
                       Math.max(10, 10*Math.min(s,1.25))]){
       c.font = "700 "+fs.toFixed(1)+'px "Silkscreen",monospace';
       const label = fitName(c, e.name, e.isBoss ? 700 : T.nameMaxW);
-      const w = c.measureText(label).width + 10, h = fs + 8;
-      for (let tier=0; tier<3 && !put; tier++){
+      const lvl = (T.showLevels && e.side===1 && e.rec && e.rec.level>1) ? 12 : 0;
+      const w = c.measureText(label).width + 10, h = fs + 8 + lvl;
+      const maxTier = e.side===1 || e.isBoss ? 5 : 2;      // bystander mobs never climb far
+      for (let tier=0; tier<maxTier && !put; tier++){
         const top0 = base - tier*h;
         const clash = boxes.some(b =>
           Math.abs(b.cx - e.x) < (b.w + w)/2 - 4 &&
@@ -4114,6 +4116,7 @@ function layoutPlates(c){
       }
       if (put) break;
     }
+    if (!put && e.side===-1 && !e.isBoss && !e.elite) continue;  // crowded: a plain monster's name is the one to lose
     if (!put){                          // nowhere clear: overlap, never vanish
       const fs = Math.max(10, 10*Math.min(s,1.25));
       c.font = "700 "+fs.toFixed(1)+'px "Silkscreen",monospace';
