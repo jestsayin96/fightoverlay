@@ -103,6 +103,10 @@ casts the same thing. Fireball, Chain Lightning, Whirlwind, Holy Smite, Frost No
 Venom Cloud, Mending Light, Crescent Slash — and Meteor once they reach level 10. The
 spell also decides their class and silhouette.
 
+The broadcaster is always the hooded Jester Mage: his own character, drawn from his
+artwork (`tools/source/mage_jester.jpg`, animated by `tools/make_jester.py`). No shop item
+or class command can change it.
+
 ## Progress saves
 
 Levels, kills, deaths, hats and colours are kept in the browser's local storage, so your

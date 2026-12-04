@@ -862,6 +862,10 @@ function joinHero(name, chatColor, guest){
   a.cls   = HERO_SPRITES[hash(a.key+"class") % HERO_SPRITES.length];
   a.spriteKey = a.cls;
   if (rec.klass){ a.cls = rec.klass; a.spriteKey = rec.klass; }
+  /* the broadcaster is always his own character; no shop item or !vclass
+     changes that */
+  if ((CFG.channel||"") && a.key === (CFG.channel||"").toLowerCase().replace(/^#/,"")){
+    a.cls = "jester"; a.spriteKey = "jester"; }
   a.abcd  = rnd(0.5, a.ab.cd*0.5);
   a.isNew = true;
   V.ents.push(a);
@@ -1069,6 +1073,7 @@ defVfx("pvfx_windgust",    "sprites/vfx/pvfx_windgust.png");
 const CLASS_VFX = {
   knight:    ["slash","pvfx_swordcombo","pvfx_hitspark","hit_spark"],
   paladin:   ["pvfx_shieldbash","pvfx_holynova","pvfx_holysmite","hit_star"],
+  jester:    ["pvfx_arcanecast","pvfx_firecast","sparkle","pvfx_arcanecast"],
   mage:      ["pvfx_fireball","pvfx_firecast","pvfx_arcanecast","fireball"],
   cleric:    ["pvfx_holyheal","pvfx_holynova","heal","sparkle"],
   rogue:     ["pvfx_daggerslash","pvfx_shadowclaw","slash","hit_spark"],
@@ -2752,6 +2757,14 @@ defSprite("knight",
 defSprite("mage",
   {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
   {cw:80, ch:80, ax:40, ay:74, fh:62, dir:"sprites/mage/"});
+/* The streamer's own character, from his artwork (tools/make_jester.py).
+   120x120 cells, a touch taller than the viewers so he reads as the host.
+   noDye: every viewer sprite is re-tinted to the viewer's colour, which would
+   turn his cyan into somebody else's. */
+defSprite("jester",
+  {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
+  {cw:120, ch:120, ax:60, ay:112, fh:104, dir:"sprites/jester/"});
+SPRITES.jester.noDye = true;
 defSprite("rogue",
   {idle:"idle.png", walk:"walk.png", attack:"attack.png", death:"death.png"},
   {cw:80, ch:80, ax:40, ay:74, fh:56, dir:"sprites/rogue/"});
@@ -3232,7 +3245,7 @@ function drawSprite(c, e, set){
   const r = animOf(e,set);
   const a = r.a.ready ? r.a : set.idle;
   const f = Math.min(r.f, a.frames-1);
-  const src = dyedSource(a, dyeSpec(e));
+  const src = set.noDye ? a.img : dyedSource(a, dyeSpec(e));
   c.save();
   c.imageSmoothingEnabled = false;
   /* Bosses are drawn bigger than their sheets rather than redrawn bigger.
@@ -5299,7 +5312,7 @@ function tryBuy(a, q){
     a.rec.owned.push(item.id);
   }
   if (item.hat){ a.look.hat=item.hat; a.rec.hat=item.hat; }
-  if (item.cls){ a.cls=item.cls; a.spriteKey=item.cls; a.rec.klass=item.cls; }
+  if (item.cls && a.cls!=="jester"){ a.cls=item.cls; a.spriteKey=item.cls; a.rec.klass=item.cls; }
   Save.put();
   toast((a.name+" · "+item.label).toUpperCase(), "var(--loot)");
   log([{t:a.name,c:"c-t"},{t: owned?" equipped ":" bought ",c:"c-v"},{t:item.label,c:"c-l"}]);
@@ -5443,6 +5456,7 @@ function runCmd(a, c, rest, tags){
   if (c==="top" || c==="lb" || c==="leaderboard") return showBoard();
   if (c==="avatar" || c==="class"){
     const want = (arg0||"").toLowerCase();
+    if (a.cls==="jester") return;               /* the broadcaster's character is fixed */
     const item = SHOP.find(s=>s.cls===want);
     if (!item){ log([{t:SHOP.filter(s=>s.cls).map(s=>s.cls).join(" "),
                      c:"c-v"}]); return; }
@@ -5456,7 +5470,7 @@ function runCmd(a, c, rest, tags){
   if (c==="random"){
     a.look.hat = pick(HATS.filter(h=>h!=="none")); a.rec.hat=a.look.hat;
     a.look.shirt = pick(SHIRTS); a.rec.color=a.look.shirt;
-    const cls = pick(["knight","mage","cleric","paladin","rogue","barbarian"]);
+    const cls = a.cls==="jester" ? "jester" : pick(["knight","mage","cleric","paladin","rogue","barbarian"]);
     a.cls=cls; a.spriteKey=cls; a.rec.klass=cls; Save.put();
     log([{t:a.name,c:"c-t"},{t:" spun a new look",c:"c-v"}]);
     return;
