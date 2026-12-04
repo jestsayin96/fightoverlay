@@ -142,6 +142,11 @@ body.dkcine #toast{display:none}
 .card input{width:100%;background:#060b0f;border:1px solid #1d2d33;color:var(--ink);
   font-family:var(--log);font-size:18px;padding:9px 11px;border-radius:3px}
 .card input:focus{outline:2px solid var(--teal);outline-offset:1px}
+.card select{width:100%;background:#060b0f;border:1px solid #1d2d33;color:var(--ink);
+  font-family:var(--log);font-size:18px;padding:8px 9px;border-radius:3px}
+.card select:focus{outline:2px solid var(--teal);outline-offset:1px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:520px){.opts{grid-template-columns:1fr}}
 .btns{display:flex;gap:9px;margin-top:20px;flex-wrap:wrap}
 button{font-family:var(--ui);font-size:10px;letter-spacing:.09em;padding:11px 15px;
   border-radius:3px;border:1px solid var(--teal);background:var(--teal);color:#04231e;cursor:pointer}
@@ -206,6 +211,12 @@ button:hover{filter:brightness(1.12)}
 
     <label for="f-chan">TWITCH CHANNEL</label>
     <input id="f-chan" placeholder="JestSayin96" autocomplete="off" spellcheck="false">
+
+    <div class="sec">GAME OPTIONS</div>
+    <label for="o-preset">PRESET</label>
+    <select id="o-preset"></select>
+    <div class="opts" id="f-opts"></div>
+    <p class="sub" id="o-note">Changes apply right away. They ride along in the OBS link below.</p>
 
     <div class="sec">OPTIONAL — FOLLOWS &amp; CHANNEL POINTS</div>
     <label for="f-cid">CLIENT ID</label>
@@ -327,6 +338,10 @@ const T = {
                        //   is noise. The sub crown is unaffected.
   lootHold:   25,      // seconds a chest stays reserved for whoever paid
                        //   for it. 0 restores first-come-first-served.
+  optMul:     1,       // setup option: monster strength
+  eliteEvery: 3,       // setup option: every Nth monster is an elite (0 = none)
+  ultOn:      true, burstRate: 1,
+  dmgNums:    true, shakeOn: true,
   ultMul:     11,      // ultimate damage base = hero attack x this
   heroHold:   860,     // with nothing to fight, heroes hold this line
   mobHold:    1080,    // ...and monsters hold this one. Closer together
@@ -422,6 +437,14 @@ function loadCfg(){
     demo:Q.get("demo")==="1",
     backdrop:Q.get("backdrop")==="1",
     platform:Q.get("platform")||s.platform||"twitch",
+    /* game options: saved choices, overridden by an ?opts=k:v;k:v link */
+    opts:(function(){
+      const o = Object.assign({}, s.opts||{});
+      String(Q.get("opts")||"").split(";").forEach(kv=>{
+        const i=kv.indexOf(":"); if (i>0) o[kv.slice(0,i).replace(/[^a-z]/gi,"")] = kv.slice(i+1).slice(0,12);
+      });
+      return o;
+    })(),
   };
 }
 /* A token that arrived from the redirect is only in memory: keep it, then
@@ -429,7 +452,7 @@ function loadCfg(){
 if (H.get("access_token")){
   try{ localStorage.setItem(CFGK, JSON.stringify(
     {channel:CFG.channel, clientId:CFG.clientId, token:CFG.token,
-     platform:CFG.platform})); }catch(e){}
+     platform:CFG.platform, opts:CFG.opts})); }catch(e){}
   try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
 }
 
@@ -468,6 +491,9 @@ function obsUrl(){
   let u = redirectUri() + "?channel=" + encodeURIComponent(chan);
   if (cid) u += "&clientid=" + encodeURIComponent(cid);
   if (tok) u += "&token="    + encodeURIComponent(tok);
+  const od = Object.keys(CFG.opts||{}).filter(k=>OPTDEF[k] && String(CFG.opts[k])!==String(OPTDEF[k].def))
+    .map(k=>k+":"+CFG.opts[k]).join(";");
+  if (od) u += "&opts=" + encodeURIComponent(od);
   return u;
 }
 function syncObsLink(){
@@ -479,7 +505,7 @@ function syncObsLink(){
 
 function saveCfg(){ try{ localStorage.setItem(CFGK,JSON.stringify(
   {channel:CFG.channel,clientId:CFG.clientId,token:CFG.token,
-   platform:CFG.platform})); }catch(e){} }
+   platform:CFG.platform,opts:CFG.opts})); }catch(e){} }
 
 /* ==================================================================
    SAVE
@@ -955,6 +981,7 @@ function spawnMonster(name, opts){
   m.maxHp = Math.round((T.mobHp + (opts.tough||0)) * crowd); m.hp = m.maxHp;
   m.atk = T.mobAtk * Math.min(crowdMul(), T.crowdAtkCap) * lvlMul;
   m.rate = 1.2;
+  if (T.optMul !== 1){ m.maxHp = Math.round(m.maxHp*T.optMul); m.hp = m.maxHp; m.atk *= T.optMul; }
   m.level = lvl;
   m.ab   = MOB_ABILITIES[hash(label+"spell") % MOB_ABILITIES.length];
   m.abcd = rnd(0.5, m.ab.cd*0.5);
@@ -963,7 +990,7 @@ function spawnMonster(name, opts){
   /* every third monster is an elite: tougher, harder-hitting, bigger, starred */
   else if (!opts.noElite){
     V.eliteN = (V.eliteN|0) + 1;
-    if (V.eliteN % 3 === 0){
+    if (T.eliteEvery > 0 && V.eliteN % T.eliteEvery === 0){
       m.elite = true; m.maxHp = Math.round(m.maxHp*T.eliteHp); m.hp = m.maxHp;
       m.atk *= T.eliteAtk; m.name = "★ " + m.name;
     }
@@ -1626,6 +1653,7 @@ function forkPath(x,y0,y1){ const paths=[]; const main=[[x+rnd(-60,60),y0]]; let
    them up is also more informative than two numbers fighting for the
    same pixels. Strings like "+2" never merge. */
 function num(x,y,txt,col){
+  if (!T.dmgNums) return;
   const v = typeof txt === "number" ? txt : null;
   if (v != null){
     for (const f of V.fx){
@@ -1720,7 +1748,7 @@ function stepTimers(dt){
 }
 function gainBurst(e, n){
   if (!e || !e.alive || e.state==="down" || V.noBurst) return;
-  e.burst = Math.min(100, (e.burst||0) + n*(e.isBoss ? 0.4 : 1));
+  e.burst = Math.min(100, (e.burst||0) + n*(e.isBoss ? 0.4 : 1)*T.burstRate);
 }
 function foesAhead(e, reach){
   return V.ents.filter(o=>o.alive && o.side!==e.side && o.state!=="down" &&
@@ -2878,7 +2906,7 @@ function step(dt){
     }
     /* burst gauge: heroes fill it by fighting, bosses by the clock too */
     if (e.isBoss && foe && !MG.kind) e.burst = Math.min(100, (e.burst||0) + dt*4.5);
-    if (foe && (e.side===1 || e.isBoss) && !MG.kind && !demonKingCutscene &&
+    if (T.ultOn && foe && (e.side===1 || e.isBoss) && !MG.kind && !demonKingCutscene &&
         (e.burst||0) >= 100 && gap < (e.isBoss ? 1000 : 760)) tryUltimate(e, foe);
 
     /* a line, not a pile — duels and royales close on a person, hangout spreads out */
@@ -4080,7 +4108,7 @@ function plate(c,e,top,fs,s, drawX, label){
     c.fillStyle = e.side===1 ? (e.hp/e.maxHp>.35?"#2de6c8":"#ff4d6d") : "#ff4d6d";
     c.fillRect(x-w/2, top+4, w*clamp(e.hp/e.maxHp,0,1), h);
   }
-  if (e.side===1 && !e.isBoss && (e.burst||0) >= 15){
+  if (T.ultOn && e.side===1 && !e.isBoss && (e.burst||0) >= 15){
     const w=40*Math.min(s,1.6);
     c.fillStyle="rgba(0,0,0,.6)"; c.fillRect(x-w/2-1, top+10, w+2, 4);
     c.fillStyle = e.burst>=100 ? "#fff2a8" : "#ffc233";
@@ -4799,7 +4827,7 @@ function render(){
   drawStructures(cx);
   drawCastleBars(cx);
   cx.save();
-  if (V.shake>0) cx.translate((Math.random()-.5)*V.shake, (Math.random()-.5)*V.shake);
+  if (V.shake>0 && T.shakeOn) cx.translate((Math.random()-.5)*V.shake, (Math.random()-.5)*V.shake);
   drawClouds(cx);
   for (const p of V.props){
     const f=Math.sin(p.bob)*1.5;
@@ -6628,10 +6656,72 @@ addEventListener("message", (ev)=>{
   }
 });
 
+
+/* ==================================================================
+   GAME OPTIONS — chosen on the setup screen, saved, and carried in the
+   OBS link. Each one just sets a tuning value in T.
+================================================================== */
+const OPTLIST = [
+  {k:"ratio",   label:"MONSTERS PER HERO", def:"3", ch:[["1","1 : 1"],["2","1 : 2"],["3","1 : 3 (default)"],["4","1 : 4"],["5","1 : 5"]],
+    set:v=>{ T.mobPerHero = +v; }},
+  {k:"strength",label:"MONSTER STRENGTH",  def:"1", ch:[["0.7","Easy"],["1","Normal"],["1.4","Hard"],["2","Brutal"]],
+    set:v=>{ T.optMul = +v; }},
+  {k:"castle",  label:"CASTLE HEALTH",     def:"20000", ch:[["5000","5,000"],["10000","10,000"],["20000","20,000 (default)"],["35000","35,000"],["50000","50,000"]],
+    set:v=>{ const c = T.castleHp !== +v; T.castleHp = +v; if (c && typeof resetCastles==="function") resetCastles(); }},
+  {k:"elite",   label:"ELITE MONSTERS",    def:"3", ch:[["0","None"],["5","1 in 5"],["3","1 in 3 (default)"],["2","1 in 2"]],
+    set:v=>{ T.eliteEvery = +v; }},
+  {k:"siege",   label:"CASTLE SIEGES",     def:"0.18", ch:[["0","Off"],["0.08","Rare"],["0.18","Normal (default)"],["0.35","Frequent"]],
+    set:v=>{ T.siegeShare = +v; }},
+  {k:"ult",     label:"ULTIMATES",         def:"1", ch:[["0","Off"],["0.6","Slow"],["1","Normal (default)"],["1.8","Fast"]],
+    set:v=>{ T.ultOn = +v > 0; T.burstRate = +v || 1; }},
+  {k:"cap",     label:"MAX MONSTERS ON SCREEN", def:"84", ch:[["30","30 (light)"],["50","50"],["84","84 (default)"],["120","120 (heavy)"]],
+    set:v=>{ T.maxMobs = +v; }},
+  {k:"nums",    label:"DAMAGE NUMBERS",    def:"1", ch:[["1","On"],["0","Off"]],
+    set:v=>{ T.dmgNums = v==="1"; }},
+  {k:"shake",   label:"SCREEN SHAKE",      def:"1", ch:[["1","On"],["0","Off"]],
+    set:v=>{ T.shakeOn = v==="1"; }},
+  {k:"levels",  label:"VIEWER LEVELS",     def:"1", ch:[["1","Show"],["0","Hide"]],
+    set:v=>{ T.showLevels = v==="1"; }},
+  {k:"home",    label:"SILENT HEROES LEAVE AFTER", def:"1800", ch:[["600","10 minutes"],["1800","30 minutes (default)"],["7200","2 hours"],["999999999","Never"]],
+    set:v=>{ T.idleFor = +v; }},
+];
+const OPTDEF = {}; OPTLIST.forEach(o=>{ OPTDEF[o.k]=o; });
+const PRESETS = {
+  "":        {label:"Custom"},
+  chill:     {label:"Chill — relaxed chat",  v:{ratio:"2",strength:"0.7",castle:"10000",elite:"0",siege:"0.08"}},
+  standard:  {label:"Standard",              v:{ratio:"3",strength:"1",castle:"20000",elite:"3",siege:"0.18",ult:"1"}},
+  hardcore:  {label:"Hardcore — tough fights",v:{ratio:"4",strength:"1.4",castle:"35000",elite:"2",siege:"0.18"}},
+  raid:      {label:"Raid night — big crowd", v:{ratio:"3",strength:"1",castle:"50000",elite:"3",siege:"0.35",ult:"1.8",cap:"120"}},
+  light:     {label:"Low-power PC",           v:{ratio:"2",cap:"30",nums:"0",shake:"0",ult:"0.6"}},
+};
+function optVal(k){ const v = CFG.opts && CFG.opts[k]; return (v!=null && OPTDEF[k].ch.some(c=>c[0]===String(v))) ? String(v) : OPTDEF[k].def; }
+function applyOpts(){ for (const o of OPTLIST) o.set(optVal(o.k)); }
+function buildOptsUi(){
+  const box = $("f-opts"); if (!box || box.childElementCount) return;
+  for (const o of OPTLIST){
+    const wrap = document.createElement("div");
+    const lab = document.createElement("label"); lab.textContent = o.label; lab.htmlFor = "o-"+o.k;
+    const sel = document.createElement("select"); sel.id = "o-"+o.k;
+    for (const [v,t] of o.ch){ const op = document.createElement("option"); op.value=v; op.textContent=t; sel.appendChild(op); }
+    sel.onchange = ()=>{ CFG.opts[o.k] = sel.value; saveCfg(); applyOpts(); $("o-preset").value = ""; syncObsLink(); };
+    wrap.appendChild(lab); wrap.appendChild(sel); box.appendChild(wrap);
+  }
+  const ps = $("o-preset");
+  for (const k in PRESETS){ const op=document.createElement("option"); op.value=k; op.textContent=PRESETS[k].label; ps.appendChild(op); }
+  ps.onchange = ()=>{
+    const pr = PRESETS[ps.value]; if (!pr || !pr.v) return;
+    CFG.opts = {}; for (const k in pr.v) CFG.opts[k] = pr.v[k];
+    saveCfg(); applyOpts(); syncOptsUi(); ps.value = ps.value; syncObsLink();
+  };
+}
+function syncOptsUi(){ for (const o of OPTLIST){ const sel=$("o-"+o.k); if (sel) sel.value = optVal(o.k); } }
+applyOpts();
+
 /* ==================================================================
    SETUP / KEYS / BOOT
 ================================================================== */
 function openSetup(){
+  buildOptsUi(); syncOptsUi();
   $("f-chan").value=CFG.channel; $("f-cid").value=CFG.clientId; $("f-tok").value=CFG.token;
   syncAuthLink();
   syncObsLink();
