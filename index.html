@@ -2880,7 +2880,7 @@ function step(dt){
   for (const e of V.ents){
     if (!e.alive) continue;
     if (e.flash>0) e.flash -= dt;
-    if (e.swing>0) e.swing -= dt*2.35;
+    if (e.swing>0) e.swing -= dt*1.8;
     if (e.vy!==0 || e.gy<0){
       e.vy += 900*dt; e.gy += e.vy*dt;
       if (e.gy>=0){ e.gy=0; e.vy=0; }
@@ -3650,6 +3650,165 @@ function dyedSource(anim, absHue){
   return c;
 }
 
+
+/* ---------- attack animation ----------
+   The sheets' attack strips are near-copies of the idle pose, so a "real"
+   attack played as a standing figure while the damage happened. This layer
+   gives every attack a readable wind-up / strike / recover: the body leans
+   and lunges, and a drawn weapon, bow, bite or spell is animated at the
+   hand. Everything is in local space, +x forward, feet at the origin. */
+const ATK_KIND = {
+  ranger:"bow", crossbowman:"xbow", mob_kobold:"bow",
+  mage:"cast", necromancer:"cast", warlock:"cast", cleric:"cast", priest:"cast", medic:"cast",
+  bard:"cast", druid:"cast", jester:"cast", mob_wraith:"cast", mob_shade:"cast", mob_imp:"cast",
+  mob_flamesprite:"cast", mob_iceelem:"cast", mob_eyebeast:"cast", mob_masked_orc:"cast", boss_lich:"cast",
+  mob_mushroom:"spit", monk:"punch", ninja:"punch",
+  knight:"sword", paladin:"sword", samurai:"sword", pirate:"sword", mob_skelet:"sword",
+  boss_deathknight:"sword", boss_demon:"sword", boss_demonking:"sword",
+  rogue:"stab", mob_goblin:"stab", mob_bandit:"stab",
+  barbarian:"axe", berserker:"axe", mob_orc_warrior:"axe", mob_chort:"axe", boss_minotaur:"axe",
+  boss_ogre:"club", boss_bigzombie:"club", mob_golem:"club",
+  mob_wolf:"bite", mob_rat:"bite", mob_spider:"bite", mob_bat:"bite", mob_serpent:"bite",
+  mob_worm:"bite", mob_beetle:"bite", mob_toad:"bite", mob_mimic:"bite", boss_dragon:"bite", boss_hydra:"bite",
+  mob_scorpion:"sting", mob_zombie:"claw", mob_swampy:"claw", mob_scarecrow:"claw",
+  mob_gargoyle:"claw", mob_harpy:"claw" };
+const ATK_WIND = 0.22, ATK_HIT = 0.5;
+function atkPhase(k){
+  if (k < ATK_WIND) return {ph:0, u:k/ATK_WIND};
+  if (k < ATK_HIT)  return {ph:1, u:(k-ATK_WIND)/(ATK_HIT-ATK_WIND)};
+  return {ph:2, u:(k-ATK_HIT)/(1-ATK_HIT)};
+}
+const easeOut = u => 1 - (1-u)*(1-u);
+/* body motion: applied before the sprite is drawn */
+function atkBody(c, kind, k){
+  const P = atkPhase(k), u = P.u;
+  let tx=0, ty=0, rot=0;
+  const caster = kind==="cast" || kind==="spit", shooter = kind==="bow" || kind==="xbow";
+  const beast = kind==="bite" || kind==="sting" || kind==="claw";
+  if (shooter){
+    if (P.ph===0){ tx=-2*u; rot=-0.05*u; }
+    else if (P.ph===1){ tx=-2-4*easeOut(u); rot=-0.05-0.04*easeOut(u); }
+    else { tx=-6*(1-u); rot=-0.09*(1-u); }
+  } else if (caster){
+    if (P.ph===0){ ty=-3*u; rot=-0.04*u; }
+    else if (P.ph===1){ ty=-3*(1-u); tx=9*easeOut(u); rot=-0.04+0.14*easeOut(u); }
+    else { tx=9*(1-u); rot=0.10*(1-u); }
+  } else {
+    const back = beast ? 10 : 7, reach = beast ? 34 : 24, lean = beast ? 0.22 : 0.12;
+    if (P.ph===0){ tx=-back*u; rot=-lean*u; ty=beast?-3*u:0; }
+    else if (P.ph===1){ const q=easeOut(u); tx=-back+(back+reach)*q; rot=-lean+(lean*2.4)*q; ty=beast?-3+3*q:0; }
+    else { tx=reach*(1-u); rot=lean*1.4*(1-u); }
+  }
+  c.translate(tx, ty); c.rotate(rot);
+}
+/* what the hands are doing: drawn over the sprite, same local space */
+function atkOverlay(c, e, set, kind, k){
+  const P = atkPhase(k), u = P.u;
+  const fh = set.fh || 90, hx = 16, hy = -fh*0.5;
+  const sg = SIG[e.spriteKey] || ["", "#fff", "#9fe0ff", "#fff"];
+  const col = sg[2], lt = sg[1];
+  c.save(); c.lineCap="round"; c.lineJoin="round";
+  const blade = (L, w, steel, head) => {
+    const A0 = -0.35, A1 = -2.35, A2 = 0.65;
+    let th;
+    if (P.ph===0) th = A0 + (A1-A0)*easeOut(u);
+    else if (P.ph===1) th = A1 + (A2-A1)*easeOut(u);
+    else th = A2 + (A0-A2)*u;
+    const px = hx, py = hy;
+    if (P.ph===1){                                    // the sweep trail
+      c.globalAlpha = 0.55*(1-u*0.4); c.strokeStyle = col; c.lineWidth = w+8;
+      c.beginPath(); c.arc(px, py, L*0.92, A1, th, false); c.stroke();
+      c.globalAlpha = 0.9; c.strokeStyle = "#fff"; c.lineWidth = 2;
+      c.beginPath(); c.arc(px, py, L*0.92, th-1.1, th, false); c.stroke();
+    }
+    c.globalAlpha = P.ph===2 ? 1-u*0.8 : 1;
+    const tx = px + Math.cos(th)*L, ty = py + Math.sin(th)*L;
+    c.strokeStyle = "#1b1f27"; c.lineWidth = w+3;
+    c.beginPath(); c.moveTo(px,py); c.lineTo(tx,ty); c.stroke();
+    c.strokeStyle = steel; c.lineWidth = w;
+    c.beginPath(); c.moveTo(px,py); c.lineTo(tx,ty); c.stroke();
+    if (head){                                        // axe / club head
+      c.fillStyle = head; c.strokeStyle="#1b1f27"; c.lineWidth=2;
+      c.beginPath(); c.arc(tx, ty, head==="#6b4a2a"?7:9, 0, 6.283); c.fill(); c.stroke();
+    }
+    if (P.ph===1 && u>0.7){                           // contact flash
+      c.globalAlpha = 1-(u-0.7)/0.3; c.fillStyle="#fff";
+      const sx = px+Math.cos(A2)*L, sy = py+Math.sin(A2)*L;
+      for (let i=0;i<4;i++){ const a=i*1.57+0.4; c.beginPath(); c.moveTo(sx,sy);
+        c.lineTo(sx+Math.cos(a)*14, sy+Math.sin(a)*14); c.lineTo(sx+Math.cos(a+.3)*5, sy+Math.sin(a+.3)*5); c.fill(); }
+    }
+  };
+  switch (kind){
+    case "sword": blade(40, 4, "#e6edf7"); break;
+    case "stab":  blade(24, 3, "#dfe6ee"); break;
+    case "axe":   blade(34, 4, "#8a5a2b", "#aab4c0"); break;
+    case "club":  blade(46, 7, "#7a5530", "#6b4a2a"); break;
+    case "bow": case "xbow": {
+      const cx = hx+6, r = 19, pull = P.ph===0 ? 15*easeOut(u) : (P.ph===1 ? 15*(1-easeOut(u*3>1?1:u*3)) : 0);
+      c.strokeStyle="#1b1f27"; c.lineWidth=5;
+      c.beginPath(); c.arc(cx-5, hy, r, -1.05, 1.05); c.stroke();
+      c.strokeStyle="#9a6a33"; c.lineWidth=3;
+      c.beginPath(); c.arc(cx-5, hy, r, -1.05, 1.05); c.stroke();
+      const tx = cx-5+Math.cos(1.05)*r, ty1 = hy-Math.sin(1.05)*r, ty2 = hy+Math.sin(1.05)*r;
+      c.strokeStyle="#f4f4e8"; c.lineWidth=1.5;
+      c.beginPath(); c.moveTo(tx,ty1); c.lineTo(cx-8-pull, hy); c.lineTo(tx,ty2); c.stroke();
+      if (P.ph===0 || (P.ph===1 && u<0.15)){          // nocked arrow, drawn back
+        c.strokeStyle="#d9c9a0"; c.lineWidth=2;
+        c.beginPath(); c.moveTo(cx-8-pull, hy); c.lineTo(cx+26, hy); c.stroke();
+        c.fillStyle="#dfe6ee"; c.beginPath(); c.moveTo(cx+31,hy); c.lineTo(cx+23,hy-3); c.lineTo(cx+23,hy+3); c.fill();
+      }
+      if (P.ph===1 && u<0.5){ c.globalAlpha=1-u*2; c.strokeStyle=lt; c.lineWidth=2;   // string snap
+        c.beginPath(); c.moveTo(cx+30,hy-2); c.lineTo(cx+60,hy-2); c.stroke(); }
+      break; }
+    case "cast": case "spit": {
+      const ox = hx+10, oy = hy-fh*0.18;
+      const rad = P.ph===0 ? 2+9*easeOut(u) : (P.ph===1 ? 11*(1-u*0.6) : 0);
+      if (rad > 0){
+        const g = c.createRadialGradient(ox,oy,1,ox,oy,rad*2.1);
+        g.addColorStop(0,"#ffffff"); g.addColorStop(0.35,col); g.addColorStop(1,hexA(col,0));
+        c.globalAlpha = 0.95; c.fillStyle = g; c.beginPath(); c.arc(ox,oy,rad*2.1,0,6.283); c.fill();
+        if (P.ph===0) for (let i=0;i<5;i++){
+          const a = V.t*9 + i*1.256, rr = 10+14*(1-u);
+          c.globalAlpha = 0.9; c.fillStyle = lt; c.fillRect(ox+Math.cos(a)*rr-1.5, oy+Math.sin(a)*rr*0.8-1.5, 3, 3); }
+      }
+      if (P.ph===1){                                    // release: thrust burst
+        c.globalAlpha = 1-u; c.strokeStyle=col; c.lineWidth=3;
+        c.beginPath(); c.arc(ox+8+u*26, oy, 6+u*18, -1.2, 1.2); c.stroke();
+        c.strokeStyle="#fff"; c.lineWidth=1.5;
+        c.beginPath(); c.moveTo(ox,oy); c.lineTo(ox+20+u*40, oy); c.stroke();
+      }
+      break; }
+    case "punch": {
+      if (P.ph===1){
+        for (let i=0;i<3;i++){ c.globalAlpha=(1-u)*(0.9-i*0.25); c.strokeStyle= i? col:"#fff"; c.lineWidth=4-i;
+          c.beginPath(); c.moveTo(hx-6, hy-6+i*6); c.lineTo(hx+14+u*34, hy-6+i*6); c.stroke(); }
+        c.globalAlpha=1; c.fillStyle="#fff"; c.beginPath(); c.arc(hx+16+u*34, hy, 5, 0, 6.283); c.fill();
+      } else if (P.ph===0){ c.globalAlpha=0.5; c.fillStyle=col; c.beginPath(); c.arc(hx-4-6*u, hy, 4+3*u, 0, 6.283); c.fill(); }
+      break; }
+    case "claw": case "sting": {
+      if (P.ph===1){
+        c.strokeStyle="#fff"; c.lineWidth=3; c.globalAlpha=1-u*0.6;
+        for (let i=0;i<3;i++){ const ox2 = hx+14+i*7, a0 = ox2-6+u*14;
+          c.beginPath(); c.moveTo(a0, hy-22+i*2); c.lineTo(a0+14, hy+22+i*2); c.stroke(); }
+        c.strokeStyle=col; c.lineWidth=1.5; c.globalAlpha=0.8;
+        c.beginPath(); c.arc(hx+10, hy, 30, -0.9, 0.9); c.stroke();
+      }
+      break; }
+    case "bite": {
+      const mx = hx+14, my = hy-fh*0.04;
+      const open = P.ph===0 ? 12*easeOut(u) : (P.ph===1 ? 12*(1-Math.min(1,u*2.2)) : 0);
+      if (P.ph<2){
+        c.globalAlpha = 0.95; c.fillStyle="#fff"; c.strokeStyle="#1b1f27"; c.lineWidth=1.5;
+        for (const sgn of [-1,1]){ const y0 = my + sgn*(2+open*0.6);
+          c.beginPath(); c.moveTo(mx-5,y0); c.lineTo(mx+5,y0); c.lineTo(mx, y0 - sgn*6); c.closePath(); c.fill(); c.stroke(); }
+        if (P.ph===1 && u>0.35){ c.globalAlpha=(1-u); c.strokeStyle="#fff"; c.lineWidth=3;
+          c.beginPath(); c.arc(mx+6, my, 16+u*8, -0.9, 0.9); c.stroke(); }
+      }
+      break; }
+  }
+  c.restore();
+}
+
 function drawSprite(c, e, set){
   const r = animOf(e,set);
   const a = r.a.ready ? r.a : set.idle;
@@ -3673,8 +3832,13 @@ function drawSprite(c, e, set){
   const faceDir = e.face * (set.flipX || 1);  // invert for left-facing sheets
   if (r.real){
     c.scale(faceDir, 1);
+    const kind = (r.a === set.attack && e.swing > 0 && e.alive && e.state !== "down" && !e.isDemonKing)
+                 ? (ATK_KIND[e.spriteKey] || (RANGE[e.spriteKey] ? "cast" : "sword")) : null;
+    const ak = kind ? 1 - clamp(e.swing, 0, 1) : 0;
+    if (kind) atkBody(c, kind, ak);
     c.drawImage(src, f*set.cw, 0, set.cw, set.ch,
                 -set.ax, -set.ay, set.cw, set.ch);
+    if (kind) atkOverlay(c, e, set, kind, ak);
     c.restore();
     return;
   }
