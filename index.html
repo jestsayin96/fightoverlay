@@ -4530,9 +4530,19 @@ function render(){
   for (const p of V.props){
     const f=Math.sin(p.bob)*1.5;
     cx.save(); cx.translate(p.x,p.y+f); cx.scale(1.6,1.6);
-    cx.globalAlpha=.22; px(cx,-14,-11,28,16,"#ffd166"); cx.globalAlpha=1;
-    px(cx,-10,-15,20,13,"#6b4a1c"); px(cx,-10,-9,20,3,"#ffd166");
-    px(cx,-2,-12,4,7,"#ffd166"); cx.restore();
+    cx.globalAlpha=.22+Math.sin(p.bob)*.06; px(cx,-16,-14,32,20,"#ffd166"); cx.globalAlpha=1;
+    px(cx,-11,3,22,2,"rgba(0,0,0,.35)");            /* ground shadow */
+    px(cx,-11,-8,22,11,"#5a3a18");                    /* body */
+    px(cx,-11,-8,22,2,"#7a5222");                     /* body top light */
+    px(cx,-10,-14,20,7,"#7a5222");                    /* lid */
+    px(cx,-9,-15,18,2,"#93662c");                     /* lid highlight */
+    px(cx,-11,-14,1,17,"#2a1a08"); px(cx,10,-14,1,17,"#2a1a08"); /* edges */
+    px(cx,-11,-8,22,1,"#2a1a08"); px(cx,-10,3,20,1,"#2a1a08");
+    px(cx,-7,-14,2,17,"#c9a23a"); px(cx,5,-14,2,17,"#c9a23a");   /* iron bands */
+    px(cx,-7,-14,1,17,"#f0d27a");
+    px(cx,-2,-10,4,5,"#ffd166"); px(cx,-1,-8,2,2,"#2a1a08");     /* lock */
+    px(cx,-9,-16,3,1,"#fff3b0");                                  /* glint */
+    cx.restore();
     /* Item icon floating above the chest */
     if (p.item && LOOT_IMGS[p.item.id] && LOOT_IMGS[p.item.id].ready){
       cx.save();
