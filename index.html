@@ -3669,7 +3669,7 @@ const ATK_KIND = {
   barbarian:"axe", berserker:"axe", mob_orc_warrior:"axe", mob_chort:"axe", boss_minotaur:"axe",
   boss_ogre:"club", boss_bigzombie:"club", mob_golem:"club",
   mob_wolf:"bite", mob_rat:"bite", mob_spider:"bite", mob_bat:"bite", mob_serpent:"bite",
-  mob_worm:"bite", mob_beetle:"bite", mob_toad:"bite", mob_mimic:"bite", boss_dragon:"bite", boss_hydra:"bite",
+  mob_worm:"bite", mob_beetle:"bite", mob_toad:"bite", mob_mimic:"bite", boss_dragon:"dragon", boss_hydra:"bite",
   mob_scorpion:"sting", mob_zombie:"claw", mob_swampy:"claw", mob_scarecrow:"claw",
   mob_gargoyle:"claw", mob_harpy:"claw" };
 const ATK_WIND = 0.22, ATK_HIT = 0.5;
@@ -3685,16 +3685,22 @@ function atkBody(c, kind, k){
   let tx=0, ty=0, rot=0;
   const caster = kind==="cast" || kind==="spit", shooter = kind==="bow" || kind==="xbow";
   const beast = kind==="bite" || kind==="sting" || kind==="claw";
+  if (kind==="dragon"){
+    if (P.ph===0){ ty=-4*u; rot=-0.10*u; }
+    else if (P.ph===1){ ty=-4; rot=-0.10+0.06*u; tx=2; }
+    else { ty=-4*(1-u); rot=-0.04*(1-u); }
+    c.translate(tx, ty); c.rotate(rot); return;
+  }
   if (shooter){
     if (P.ph===0){ tx=-2*u; rot=-0.05*u; }
     else if (P.ph===1){ tx=-2-4*easeOut(u); rot=-0.05-0.04*easeOut(u); }
     else { tx=-6*(1-u); rot=-0.09*(1-u); }
   } else if (caster){
     if (P.ph===0){ ty=-3*u; rot=-0.04*u; }
-    else if (P.ph===1){ ty=-3*(1-u); tx=9*easeOut(u); rot=-0.04+0.14*easeOut(u); }
-    else { tx=9*(1-u); rot=0.10*(1-u); }
+    else if (P.ph===1){ ty=-3*(1-u); tx=2*easeOut(u); rot=-0.04+0.08*easeOut(u); }
+    else { tx=2*(1-u); rot=0.04*(1-u); }
   } else {
-    const back = beast ? 10 : 7, reach = beast ? 34 : 24, lean = beast ? 0.22 : 0.12;
+    const back = beast ? 4 : 2, reach = beast ? 9 : 3, lean = beast ? 0.10 : 0.04;   // the limbs do the attacking, the body barely moves
     if (P.ph===0){ tx=-back*u; rot=-lean*u; ty=beast?-3*u:0; }
     else if (P.ph===1){ const q=easeOut(u); tx=-back+(back+reach)*q; rot=-lean+(lean*2.4)*q; ty=beast?-3+3*q:0; }
     else { tx=reach*(1-u); rot=lean*1.4*(1-u); }
@@ -3794,6 +3800,21 @@ function atkOverlay(c, e, set, kind, k){
         c.beginPath(); c.arc(hx+10, hy, 30, -0.9, 0.9); c.stroke();
       }
       break; }
+    case "dragon": {
+      /* rear up, claw swipe, then a gout of fire from the mouth */
+      const mx = hx+30, my = hy-fh*0.12;
+      if (P.ph===0){ c.globalAlpha = 0.5*u; const g=c.createRadialGradient(mx,my,1,mx,my,16);
+        g.addColorStop(0,"#fff6c0"); g.addColorStop(1,"rgba(255,90,20,0)"); c.fillStyle=g;
+        c.beginPath(); c.arc(mx,my,16,0,6.283); c.fill(); }
+      if (P.ph===1){
+        c.globalAlpha = 1-u*0.5;
+        for (let i=0;i<9;i++){ const d = 14 + u*90 + i*8, sp = 4 + i*3.2;
+          c.fillStyle = i%3===0 ? "#fff3b0" : (i%3===1 ? "#ffb02a" : "#ff4a14");
+          c.beginPath(); c.moveTo(mx+d-8,my); c.lineTo(mx+d+10,my-sp); c.lineTo(mx+d+10,my+sp); c.closePath(); c.fill(); }
+        c.strokeStyle="#fff"; c.lineWidth=3; c.globalAlpha=1-u;
+        for (let i=0;i<3;i++){ c.beginPath(); c.moveTo(hx-2+i*7, hy+10); c.lineTo(hx+16+i*7, hy+44); c.stroke(); }
+      }
+      break; }
     case "bite": {
       const mx = hx+14, my = hy-fh*0.04;
       const open = P.ph===0 ? 12*easeOut(u) : (P.ph===1 ? 12*(1-Math.min(1,u*2.2)) : 0);
@@ -3854,8 +3875,8 @@ function drawSprite(c, e, set){
     c.rotate(-e.face * 0.2 * r.wind);
   } else if (r.strike != null){
     const u=r.strike;
-    c.translate(e.face * (-12 + 30*u), -2*Math.sin(u*Math.PI));
-    c.rotate(e.face * (-0.2 + 0.48*u));
+    c.translate(e.face * (-3 + 6*u), -2*Math.sin(u*Math.PI));
+    c.rotate(e.face * (-0.06 + 0.14*u));
   } else if (r.recover != null){
     const u=r.recover;
     c.translate(e.face * 18 * (1-u), 0);
