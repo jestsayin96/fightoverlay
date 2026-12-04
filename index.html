@@ -1626,6 +1626,23 @@ function abHit(src,dst,dmg,col){
   num(dst.x, dst.y-70, Math.round(dmg), col);
   if(dst.hp<=0) down(src,dst);
 }
+/* Ranged fighters hold this far from their target and shoot; everyone
+   else closes to T.engage and swings. Keyed by sprite so a viewer who
+   changes class changes behaviour too. */
+const RANGE = { ranger:330, crossbowman:300, mage:280, necromancer:260, warlock:260,
+  jester:260, druid:220, bard:220, pirate:240, cleric:200, priest:200, medic:200,
+  mob_eyebeast:260, mob_masked_orc:220, mob_mushroom:170, boss_lich:300, boss_dragon:320 };
+function engageOf(e){ return RANGE[e.spriteKey] || T.engage; }
+function rangedAttack(e, foe){
+  const dmg = e.atk * (e.isBoss ? 1 : (0.85 + Math.random()*0.3))
+              * (e.side===-1 && !e.isBoss ? V.mobPower : 1);
+  if (foe.firstHit == null) foe.firstHit = V.t;
+  e.swing = 1;
+  pushShot({k:"fireball", x:e.x+18*e.face, y:e.y-26, vx:(e.side===1?760:620)*e.face, owner:e,
+            dmg, col:(e.ab&&e.ab.col)||"#ffffff", single:true});
+  const sg = SIG[e.spriteKey];
+  if (sg) fx({k:"sigcast",x:e.x+16*e.face,y:e.y-34,sig:sg,life:.3});
+}
 function foesNear(e,x,r){
   return V.ents.filter(o=>o.alive && o.side!==e.side && o.state!=="down" &&
     Math.abs(o.x-x) < r);
@@ -1819,10 +1836,11 @@ function stepAbilities(dt){
       const t = V.ents.find(o=>o.alive && o.side!==s.owner.side &&
                 o.state!=="down" && Math.abs(o.x-s.x)<34);
       if(t || s.x>1990 || s.x<-70){
-        if(s.sig) fx({k:"sigimpact",x:s.x,y:s.y+8,sig:s.sig,big:1,life:.55,seed:Math.random()*100});
+        if(s.sig) fx({k:"sigimpact",x:s.x,y:s.y+8,sig:s.sig,big:s.single?0:1,life:s.single?.34:.55,seed:Math.random()*100});
         else fx({k:"burst",x:s.x,y:s.y+18,r1:96,col:s.col,life:.4});
-        for(const o of foesNear(s.owner,s.x,88)) abHit(s.owner,o,s.dmg,s.col);
-        s.dead=true; V.shake=Math.max(V.shake,4);
+        if(s.single){ if(t) abHit(s.owner,t,s.dmg,s.col); }
+        else for(const o of foesNear(s.owner,s.x,88)) abHit(s.owner,o,s.dmg,s.col);
+        s.dead=true; if(!s.single) V.shake=Math.max(V.shake,4);
       }
     } else if(s.k==="crescent"){
       for(const o of V.ents){
@@ -2302,7 +2320,8 @@ function lineGoal(e, foe){
       const col  = clamp(Math.round((mid - T.fightLeft) / w), 0, cols - 1);
       meet = T.fightLeft + col * w;
     }
-    return { x: meet - e.adv*(T.engage*0.5),
+    const rg = engageOf(e);
+    return { x: meet - e.adv*(rg > T.engage ? rg*0.92 : T.engage*0.5),
              y: T.stripTop + band*0.18 + (slot/(lanes-1)) * (band*0.70) };
   }
   /* Against a Mega Boss the ordinary file formation is actively wrong: it
@@ -2580,13 +2599,27 @@ function step(dt){
        within reach of its opponent kept marching toward its formation
        goal and never entered "fight" at all - which is most of why
        giving duels their own columns cost a third of the combat. */
-    const locked = foe && gap <= T.engage;
-    if (!locked && (Math.abs(dx) > 5 || Math.abs(dy) > 3)){
+    const RG = engageOf(e), ranged = RG > T.engage;
+    const locked = foe && gap <= RG;
+    /* a shooter with a foe in its face backs off instead of trading blows */
+    let kited = false;
+    if (ranged && foe && !e.isBoss && gap < RG*0.7){
+      const back = -e.adv, step = speed*1.05*dt;
+      e.x += back*step; e.walk += step*T.strideRad; e.moving = true; e.state = "march";
+      e.face = Math.sign(foe.x - e.x) || e.face; kited = true;
+    }
+    if (kited){ /* handled above */ }
+    else if (!locked && (Math.abs(dx) > 5 || Math.abs(dy) > 3)){
       const stepX = speed * dt, stepY = speed * 0.7 * dt;
       const mvx = clamp(dx, -stepX, stepX), mvy = clamp(dy, -stepY, stepY);
       e.x += mvx;
       e.y += mvy;
-      if (Math.abs(dx) > 4) e.face = Math.sign(dx);
+      /* Face the enemy, not the direction of travel: a fighter walking to a
+         slot behind itself used to turn its back on the fight. Games and the
+         lounge still face where they walk. */
+      if (MG.kind==="soccer" || MG.kind==="hoop" || SCENE==="lounge"){
+        if (Math.abs(dx) > 4) e.face = Math.sign(dx);
+      } else e.face = foe ? (Math.sign(foe.x - e.x) || e.adv) : e.adv;
       /* Advance the leg cycle by distance covered, not by time. It used to
          be a flat dt*8.5, which meant the legs ran at one rate whatever the
          speed - so raising march speed just made everyone moonwalk. */
@@ -2595,7 +2628,7 @@ function step(dt){
       e.state = "march";
     } else {
       e.face = foe ? (Math.sign(foe.x - e.x) || e.adv) : e.adv;
-      e.state = (foe && gap <= T.engage + 18) ? "fight" : "hold";
+      e.state = (foe && gap <= RG + 18) ? "fight" : "hold";
       /* a breath of life once planted — not a wander that restacks them */
       e.y += Math.sin(V.t * 1.6 + e.id) * 4 * dt;
     }
@@ -2607,7 +2640,7 @@ function step(dt){
     e.y = clamp(e.y, T.stripTop, T.stripBot);
     unpile(e, dt);
 
-    if (foe && gap <= T.engage){
+    if (foe && gap <= RG){
       e.face = Math.sign(foe.x - e.x) || e.adv;
       if (!e.moving) e.state = "fight";
       e.cd -= dt;
@@ -2618,7 +2651,8 @@ function step(dt){
             if (o.alive && o.side!==e.side && o.state!=="down" &&
                 Math.abs(o.x-e.x) < T.engage+70) hit(e,o);
           e.swing = 1;
-        } else hit(e, foe);
+        } else if (ranged && gap > T.engage + 20) rangedAttack(e, foe);
+        else hit(e, foe);
       }
     }
 
@@ -2722,9 +2756,7 @@ const MOB_SPRITES   = ["goblin","skelet","orc_warrior","imp",
                        "kobold","spider","rat","mushroom","eyebeast","bat",
                        "scorpion","wolf","beetle","harpy","toad","bandit",
                        "shade","golem","serpent","gargoyle","worm",
-                       "flamesprite","iceelem","scarecrow","mimic",
-                       /* in-house variants (fully animated, side-view) */
-                       "sc_goblin","sc_golem","sc_mushroom","sc_slime"];
+                       "flamesprite","iceelem","scarecrow","mimic"];
 /* 50+ Monsters Pack sprites are front-facing (camera view), not side-view.
    Kept in sprites/monsters50/ for future use (bestiary, portraits) but
    removed from battle rotation so only side-view monsters appear. */
