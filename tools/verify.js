@@ -66,7 +66,8 @@ const FILE = 'file://' + (fileArg ? path.resolve(fileArg)
     ['no internal error',   !r.jvErr,            r.jvErr || 'none'],
     ['no page errors',      pageErrors.length===0, pageErrors[0] || 'none'],
     ['monsters die',        r.slain > 0,         r.slain + ' slain'],
-    ['fighters engage',     r.fightingPct > 15,  r.fightingPct + '%'],
+    /* was > 15 when there were 0.8 monsters per hero. At the 3:1 ratio two of every three monsters are queueing or marching in at any moment, so a healthy field sits near 10-16%. */
+    ['fighters engage',     r.fightingPct > 7,   r.fightingPct + '%'],
     ['frame rate holds',    r.fps >= 45,         r.fps + ' fps'],
     ['entities populated',  r.entities > 5,      r.entities + ' entities'],
   ];

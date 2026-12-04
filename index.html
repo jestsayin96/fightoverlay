@@ -342,7 +342,7 @@ const T = {
                        //   left 60% of the frame empty for 40 seconds.
   engage:     64,      // how close before they stop and swing
   maxHeroes:  26,
-  maxMobs:    30,
+  maxMobs:    84,
   march:      210,     // px/sec. At 78 the fight was 95% commute: paired
                        //   fighters sat a median 846px apart against a
                        //   64px engage range and fought 3% of the time
@@ -353,10 +353,15 @@ const T = {
      survives. These land at 77-83% average hero health, a knockdown per hero
      every 1-4 minutes, and monsters living 8-10 seconds instead of 2. */
   spawnGap:   1.0,     // seconds between arrivals while the far line is thin
-  mobFloor:   2,       // never fewer monsters about than this...
-  mobPerHero: 0.8,     // ...and roughly this many per hero, up to maxMobs
+  mobFloor:   3,       // never fewer monsters about than this...
+  mobPerHero: 3,       // three monsters for every hero; one of each three is an elite
+  castleHp:   20000,   // each castle's health; when one falls both sides reset
+  siegeMul:   3,       // damage a hit does to a castle, times the attacker's attack
+  siegeShare: 0.18,    // share of fighters that march on the enemy castle
+  eliteHp:    2.6,
+  eliteAtk:   1.6,     // ...and roughly this many per hero, up to maxMobs
   mobHp:      70,      // a monster's health before the crowd scaling below
-  mobAtk:     4,       // ...and its damage. Was 6, when fights were rare
+  mobAtk:     2.6,      // ...and its damage. Was 6, when fights were rare
   heroHp:     190,     // a level-1 hero's health
   heroHpLvl:  30,      // ...plus this per level
   downTime:   4.5,     // seconds a knocked-down hero stays down
@@ -388,7 +393,7 @@ const T = {
      knockdown pulled it back, which is why a three-viewer stream got
      hit hardest. */
   powerMax:   1.90,
-  spawnBurst: 4,       // how many can arrive at once while the line is thin
+  spawnBurst: 8,       // how many can arrive at once while the line is thin
   mendTargets:4,       // a heal reaches this many allies...
   mendAmount: 28,      // ...for this much each
   mobSpellMul:0.45,    // monsters cast weaker than heroes - there are more
@@ -557,7 +562,7 @@ const HATS = ["none","jester","crown","horns","cap","topknot","halo"];
 const SKINS = ["#f1c9a5","#d9a173","#a9713f","#7a4a26","#f7dfc4","#5e3418"];
 const SHIRTS= ["#2de6c8","#4ddc5f","#8f6bff","#4db8ff","#ffd166","#ff7ad9",
                "#ff8a3d","#9ef01a","#f2fbf9","#5ad1b4"];
-const MONSTER_KINDS = ["Goblin","Skeleton","Slime","Imp","Ghoul","Kobold","Wraith",
+const MONSTER_KINDS = ["Goblin","Skeleton","Swamp Thing","Imp","Ghoul","Kobold","Wraith","Orc Brute","Horned Brute","Orc Shaman",
                        "Spider","Rat","Mushroom","Eye Beast","Bat",
                        "Scorpion","Wolf","Beetle","Harpy","Toad","Bandit","Shade",
                        "Golem","Serpent","Gargoyle","Worm","Flame Sprite",
@@ -900,6 +905,13 @@ function joinHero(name, chatColor, guest){
    no name and is already sized to the crowd, so queueing those would just
    build a backlog of monsters nobody asked for. */
 const MOB_Q_MAX = 40;
+/* a monster's art always matches its name */
+const KIND_SPRITE = {"Goblin":"goblin","Skeleton":"skelet","Swamp Thing":"swampy","Imp":"imp","Ghoul":"zombie",
+  "Kobold":"kobold","Wraith":"wraith","Orc Brute":"orc_warrior","Horned Brute":"chort","Orc Shaman":"masked_orc",
+  "Spider":"spider","Rat":"rat","Mushroom":"mushroom","Eye Beast":"eyebeast","Bat":"bat","Scorpion":"scorpion",
+  "Wolf":"wolf","Beetle":"beetle","Harpy":"harpy","Toad":"toad","Bandit":"bandit","Shade":"shade","Golem":"golem",
+  "Serpent":"serpent","Gargoyle":"gargoyle","Worm":"worm","Flame Sprite":"flamesprite","Ice Elemental":"iceelem",
+  "Scarecrow":"scarecrow","Mimic":"mimic"};
 function spawnMonster(name, opts){
   opts = opts || {};
   if (mobs().length >= T.maxMobs){
@@ -931,7 +943,7 @@ function spawnMonster(name, opts){
   const adv = T.twoGates ? ((V.gateFlip = (V.gateFlip|0) + 1) % 2 ? 1 : -1) : -1;
   const m = baseEnt(label, -1, mobLook(label), adv);
   m.kindName = kind;
-  m.spriteKey = "mob_" + MOB_SPRITES[hash(label) % MOB_SPRITES.length];
+  m.spriteKey = "mob_" + (KIND_SPRITE[kind] || MOB_SPRITES[hash(label) % MOB_SPRITES.length]);
   /* Monsters track the village's level as well as its size. Without this
      a room of level-30 regulars mows down the same goblin a level-1 room
      struggles with, and the difficulty steering has to claw back the whole
@@ -947,6 +959,14 @@ function spawnMonster(name, opts){
   m.abcd = rnd(0.5, m.ab.cd*0.5);
   m.named = !!name;
   if (name){ m.rec = Save.get(name); m.key = name.toLowerCase(); }
+  /* every third monster is an elite: tougher, harder-hitting, bigger, starred */
+  else if (!opts.noElite){
+    V.eliteN = (V.eliteN|0) + 1;
+    if (V.eliteN % 3 === 0){
+      m.elite = true; m.maxHp = Math.round(m.maxHp*T.eliteHp); m.hp = m.maxHp;
+      m.atk *= T.eliteAtk; m.name = "★ " + m.name;
+    }
+  }
   V.ents.push(m);
   return m;
 }
@@ -1626,6 +1646,39 @@ function abHit(src,dst,dmg,col){
   num(dst.x, dst.y-70, Math.round(dmg), col);
   if(dst.hp<=0) down(src,dst);
 }
+/* ── CASTLES ── 20,000 health each. A share of every side marches on the
+   enemy castle (see e.siege); when either falls the field resets. */
+const CASTLE = { L:{x:0,  wallX:108,  hp:0,max:0,flash:0}, R:{x:1680, wallX:1788, hp:0,max:0,flash:0} };
+function resetCastles(){ for (const k of ["L","R"]){ CASTLE[k].max = CASTLE[k].hp = T.castleHp; CASTLE[k].flash = 0; } }
+resetCastles();
+const SUPPORT_CLS = {cleric:1, priest:1, medic:1, bard:1};
+function castleHit(which, dmg, src){
+  const c = CASTLE[which]; if (c.hp <= 0) return;
+  c.hp = Math.max(0, c.hp - dmg); c.flash = 0.22;
+  const sg = src && SIG[src.spriteKey];
+  if (V.fx.length < 380){
+    const x = c.wallX + rnd(-30,30), y = T.stripTop - 6 + rnd(-8,8);
+    if (sg) fx({k:"sigimpact",x,y,sig:sg,big:0,life:.34,seed:Math.random()*100});
+    else fx({k:"burst",x,y,r1:30,col:"#ffd9a0",life:.3});
+  }
+  if (c.hp <= 0) castleFall(which);
+}
+function castleFall(which){
+  const winner = which==="R" ? "HEROES" : "MONSTERS";
+  const cx_ = CASTLE[which].wallX;
+  for (let i=0;i<5;i++) fx({k:"burst",x:cx_+rnd(-60,60),y:T.stripTop+rnd(-70,0),r1:120,col:i%2?"#ff7a18":"#ffe9a8",life:.7});
+  V.shake = Math.max(V.shake, 18);
+  toast("🏰 THE "+(which==="R"?"DEMON CASTLE":"VILLAGE")+" HAS FALLEN — "+winner+" WIN! BOTH SIDES RESET", which==="R"?"#ffe9a8":"#ff9fb0", 6);
+  log([{t:"🏰 "+(which==="R"?"Demon castle":"Village")+" destroyed — "+winner+" win, the battle begins again",c:"c-l"}]);
+  /* a fresh war: monsters and shots cleared, heroes healed and sent back to their gate */
+  V.ents = V.ents.filter(o => o.side===1 && !o.isBoss);
+  V.boss = null; V.shots = []; V.clouds = [];
+  for (const h of V.ents){
+    h.hp = h.maxHp; if (h.state==="down") h.state = "march"; h.fallT = 0; h.flash = 0;
+    h.x = T.heroGate - rnd(0,120); h.siege = undefined; h.cd = 0.5;
+  }
+  resetCastles();
+}
 /* Ranged fighters hold this far from their target and shoot; everyone
    else closes to T.engage and swings. Keyed by sprite so a viewer who
    changes class changes behaviour too. */
@@ -1946,6 +1999,14 @@ function assignFoes(){
     else h.foeId = null;
   }
   for (const m of ms) if (!taken.has(m.id)) m.foeId = null;
+  /* Three monsters to a hero: the two without a partner pile onto the
+     nearest hero's fight instead of queueing behind it. */
+  for (const m of ms){
+    if (taken.has(m.id) || !hs.length) continue;
+    let best=null, bd=Infinity;
+    for (const h of hs){ const d=Math.abs(h.x-m.x); if (d<bd){ bd=d; best=h; } }
+    if (best && bd < 900){ m.foeId = best.id; m.col = best.col; }
+  }
 
   /* Give each surviving pair its own column, by rank rather than by where
      it happens to be standing. Snapping to the NEAREST column was the old
@@ -2593,20 +2654,33 @@ function step(dt){
     } else if (SCENE==="lounge" && e.side===1 && !foe){
       goal = loungeGoal(e);
     } else goal = lineGoal(e, foe);
+    /* siege: a share of each side ignores far-off foes and marches on the
+       enemy castle, shooters standing back and firing from range */
+    if (e.siege === undefined)
+      e.siege = !e.isBoss && !SUPPORT_CLS[e.spriteKey] && Math.random() < T.siegeShare;
+    const siegeOn = e.siege && SCENE==="war" && !MG.kind && !demonKingCutscene && Math.abs(e.x - (e.side===1 ? 1680 : 240)) > 40 + (engageOf(e) > T.engage ? engageOf(e)*0.8 : 0);
+    let siegeStand = null, siegeTo = null;
+    if (siegeOn){
+      const toR = e.side===1;                    // heroes hit the right castle
+      siegeTo = toR ? "R" : "L";
+      const rgS = engageOf(e), back = rgS > T.engage ? rgS*0.8 : 14;
+      siegeStand = toR ? 1680 - back : 240 + back;
+      goal = { x: siegeStand, y: T.stripTop + 12 + ((e.id*37) % 40) };
+    }
     const dx = goal.x - e.x, dy = goal.y - e.y;
-    const speed = T.march * (e.isBoss ? 0.8 : 1) * (e.slow>0 ? 0.35 : 1) * ((MG.kind==="soccer" && e.soc) ? 1.7 : 1);
+    const speed = T.march * (e.isBoss ? 0.8 : (e.side===-1 ? 1.5 : 1)) * (e.slow>0 ? 0.35 : 1) * ((MG.kind==="soccer" && e.soc) ? 1.7 : 1);
     /* Already toe to toe? Stop walking and swing. Without this a fighter
        within reach of its opponent kept marching toward its formation
        goal and never entered "fight" at all - which is most of why
        giving duels their own columns cost a third of the combat. */
     const RG = engageOf(e), ranged = RG > T.engage;
-    const locked = foe && gap <= RG;
+    const locked = foe && gap <= RG && !siegeOn;
     /* a shooter with a foe in its face backs off instead of trading blows */
     let kited = false;
-    if (ranged && foe && !e.isBoss && gap < RG*0.7){
+    if (ranged && foe && !e.isBoss && gap < RG*0.5){
       const back = -e.adv, step = speed*1.05*dt;
       e.x += back*step; e.walk += step*T.strideRad; e.moving = true; e.state = "march";
-      e.face = Math.sign(foe.x - e.x) || e.face; kited = true;
+      e.face = -e.adv; kited = true;
     }
     if (kited){ /* handled above */ }
     else if (!locked && (Math.abs(dx) > 5 || Math.abs(dy) > 3)){
@@ -2617,9 +2691,7 @@ function step(dt){
       /* Face the enemy, not the direction of travel: a fighter walking to a
          slot behind itself used to turn its back on the fight. Games and the
          lounge still face where they walk. */
-      if (MG.kind==="soccer" || MG.kind==="hoop" || SCENE==="lounge"){
-        if (Math.abs(dx) > 4) e.face = Math.sign(dx);
-      } else e.face = foe ? (Math.sign(foe.x - e.x) || e.adv) : e.adv;
+      if (Math.abs(dx) > 4) e.face = Math.sign(dx);
       /* Advance the leg cycle by distance covered, not by time. It used to
          be a flat dt*8.5, which meant the legs ran at one rate whatever the
          speed - so raising march speed just made everyone moonwalk. */
@@ -2640,8 +2712,8 @@ function step(dt){
     e.y = clamp(e.y, T.stripTop, T.stripBot);
     unpile(e, dt);
 
-    if (foe && gap <= RG){
-      e.face = Math.sign(foe.x - e.x) || e.adv;
+    if (foe && gap <= RG && !kited){
+      if (!siegeOn) e.face = Math.sign(foe.x - e.x) || e.adv;
       if (!e.moving) e.state = "fight";
       e.cd -= dt;
       if (e.cd <= 0){
@@ -2653,6 +2725,18 @@ function step(dt){
           e.swing = 1;
         } else if (ranged && gap > T.engage + 20) rangedAttack(e, foe);
         else hit(e, foe);
+      }
+    } else if (siegeOn && Math.abs(e.x - siegeStand) < 40){
+      e.face = e.side===1 ? 1 : -1; e.state = "fight";
+      e.cd -= dt;
+      if (e.cd <= 0){
+        e.cd = e.rate * (0.9 + Math.random()*0.25);
+        e.swing = 1;
+        if (engageOf(e) > T.engage){
+          const sg = SIG[e.spriteKey];
+          if (sg) fx({k:"sigcast",x:e.x+16*e.face,y:e.y-34,sig:sg,life:.3});
+        }
+        castleHit(siegeTo, e.atk * T.siegeMul * (e.elite ? 1.3 : 1) * (e.side===1 ? 1.5 : 1), e);
       }
     }
 
@@ -3204,6 +3288,7 @@ function drawSprite(c, e, set){
   /* r.real means the sheet has a genuine clip for this beat: none of the
      lean-and-rotate faking below applies, and the drawn arc would double
      up on the blade's own smear. */
+  if (e.elite){ c.scale(1.22,1.22); c.shadowColor="#ff3b3b"; c.shadowBlur=16; }
   const faceDir = e.face * (set.flipX || 1);  // invert for left-facing sheets
   if (r.real){
     c.scale(faceDir, 1);
@@ -4413,10 +4498,32 @@ function drawStructures(c){
   }
 }
 
+function drawCastleBars(c){
+  const baseY = T.stripTop - 60;
+  for (const k of ["L","R"]){
+    const q = CASTLE[k]; if (!q.max) continue;
+    const w = 92, h = 13, x = q.wallX - w/2, y = baseY + 60;
+    const p = clamp(q.hp/q.max, 0, 1);
+    c.save();
+    c.fillStyle = "rgba(10,12,16,.82)"; c.fillRect(x-2,y-2,w+4,h+4);
+    const g = c.createLinearGradient(0,y,0,y+h);
+    const col = k==="L" ? ["#7dffb0","#1fae62"] : ["#ff8a7d","#c4262f"];
+    g.addColorStop(0,col[0]); g.addColorStop(1,col[1]);
+    c.fillStyle = g; c.fillRect(x,y,w*p,h);
+    if (q.flash > 0){ c.fillStyle = "rgba(255,255,255,"+(q.flash/.22*.6)+")"; c.fillRect(x,y,w*p,h); q.flash -= 1/60; }
+    c.strokeStyle = "#f4f0e4"; c.lineWidth = 1.5; c.strokeRect(x-1.5,y-1.5,w+3,h+3);
+    c.font = "bold 10px 'Courier New',monospace"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.lineWidth = 3; c.strokeStyle = "rgba(0,0,0,.85)";
+    const t = Math.ceil(q.hp).toLocaleString("en-US");
+    c.strokeText(t, q.wallX, y+h/2+.5); c.fillStyle = "#fff"; c.fillText(t, q.wallX, y+h/2+.5);
+    c.restore();
+  }
+}
 function render(){
   cx.clearRect(0,0,1920,1080);
   if (CFG.backdrop) drawBackdrop(cx);
   drawStructures(cx);
+  drawCastleBars(cx);
   cx.save();
   if (V.shake>0) cx.translate((Math.random()-.5)*V.shake, (Math.random()-.5)*V.shake);
   drawClouds(cx);
