@@ -2866,7 +2866,7 @@ function step(dt){
         e.fallT -= dt;
         e.moving = false;
       } else {
-        e.x -= e.adv * T.march * 0.9 * dt;
+        e.x = clamp(e.x - e.adv * T.march * 0.9 * dt, -90, 2010);   // crawl off the edge and wait there
         e.walk += dt * 7;
         e.moving = true;
         e.dust = (e.dust||0) - dt;
