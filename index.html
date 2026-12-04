@@ -1769,7 +1769,26 @@ const RANGE = { ranger:330, crossbowman:300, mage:280, necromancer:260, warlock:
   /* casters, archers and throwers on both sides stand off and shoot */
   ninja:190, mob_skelet:230, mob_imp:200, mob_wraith:230, mob_shade:230, mob_flamesprite:250,
   mob_iceelem:250, mob_kobold:240, mob_harpy:200 };
-function engageOf(e){ return RANGE[e.spriteKey] || T.engage; }
+/* Fighters with a weapon AND a ranged trick do both: for a stretch they close
+   and swing, then they back off toward their own side and shoot, then switch
+   again. Pure casters/archers (mage, ranger, clerics...) only ever shoot. */
+const HYBRID = { pirate:1, ninja:1, druid:1, jester:1,
+  mob_skelet:1, mob_imp:1, mob_wraith:1, mob_shade:1, mob_flamesprite:1,
+  mob_iceelem:1, mob_kobold:1, mob_harpy:1, mob_mushroom:1, mob_eyebeast:1, mob_masked_orc:1 };
+function engageOf(e){
+  const r = RANGE[e.spriteKey];
+  if (!r) return T.engage;
+  if (HYBRID[e.spriteKey] && e.mode !== "range") return T.engage;
+  return r;
+}
+/* turn only when the target is clearly on the other side: overlapping bodies
+   put the target a pixel either way of centre, and flipping on that sign made
+   fighters shuffle left-right-left */
+function faceToward(e, tx, dead){
+  const d = tx - e.x;
+  if (Math.abs(d) > (dead == null ? 14 : dead)) e.face = d > 0 ? 1 : -1;
+  else if (!e.face) e.face = e.adv || 1;
+}
 function rangedAttack(e, foe){
   const dmg = e.atk * (e.isBoss ? 1 : (0.85 + Math.random()*0.3))
               * (e.side===-1 && !e.isBoss ? V.mobPower : 1);
@@ -2957,6 +2976,11 @@ function step(dt){
     if (e.slow > 0) e.slow -= dt;
     e.moving = false;
 
+    if (HYBRID[e.spriteKey]){
+      if (e.mode == null){ e.mode = Math.random()<.5 ? "range" : "melee"; e.modeT = rnd(4,8); }
+      e.modeT -= dt;
+      if (e.modeT <= 0){ e.mode = e.mode === "range" ? "melee" : "range"; e.modeT = rnd(5,9); }
+    }
     const foe = nearestFoe(e);
     const gap = foe ? Math.abs(foe.x - e.x) : Infinity;
 
@@ -3000,7 +3024,7 @@ function step(dt){
       const off = Math.abs(e.x - sgStandX);
       if (off < 40) e.sieging = true; else if (off > 110) e.sieging = false;
     } else e.sieging = false;
-    const siegeOn = sgWar && !(e.sieging && foe && gap <= sgRG + 20);
+    const siegeOn = sgWar && !(foe && gap <= sgRG + (e.sieging ? 20 : 45));   // a sieger still stops for anyone in its path
     let siegeStand = null, siegeTo = null;
     if (siegeOn){
       const toR = e.side===1;                    // heroes hit the right castle
@@ -3024,7 +3048,7 @@ function step(dt){
     if (ranged && foe && !e.isBoss && gap < RG*0.5){
       const back = -e.adv, step = speed*1.05*dt;
       e.x += back*step; e.walk += step*T.strideRad; e.moving = true; e.state = "march";
-      e.face = Math.sign(foe.x - e.x) || e.adv; kited = true;   // back-pedal still facing the foe; facing away made it flip every frame against the swing/attack branch
+      faceToward(e, foe.x); kited = true;   // back-pedal still facing the foe; facing away made it flip every frame against the swing/attack branch
     }
     if (kited){ /* handled above */ }
     else if (!locked && (Math.abs(dx) > 5 || Math.abs(dy) > 3)){
@@ -3035,7 +3059,7 @@ function step(dt){
       /* Face the enemy, not the direction of travel: a fighter walking to a
          slot behind itself used to turn its back on the fight. Games and the
          lounge still face where they walk. */
-      if (Math.abs(dx) > 4) e.face = Math.sign(dx);
+      if (Math.abs(dx) > 14) e.face = Math.sign(dx);
       /* Advance the leg cycle by distance covered, not by time. It used to
          be a flat dt*8.5, which meant the legs ran at one rate whatever the
          speed - so raising march speed just made everyone moonwalk. */
@@ -3043,7 +3067,7 @@ function step(dt){
       e.moving = true;
       e.state = "march";
     } else {
-      e.face = foe ? (Math.sign(foe.x - e.x) || e.adv) : e.adv;
+      if (foe) faceToward(e, foe.x); else e.face = e.adv;
       e.state = (foe && gap <= RG + 18) ? "fight" : "hold";
       /* a breath of life once planted — not a wander that restacks them */
       e.y += Math.sin(V.t * 1.6 + e.id) * 4 * dt;
@@ -3052,13 +3076,13 @@ function step(dt){
        face from the direction of travel, so a fighter that stepped to a
        new depth lane mid-swing turned away and played its attack
        backwards. Rare (4 samples in 24k) but unmistakable when it hits. */
-    if (e.swing > 0 && foe) e.face = Math.sign(foe.x - e.x) || e.face;
+    if (e.swing > 0 && foe) faceToward(e, foe.x);
     e.y = clamp(e.y, T.stripTop, T.stripBot);
     unpile(e, dt);
     if (siegeOn && e.sieging) e.face = e.side===1 ? 1 : -1;   // at the wall: face the wall, whatever the branches above decided
 
     if (foe && gap <= RG && !kited){
-      if (!siegeOn) e.face = Math.sign(foe.x - e.x) || e.adv;
+      if (!siegeOn) faceToward(e, foe.x);
       if (!e.moving) e.state = "fight";
       e.cd -= dt;
       if (e.cd <= 0){
