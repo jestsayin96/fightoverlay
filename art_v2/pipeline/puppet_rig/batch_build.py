@@ -5,6 +5,7 @@ from puppet.core import Rig
 import build as B
 from archetypes import auto_families, humanoid_caster, humanoid_melee
 from roster import R
+import json
 import unit_spec as US
 RAW = os.environ.get('RAW', '/mnt/user-data/uploads/stream village/_staging/batch/raw'); OUT = os.environ.get('OUT', '/tmp/kn/units'); SH = int(os.environ.get('SHARD', '0')); NSH = int(os.environ.get('NSHARD', '1')); MAN = f'{OUT}/manifest_{SH}.json'
 FH = {'S': 100, 'M': 124, 'L': 142, 'XL': 158}
@@ -64,6 +65,7 @@ def build_one(name):
     img = np.array(Image.open(f'{RAW}/{name}.png').convert('RGB')); m = np.array(Image.open(f'{RAW}/{name}_mask.png').convert('L')).astype(np.float32) / 255
     if m.shape != img.shape[:2]: m = np.array(Image.fromarray((m * 255).astype(np.uint8)).resize(img.shape[1::-1])).astype(np.float32) / 255
     spec = US.load(name)
+    if spec and os.environ.get('SPEC_ATTACK'): spec['attack'] = json.load(open(os.environ['SPEC_ATTACK']))   # build an alternate attack strip (attack2) from the same cut
     if spec and spec.get('flip'): img = np.ascontiguousarray(img[:, ::-1]); m = np.ascontiguousarray(m[:, ::-1])   # rig always sees a right-facing figure
     warn, bb = mask_qa(m, img); H, W = m.shape
     if fam == 'hum':

@@ -153,7 +153,9 @@
   "deathknight": {
    "element": "dark",
    "skill": "Final Execution",
-   "hits": 4
+   "hits": 4,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "duelist": {
    "element": "lightning",

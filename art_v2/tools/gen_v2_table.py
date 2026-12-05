@@ -44,7 +44,7 @@ for n in sorted(launch):
         fh = V2_HEIGHT_OVERRIDES.get(k, fh)
         scale = round(fh / s['idle_h_px'], 4)
         h = meta['holds']
-        out[k] = [n, scale, fh, h['idle'], h['walk'], h['attack'], h['death'], 1 if k=='jester' else 0, 1 if n in FACES_LEFT else 0]
+        out[k] = [n, scale, fh, h['idle'], h['walk'], h['attack'], h['death'], 1 if k=='jester' else 0, 1 if n in FACES_LEFT else 0] + ([h['attack2']] if h.get('attack2') else [])
 def embed(idx, name, body):
     pat = r'/\*%s_BEGIN\*/.*?/\*%s_END\*/' % (name, name)
     rep = '/*%s_BEGIN*/\n%s\n/*%s_END*/' % (name, body, name)
@@ -62,7 +62,7 @@ sections = [('V2_TABLE', 'const V2_TABLE = ' + json.dumps(out, separators=(',', 
 # sheets so the figure faces right), then converted to game px relative to the feet: [forward, height].
 # The game mirrors `forward` by its own facing (e.face); flipX never enters it. Override per unit in attack_kinds.json.
 AK = json.load(open(os.path.join(root, 'attack_kinds.json')))['units']
-REL_FRAME = {'bow': 4, 'crossbow': 4, 'gun': 4, 'cast': 4, 'volley': 4, 'throw': 3, 'lob': 3, 'heal': 4, 'spit': 4, 'breath': 4}
+REL_FRAME = {'bow': 4, 'crossbow': 4, 'gun': 4, 'cast': 4, 'volley': 4, 'throw': 3, 'lob': 3, 'heal': 4, 'spit': 4, 'breath': 4, 'scythe': 4, 'reapwave': 4}
 def measure_muzzle(n, kind, flip, frame=None):
     im = Image.open(os.path.join(root, 'units', n, 'attack.png')).convert('RGBA')
     f = REL_FRAME.get(kind, 3) if frame is None else frame
