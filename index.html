@@ -231,7 +231,7 @@ button:hover{filter:brightness(1.12)}
 
 <div id="setup">
   <div class="card">
-    <div class="head"><h1>JESTER'S VILLAGE</h1><span class="tag">SETUP</span></div>
+    <div class="head"><h1>JESTER'S VILLAGE</h1><span class="tag">SETUP</span><span class="tag" id="buildtag" style="margin-left:6px;opacity:.7"></span></div>
     <div class="tabs" role="tablist">
       <button type="button" class="tab on" data-tab="connect">CONNECT</button>
       <button type="button" class="tab" data-tab="battle">BATTLE</button>
@@ -3462,6 +3462,8 @@ defSprite("mob_goblin", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:67, holds:{"i
    python3 art_v2/tools/gen_v2_table.py after editing overlay_scale.json.
    Frame holds come from each unit's sprite_meta.json (ms; only ratios matter).
    ================================================================== */
+const BUILD_ID = "9a17ac7+facing";
+try{ const bt=document.getElementById("buildtag"); if(bt) bt.textContent="build "+BUILD_ID; console.log("Jester's Village build", BUILD_ID); }catch(_){}
 const V2_ON = !/[?&]v2=0\b/.test(location.search);
 const V2_RENDER_SCALE = (()=>{ const m=/[?&]v2scale=([\d.]+)/.exec(location.search); return m?Math.min(2,Math.max(.5,+m[1])):1; })();
 /*V2_TABLE_BEGIN*/
