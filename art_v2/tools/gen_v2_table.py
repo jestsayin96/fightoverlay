@@ -36,9 +36,21 @@ for n in sorted(launch):
         scale = round(fh / s['idle_h_px'], 4)
         h = meta['holds']
         out[k] = [n, scale, fh, h['idle'], h['walk'], h['attack'], h['death'], 1 if k=='jester' else 0]
-js = '/*V2_TABLE_BEGIN*/\nconst V2_TABLE = ' + json.dumps(out, separators=(',', ':')) + ';\n/*V2_TABLE_END*/'
-new = re.sub(r'/\*V2_TABLE_BEGIN\*/.*?/\*V2_TABLE_END\*/', lambda m: js, idx, flags=re.S) if 'V2_TABLE_BEGIN' in idx else None
-if new is None:
-    print(js[:300]); print(len(out), 'entries (no markers yet)'); json.dump(out, open('/tmp/v2_table.json','w'))
-else:
-    open(os.path.join(repo, 'index.html'), 'w').write(new); print('table updated', len(out))
+def embed(idx, name, body):
+    pat = r'/\*%s_BEGIN\*/.*?/\*%s_END\*/' % (name, name)
+    rep = '/*%s_BEGIN*/\n%s\n/*%s_END*/' % (name, body, name)
+    return re.sub(pat, lambda m: rep, idx, flags=re.S) if ('%s_BEGIN' % name) in idx else None
+fxm = json.load(open(os.path.join(root, 'vfx', 'fx_meta.json')))['effects']
+fx = {k: [v['frame_w'], v['frame_h'], v['frames'], 1 if v.get('loop') else 0, v['anchor']['x'], v['anchor']['y'], v['holds_ms']] for k, v in fxm.items()}
+uc = json.load(open(os.path.join(root, 'ultimate', 'ultimate_config.json')))
+ult = {k: uc[k] for k in ('toggles', 'lane', 'cutin', 'chain', 'elements', 'units')}
+sections = [('V2_TABLE', 'const V2_TABLE = ' + json.dumps(out, separators=(',', ':')) + ';'),
+            ('V2_FX', 'const V2_FX = ' + json.dumps(fx, separators=(',', ':')) + ';'),
+            ('V2_ULT', 'const V2_ULT = ' + json.dumps(ult, separators=(',', ':')) + ';')]
+new = idx
+for name, body in sections:
+    r = embed(new, name, body)
+    if r is None: print('missing marker', name); sys.exit(1)
+    new = r
+open(os.path.join(repo, 'index.html'), 'w').write(new)
+print('tables updated: units', len(out), 'fx', len(fx), 'ult units', len(ult['units']))

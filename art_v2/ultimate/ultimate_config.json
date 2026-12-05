@@ -1,104 +1,684 @@
 {
-  "version": 1,
-  "toggles": {
-    "compact_cutin": false,
-    "enabled": true
+ "version": 2,
+ "toggles": {
+  "compact_cutin": false,
+  "enabled": true
+ },
+ "lane": {
+  "dim_alpha": 0.45,
+  "dim_in_ms": 120,
+  "dim_out_ms": 220
+ },
+ "cutin": {
+  "full": {
+   "slide_in_ms": 160,
+   "hold_ms": 520,
+   "slide_out_ms": 140,
+   "height_px": 150,
+   "portrait_scale": 1.0
   },
-  "lane": {
-    "dim_alpha": 0.45,
-    "dim_in_ms": 120,
-    "dim_out_ms": 220
+  "compact": {
+   "slide_in_ms": 90,
+   "hold_ms": 260,
+   "slide_out_ms": 80,
+   "height_px": 90,
+   "portrait_scale": 0.6
   },
-  "cutin": {
-    "full": {
-      "slide_in_ms": 160,
-      "hold_ms": 520,
-      "slide_out_ms": 140,
-      "height_px": 150,
-      "portrait_scale": 1.0
-    },
-    "compact": {
-      "slide_in_ms": 90,
-      "hold_ms": 260,
-      "slide_out_ms": 80,
-      "height_px": 90,
-      "portrait_scale": 0.6
-    },
-    "banner": {
-      "font": "bold 26px Impact, 'Arial Black', sans-serif",
-      "stroke": "#000",
-      "stroke_px": 5,
-      "fill": "#fff",
-      "subtitle_alpha": 0.9
-    },
-    "portrait_source": "raw/<unit>.png (existing high-res I1 art, cropped to upper body, no new assets)"
+  "banner": {
+   "font": "bold 26px Impact, 'Arial Black', sans-serif",
+   "stroke": "#000",
+   "stroke_px": 5,
+   "fill": "#fff",
+   "subtitle_alpha": 0.9
   },
-  "chain": {
-    "default_hits": 4,
-    "hit_interval_ms": 110,
-    "final_hit_scale": 1.6,
-    "shake": {
-      "per_hit_px": 3,
-      "final_px": 9,
-      "decay": 0.82
-    },
-    "hit_flash": {
-      "effect": "hit_spark",
-      "per_hit": 2
-    }
+  "portrait_source": "raw/<unit>.png (existing high-res I1 art, cropped to upper body, no new assets)"
+ },
+ "chain": {
+  "default_hits": 4,
+  "hit_interval_ms": 110,
+  "final_hit_scale": 1.6,
+  "shake": {
+   "per_hit_px": 3,
+   "final_px": 9,
+   "decay": 0.82
   },
-  "elements": {
-    "fire": {
-      "sigil": "fire_sigil",
-      "charge": "fire_charge",
-      "burst": "fire_impact",
-      "color": "#ff7a2e"
-    },
-    "ice": {
-      "sigil": "ice_sigil",
-      "charge": "ice_charge",
-      "burst": "ice_impact",
-      "color": "#7fd8ff"
-    },
-    "lightning": {
-      "sigil": "lightning_sigil",
-      "charge": "lightning_charge",
-      "burst": "lightning_impact",
-      "color": "#ffe94a"
-    },
-    "poison": {
-      "sigil": "poison_sigil",
-      "charge": "poison_charge",
-      "burst": "poison_impact",
-      "color": "#9be84a"
-    },
-    "dark": {
-      "sigil": "dark_sigil",
-      "charge": "dark_charge",
-      "burst": "dark_impact",
-      "color": "#a45cff"
-    },
-    "heal": {
-      "sigil": "heal_sigil",
-      "charge": null,
-      "burst": "heal",
-      "color": "#7dffa0",
-      "target": "ally"
-    },
-    "shield": {
-      "sigil": "shield_sigil",
-      "charge": null,
-      "burst": "shield_start",
-      "color": "#7fb4ff",
-      "target": "ally"
-    }
+  "hit_flash": {
+   "effect": "hit_spark",
+   "per_hit": 2
+  }
+ },
+ "elements": {
+  "fire": {
+   "sigil": "fire_sigil",
+   "charge": "fire_charge",
+   "burst": "fire_impact",
+   "color": "#ff7a2e"
   },
-  "units": {
-    "_default": {
-      "element": "fire",
-      "skill": "Brave Burst",
-      "hits": 4
-    }
+  "ice": {
+   "sigil": "ice_sigil",
+   "charge": "ice_charge",
+   "burst": "ice_impact",
+   "color": "#7fd8ff"
   },
-  "notes": "Add per-unit entries under units: {\"knight\": {\"element\":\"lightning\",\"skill\":\"Thunder Edge\",\"hits\":5}}. Effect names must match fx_meta.json."
+  "lightning": {
+   "sigil": "lightning_sigil",
+   "charge": "lightning_charge",
+   "burst": "lightning_impact",
+   "color": "#ffe94a"
+  },
+  "poison": {
+   "sigil": "poison_sigil",
+   "charge": "poison_charge",
+   "burst": "poison_impact",
+   "color": "#9be84a"
+  },
+  "dark": {
+   "sigil": "dark_sigil",
+   "charge": "dark_charge",
+   "burst": "dark_impact",
+   "color": "#a45cff"
+  },
+  "heal": {
+   "sigil": "heal_sigil",
+   "charge": null,
+   "burst": "heal",
+   "color": "#7dffa0",
+   "target": "ally"
+  },
+  "shield": {
+   "sigil": "shield_sigil",
+   "charge": null,
+   "burst": "shield_start",
+   "color": "#7fb4ff",
+   "target": "ally"
+  }
+ },
+ "units": {
+  "_default": {
+   "element": "fire",
+   "skill": "Brave Burst",
+   "hits": 4
+  },
+  "alchemist": {
+   "element": "poison",
+   "skill": "Toxic Flask",
+   "hits": 4
+  },
+  "archer": {
+   "element": "lightning",
+   "skill": "Arrow Storm",
+   "hits": 5
+  },
+  "assassin": {
+   "element": "dark",
+   "skill": "Shadow Fang",
+   "hits": 5
+  },
+  "bandit": {
+   "element": "dark",
+   "skill": "Cutpurse Rush",
+   "hits": 4
+  },
+  "barbarian": {
+   "element": "fire",
+   "skill": "Berserk Roar",
+   "hits": 4
+  },
+  "bard": {
+   "element": "heal",
+   "skill": "Anthem of Heroes",
+   "hits": 3
+  },
+  "berserker": {
+   "element": "fire",
+   "skill": "Bloodrage",
+   "hits": 5
+  },
+  "cleric": {
+   "element": "heal",
+   "skill": "Sunlit Mend",
+   "hits": 3
+  },
+  "crossbowman": {
+   "element": "lightning",
+   "skill": "Ballista Barrage",
+   "hits": 5
+  },
+  "cryomancer": {
+   "element": "ice",
+   "skill": "Glacial Burst",
+   "hits": 4
+  },
+  "deathknight": {
+   "element": "dark",
+   "skill": "Final Execution",
+   "hits": 4
+  },
+  "duelist": {
+   "element": "lightning",
+   "skill": "Lightning Riposte",
+   "hits": 6
+  },
+  "dwarf_warrior": {
+   "element": "fire",
+   "skill": "Forge Hammer",
+   "hits": 3
+  },
+  "elementalist": {
+   "element": "fire",
+   "skill": "Elemental Fury",
+   "hits": 5
+  },
+  "engineer": {
+   "element": "lightning",
+   "skill": "Tesla Surge",
+   "hits": 5
+  },
+  "frost_assassin": {
+   "element": "ice",
+   "skill": "Frostbite Rush",
+   "hits": 6
+  },
+  "gladiator": {
+   "element": "fire",
+   "skill": "Arena Roar",
+   "hits": 4
+  },
+  "hunter": {
+   "element": "poison",
+   "skill": "Venom Volley",
+   "hits": 5
+  },
+  "lancer": {
+   "element": "lightning",
+   "skill": "Skyfall Lance",
+   "hits": 3
+  },
+  "medic": {
+   "element": "heal",
+   "skill": "Field Hospital",
+   "hits": 3
+  },
+  "monk": {
+   "element": "fire",
+   "skill": "Hundred Fists",
+   "hits": 7
+  },
+  "necromancer": {
+   "element": "dark",
+   "skill": "Bone Harvest",
+   "hits": 4
+  },
+  "ninja": {
+   "element": "dark",
+   "skill": "Shadow Storm",
+   "hits": 6
+  },
+  "paladin": {
+   "element": "heal",
+   "skill": "Hammer of Dawn",
+   "hits": 3
+  },
+  "pirate": {
+   "element": "fire",
+   "skill": "Broadside",
+   "hits": 4
+  },
+  "priest": {
+   "element": "heal",
+   "skill": "Divine Judgment",
+   "hits": 3
+  },
+  "pyromancer": {
+   "element": "fire",
+   "skill": "Inferno",
+   "hits": 5
+  },
+  "ranger": {
+   "element": "poison",
+   "skill": "Thornstorm",
+   "hits": 5
+  },
+  "rogue": {
+   "element": "poison",
+   "skill": "Venom Blades",
+   "hits": 6
+  },
+  "sage": {
+   "element": "heal",
+   "skill": "Sage Light",
+   "hits": 3
+  },
+  "samurai": {
+   "element": "ice",
+   "skill": "Moonlit Iaido",
+   "hits": 4
+  },
+  "shaman": {
+   "element": "poison",
+   "skill": "Spirit Bloom",
+   "hits": 4
+  },
+  "spearman": {
+   "element": "shield",
+   "skill": "Phalanx",
+   "hits": 3
+  },
+  "stormcaller": {
+   "element": "lightning",
+   "skill": "Tempest",
+   "hits": 6
+  },
+  "summoner": {
+   "element": "dark",
+   "skill": "Summon Legion",
+   "hits": 4
+  },
+  "templar": {
+   "element": "shield",
+   "skill": "Holy Bulwark",
+   "hits": 3
+  },
+  "viking": {
+   "element": "lightning",
+   "skill": "Thor's Wrath",
+   "hits": 4
+  },
+  "warlock": {
+   "element": "dark",
+   "skill": "Hellgate",
+   "hits": 4
+  },
+  "witch": {
+   "element": "poison",
+   "skill": "Hex Brew",
+   "hits": 4
+  },
+  "streamer_jester": {
+   "element": "dark",
+   "skill": "Grand Finale",
+   "hits": 6
+  },
+  "jester": {
+   "element": "dark",
+   "skill": "Grand Finale",
+   "hits": 6
+  },
+  "knight": {
+   "element": "shield",
+   "skill": "Lion Guard",
+   "hits": 3
+  },
+  "mage": {
+   "element": "fire",
+   "skill": "Arcane Blaze",
+   "hits": 5
+  },
+  "druid": {
+   "element": "poison",
+   "skill": "Wild Bloom",
+   "hits": 4
+  },
+  "bat": {
+   "element": "dark",
+   "skill": "Screech",
+   "hits": 3
+  },
+  "bear": {
+   "element": "fire",
+   "skill": "Maul Frenzy",
+   "hits": 3
+  },
+  "beetle": {
+   "element": "poison",
+   "skill": "Carapace Slam",
+   "hits": 3
+  },
+  "boar": {
+   "element": "fire",
+   "skill": "Gore Rush",
+   "hits": 3
+  },
+  "chort": {
+   "element": "fire",
+   "skill": "Hellfire Hex",
+   "hits": 4
+  },
+  "crab": {
+   "element": "ice",
+   "skill": "Pincer Storm",
+   "hits": 3
+  },
+  "crocodile": {
+   "element": "poison",
+   "skill": "Death Roll",
+   "hits": 3
+  },
+  "cyclops": {
+   "element": "fire",
+   "skill": "Boulder Toss",
+   "hits": 3
+  },
+  "dire_wolf": {
+   "element": "ice",
+   "skill": "Winter Howl",
+   "hits": 4
+  },
+  "drake": {
+   "element": "fire",
+   "skill": "Drake Breath",
+   "hits": 4
+  },
+  "eyebeast": {
+   "element": "dark",
+   "skill": "Gaze of Ruin",
+   "hits": 3
+  },
+  "fire_golem": {
+   "element": "fire",
+   "skill": "Magma Slam",
+   "hits": 3
+  },
+  "flamesprite": {
+   "element": "fire",
+   "skill": "Flare",
+   "hits": 3
+  },
+  "gargoyle": {
+   "element": "dark",
+   "skill": "Stone Dive",
+   "hits": 3
+  },
+  "ghost": {
+   "element": "dark",
+   "skill": "Wail",
+   "hits": 3
+  },
+  "ghoul": {
+   "element": "poison",
+   "skill": "Rot Feast",
+   "hits": 3
+  },
+  "gnoll": {
+   "element": "fire",
+   "skill": "Hyena Frenzy",
+   "hits": 3
+  },
+  "goblin": {
+   "element": "poison",
+   "skill": "Sneak Stab",
+   "hits": 3
+  },
+  "goblin_shaman": {
+   "element": "poison",
+   "skill": "Hex Totem",
+   "hits": 3
+  },
+  "golem": {
+   "element": "shield",
+   "skill": "Stonewall",
+   "hits": 3
+  },
+  "harpy": {
+   "element": "lightning",
+   "skill": "Gale Talons",
+   "hits": 3
+  },
+  "harpy_warrior": {
+   "element": "lightning",
+   "skill": "Storm Talons",
+   "hits": 4
+  },
+  "ice_golem": {
+   "element": "ice",
+   "skill": "Permafrost",
+   "hits": 3
+  },
+  "iceelem": {
+   "element": "ice",
+   "skill": "Blizzard",
+   "hits": 4
+  },
+  "imp": {
+   "element": "fire",
+   "skill": "Imp Fire",
+   "hits": 3
+  },
+  "imp_flyer": {
+   "element": "fire",
+   "skill": "Dive Flame",
+   "hits": 3
+  },
+  "iron_golem": {
+   "element": "shield",
+   "skill": "Iron Bulwark",
+   "hits": 3
+  },
+  "jelly": {
+   "element": "poison",
+   "skill": "Acid Splash",
+   "hits": 3
+  },
+  "kobold": {
+   "element": "fire",
+   "skill": "Pit Trap",
+   "hits": 3
+  },
+  "lion": {
+   "element": "fire",
+   "skill": "Pride Roar",
+   "hits": 3
+  },
+  "lizardman": {
+   "element": "poison",
+   "skill": "Venom Spit",
+   "hits": 3
+  },
+  "masked_orc": {
+   "element": "dark",
+   "skill": "Dark Rite",
+   "hits": 3
+  },
+  "mimic": {
+   "element": "dark",
+   "skill": "Greedy Bite",
+   "hits": 3
+  },
+  "mummy": {
+   "element": "dark",
+   "skill": "Curse Wrap",
+   "hits": 3
+  },
+  "mushroom": {
+   "element": "poison",
+   "skill": "Spore Burst",
+   "hits": 3
+  },
+  "ooze": {
+   "element": "poison",
+   "skill": "Corrosion",
+   "hits": 3
+  },
+  "orc_warrior": {
+   "element": "fire",
+   "skill": "Waaagh",
+   "hits": 3
+  },
+  "panther": {
+   "element": "dark",
+   "skill": "Night Pounce",
+   "hits": 4
+  },
+  "phoenix": {
+   "element": "fire",
+   "skill": "Rebirth Flame",
+   "hits": 5
+  },
+  "pumpkin": {
+   "element": "fire",
+   "skill": "Harvest Fire",
+   "hits": 3
+  },
+  "rat": {
+   "element": "poison",
+   "skill": "Plague Bite",
+   "hits": 3
+  },
+  "rock_elemental": {
+   "element": "fire",
+   "skill": "Rockfall",
+   "hits": 3
+  },
+  "scarecrow": {
+   "element": "dark",
+   "skill": "Dread Field",
+   "hits": 3
+  },
+  "scorpion": {
+   "element": "poison",
+   "skill": "Sting Barrage",
+   "hits": 3
+  },
+  "serpent": {
+   "element": "poison",
+   "skill": "Venom Coil",
+   "hits": 3
+  },
+  "shade": {
+   "element": "dark",
+   "skill": "Umbral Ruin",
+   "hits": 4
+  },
+  "skeleton": {
+   "element": "dark",
+   "skill": "Bone Rattle",
+   "hits": 3
+  },
+  "skeleton_mage": {
+   "element": "dark",
+   "skill": "Grave Bolt",
+   "hits": 4
+  },
+  "slime": {
+   "element": "poison",
+   "skill": "Slime Wave",
+   "hits": 3
+  },
+  "spider": {
+   "element": "poison",
+   "skill": "Web Barrage",
+   "hits": 3
+  },
+  "swampy": {
+   "element": "poison",
+   "skill": "Bog Surge",
+   "hits": 3
+  },
+  "toad": {
+   "element": "poison",
+   "skill": "Croak",
+   "hits": 3
+  },
+  "treant": {
+   "element": "poison",
+   "skill": "Root Crush",
+   "hits": 3
+  },
+  "troll": {
+   "element": "fire",
+   "skill": "Regrowth Smash",
+   "hits": 3
+  },
+  "vampire": {
+   "element": "dark",
+   "skill": "Blood Moon",
+   "hits": 4
+  },
+  "wasp": {
+   "element": "poison",
+   "skill": "Swarm",
+   "hits": 3
+  },
+  "werewolf": {
+   "element": "dark",
+   "skill": "Full Moon",
+   "hits": 4
+  },
+  "wisp": {
+   "element": "lightning",
+   "skill": "Wisp Storm",
+   "hits": 4
+  },
+  "wolf": {
+   "element": "ice",
+   "skill": "Pack Howl",
+   "hits": 3
+  },
+  "worm": {
+   "element": "poison",
+   "skill": "Burrow Quake",
+   "hits": 3
+  },
+  "wyvern": {
+   "element": "poison",
+   "skill": "Wyvern Dive",
+   "hits": 4
+  },
+  "zombie": {
+   "element": "poison",
+   "skill": "Plague Moan",
+   "hits": 3
+  },
+  "bandit_boss": {
+   "element": "dark",
+   "skill": "Bandit King",
+   "hits": 4
+  },
+  "bigzombie": {
+   "element": "poison",
+   "skill": "Rotting Slam",
+   "hits": 4
+  },
+  "dragon": {
+   "element": "fire",
+   "skill": "Dragon Inferno",
+   "hits": 6
+  },
+  "demon": {
+   "element": "fire",
+   "skill": "Hellburst",
+   "hits": 6
+  },
+  "demonking": {
+   "element": "fire",
+   "skill": "Apocalypse",
+   "hits": 8
+  },
+  "hydra": {
+   "element": "poison",
+   "skill": "Venom Geyser",
+   "hits": 6
+  },
+  "lich": {
+   "element": "dark",
+   "skill": "Soul Ruin",
+   "hits": 6
+  },
+  "minotaur": {
+   "element": "fire",
+   "skill": "Stampede",
+   "hits": 5
+  },
+  "ogre": {
+   "element": "fire",
+   "skill": "Ground Pound",
+   "hits": 5
+  },
+  "wraith": {
+   "element": "dark",
+   "skill": "Soul Wail",
+   "hits": 4
+  }
+ },
+ "notes": "Add per-unit entries under units: {\"knight\": {\"element\":\"lightning\",\"skill\":\"Thunder Edge\",\"hits\":5}}. Effect names must match fx_meta.json."
 }
