@@ -81,7 +81,7 @@ def build_one(name):
         arch = 'auto_' + fam; A = auto_families.MAKERS[fam](m); cfg = A.CFG; x0, y0, x1, y1 = cfg['bbox']
         cfg['scale'] = min(FH[r['size']] / max(y1 - y0, 100), 150 / max(x1 - x0, 100))
     rig = Rig(cfg, img, m); s0 = cfg['scale']; clipped = []
-    if spec: warn += ['QA ' + w for w in US.qa(rig, spec, W, H)]
+    if spec: warn += ['QA ' + w for w in US.qa(rig, spec, W, H)] + ['QA ' + w for w in US.qa_frames(rig, spec, A, W, H)]
     for it in range(10):
         cells = B.render_cells(rig, A, cfg)
         if fam != 'flyer': cells = shift_all(cells, 170 - ground_row(cells['idle'][0]))

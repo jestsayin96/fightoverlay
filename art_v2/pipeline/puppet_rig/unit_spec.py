@@ -68,6 +68,17 @@ def qa(rig, spec, W, H):
         if share > .015: out.append(f'piece {k} cuts the face ({share:.0%})')
     return out
 
+def qa_frames(rig, spec, A, W, H, limit=.04):
+    """Per-frame: no piece drawn above the head may cover more than `limit` of the face in any idle/walk/attack/death pose."""
+    fe = face_ellipse(spec, W); out = []
+    if not fe: return out
+    yy, xx = np.mgrid[0:H, 0:W]; cx, cy, rx, ry = fe; e = (((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1) & (rig.alpha > 0.3)
+    for name in ('idle', 'walk', 'attack', 'death'):
+        for i, s in enumerate(getattr(A, name)()):
+            v = rig.face_cover(s, e)
+            if v > limit: out.append(f'{name}_{i} covers the face ({v:.0%})')
+    return out
+
 # attack-kind frame tables: (tr,dx,arm,wp,head,cape,cdx,armL,hold_ms). Frame 4 is the release/impact frame the engine times shots and hits to.
 PRESETS = {
  'bow':    [(-1,-3,-2,-1,0,0,0,1,110),(-3,-6,-5,-2,-1,0,0,2,170),(-5,-10,-8,-3,-2,0,0,3,160),(-6,-12,-9,-4,-2,0,0,3,120),(5,10,4,9,2,0,0,-3,60),(3,6,3,6,1,0,0,-2,130),(1,2,1,2,0,0,0,0,150)],

@@ -119,6 +119,22 @@ class Rig:
         a = np.clip(acc[..., 3:4], 1e-6, 1)
         return Image.fromarray(np.dstack([np.clip(acc[..., :3]/a, 0, 255), acc[..., 3]*255]).astype(np.uint8), 'RGBA')
 
+    def face_cover(self, spec, face_mask):
+        """Fraction of the face (moved with the head) covered by pieces drawn above the head in this pose."""
+        c = self.cfg; z = c['zorder']; cache = {}
+        rr, rdx, rdy = spec.get('_root', (0, 0, 0)); R0 = xf(rr, rdx, rdy, c.get('root_pivot', (0, 0)))
+        def T(k):
+            if k in cache: return cache[k]
+            r, dx, dy, *sc = spec.get(k, (0, 0, 0)); m = xf(r, dx, dy, c['pivot'][k], *sc)
+            p = c['parent'].get(k)
+            cache[k] = (T(p) @ m) if p else ((np.eye(3) if k in c.get('root_exclude', ()) else R0) @ m); return cache[k]
+        CW, CH, OX, OY = c['canvas']; base = np.array([[1, 0, OX], [0, 1, OY], [0, 0, 1]], float)
+        W_ = lambda a, k: cv2.warpAffine(a.astype(np.float32), (base @ T(k))[:2], (CW, CH), flags=cv2.INTER_LINEAR, borderValue=0)
+        f = W_(face_mask, 'head') > .5
+        tot = max(int(f.sum()), 1); cov = np.zeros_like(f)
+        for k in z[z.index('head') + 1:]: cov |= (W_(self.a[k], k) > .5)
+        return int((f & cov).sum()) / tot
+
     def world_point(self, spec, piece, pt):
         c = self.cfg; r = {}
         rr0, rdx0, rdy0 = spec.get('_root', (0, 0, 0)); R0 = xf(rr0, rdx0, rdy0, c.get('root_pivot', (0, 0)))

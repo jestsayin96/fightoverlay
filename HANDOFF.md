@@ -27,7 +27,7 @@ copy the strips and sprite_meta.json into `art_v2/units/<unit>/`, regenerate tab
 - Recut with rig v3: barbarian, crossbowman, deathknight, hunter, medic.
 - Waiting on new raws from the PC (`art_v2/docs/REROLL_PROMPTS.md`; one-click `RUN_REROLL6.bat` in `_staging\batch`): engineer, archer, lancer, frost_assassin, monk, spearman, streamer_jester.
 - Monsters have bite/claw/slam/spit/breath kinds. Monster recuts and per-monster signatures are still to do.
-- Per-frame "weapon crosses the face" QA is not built yet (only segmentation-level QA exists).
+- Per-frame face-crossing QA is built into the rig build (`qa_frames`); all five recut units pass.
 
 ## Parade (visual QA)
 `?parade=heroes&ponly=H5&pspeed=1` or `?parade=monsters&ponly=M14` steps one unit through every move.
