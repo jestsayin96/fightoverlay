@@ -1,0 +1,251 @@
+{
+ "_doc": "Attack kinds per art folder: [primary, secondary]; optional muzzle override in sheet cell px [forward_from_anchor, height_above_foot] measured on the sheet as drawn facing right; frame = release frame to measure on.",
+ "units": {
+  "alchemist": {
+   "k": [
+    "throw",
+    "lob"
+   ]
+  },
+  "archer": {
+   "k": [
+    "bow",
+    "volley"
+   ]
+  },
+  "assassin": {
+   "k": [
+    "stab",
+    "throw"
+   ]
+  },
+  "bandit": {
+   "k": [
+    "stab",
+    "throw"
+   ]
+  },
+  "barbarian": {
+   "k": [
+    "chop",
+    "throw"
+   ]
+  },
+  "bard": {
+   "k": [
+    "heal",
+    "cast"
+   ]
+  },
+  "berserker": {
+   "k": [
+    "chop",
+    "throw"
+   ]
+  },
+  "cleric": {
+   "k": [
+    "heal",
+    "cast"
+   ]
+  },
+  "crossbowman": {
+   "k": [
+    "crossbow",
+    "crossbow"
+   ]
+  },
+  "cryomancer": {
+   "k": [
+    "cast",
+    "cast"
+   ]
+  },
+  "deathknight": {
+   "k": [
+    "chop",
+    "cast"
+   ]
+  },
+  "duelist": {
+   "k": [
+    "thrust",
+    "stab"
+   ]
+  },
+  "dwarf_warrior": {
+   "k": [
+    "chop",
+    "throw"
+   ]
+  },
+  "elementalist": {
+   "k": [
+    "cast",
+    "cast"
+   ]
+  },
+  "engineer": {
+   "k": [
+    "gun",
+    "lob"
+   ]
+  },
+  "frost_assassin": {
+   "k": [
+    "thrust",
+    "throw"
+   ]
+  },
+  "gladiator": {
+   "k": [
+    "chop",
+    "throw"
+   ]
+  },
+  "hunter": {
+   "k": [
+    "gun",
+    "volley"
+   ]
+  },
+  "jester": {
+   "k": [
+    "cast",
+    "throw"
+   ]
+  },
+  "lancer": {
+   "k": [
+    "thrust",
+    "throw"
+   ]
+  },
+  "medic": {
+   "k": [
+    "heal",
+    "throw"
+   ]
+  },
+  "monk": {
+   "k": [
+    "fist",
+    "cast"
+   ]
+  },
+  "necromancer": {
+   "k": [
+    "cast",
+    "cast"
+   ]
+  },
+  "ninja": {
+   "k": [
+    "stab",
+    "throw"
+   ]
+  },
+  "paladin": {
+   "k": [
+    "chop",
+    "cast"
+   ]
+  },
+  "pirate": {
+   "k": [
+    "chop",
+    "gun"
+   ]
+  },
+  "priest": {
+   "k": [
+    "heal",
+    "cast"
+   ]
+  },
+  "pyromancer": {
+   "k": [
+    "cast",
+    "cast"
+   ]
+  },
+  "ranger": {
+   "k": [
+    "bow",
+    "volley"
+   ]
+  },
+  "rogue": {
+   "k": [
+    "stab",
+    "throw"
+   ]
+  },
+  "sage": {
+   "k": [
+    "heal",
+    "cast"
+   ]
+  },
+  "samurai": {
+   "k": [
+    "chop",
+    "throw"
+   ]
+  },
+  "shaman": {
+   "k": [
+    "heal",
+    "cast"
+   ]
+  },
+  "spearman": {
+   "k": [
+    "thrust",
+    "throw"
+   ]
+  },
+  "stormcaller": {
+   "k": [
+    "cast",
+    "cast"
+   ]
+  },
+  "streamer_jester": {
+   "k": [
+    "cast",
+    "throw"
+   ]
+  },
+  "summoner": {
+   "k": [
+    "cast",
+    "cast"
+   ]
+  },
+  "templar": {
+   "k": [
+    "chop",
+    "cast"
+   ]
+  },
+  "viking": {
+   "k": [
+    "chop",
+    "throw"
+   ]
+  },
+  "warlock": {
+   "k": [
+    "cast",
+    "cast"
+   ]
+  },
+  "witch": {
+   "k": [
+    "cast",
+    "cast"
+   ]
+  }
+ }
+}

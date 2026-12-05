@@ -3,6 +3,8 @@
 Source of truth: art_v2/overlay_scale.json, art_v2/launch_roster.json, units/<n>/sprite_meta.json.
 Per-unit on-screen height is TARGET_FH[key]; edit V2_HEIGHT_OVERRIDES below or the in-page V2_RENDER_SCALE."""
 import json, re, os, sys
+import numpy as np
+from PIL import Image
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 repo = os.path.dirname(root)
 idx = open(os.path.join(repo, 'index.html')).read()
@@ -49,10 +51,37 @@ ult = {k: uc[k] for k in ('toggles', 'lane', 'cutin', 'chain', 'elements', 'unit
 sections = [('V2_TABLE', 'const V2_TABLE = ' + json.dumps(out, separators=(',', ':')) + ';'),
             ('V2_FX', 'const V2_FX = ' + json.dumps(fx, separators=(',', ':')) + ';'),
             ('V2_ULT', 'const V2_ULT = ' + json.dumps(ult, separators=(',', ':')) + ';')]
+
+# ---- V2_ATK: per-unit attack kinds + MUZZLE (where a shot / flash / thrust tip starts) ----
+# Muzzle is measured on the release frame of the unit's own attack strip, AS DRAWN (mirrored first for FACES_LEFT
+# sheets so the figure faces right), then converted to game px relative to the feet: [forward, height].
+# The game mirrors `forward` by its own facing (e.face); flipX never enters it. Override per unit in attack_kinds.json.
+AK = json.load(open(os.path.join(root, 'attack_kinds.json')))['units']
+REL_FRAME = {'bow': 4, 'crossbow': 4, 'gun': 4, 'cast': 4, 'volley': 4, 'throw': 3, 'lob': 3, 'heal': 4}
+def measure_muzzle(n, kind, flip, frame=None):
+    im = Image.open(os.path.join(root, 'units', n, 'attack.png')).convert('RGBA')
+    f = REL_FRAME.get(kind, 3) if frame is None else frame
+    c = im.crop((f*220, 0, f*220+220, 180))
+    if flip: c = c.transpose(Image.FLIP_LEFT_RIGHT)
+    a = np.array(c)[..., 3] > 40
+    # forward half only (x > anchor), ignoring baked smear-orange is unnecessary: strips are smear-free after the recut
+    ys, xs = np.where(a)
+    if len(xs) == 0: return None
+    xmax = np.percentile(xs, 99)
+    sel = (xs >= xmax - 10)
+    return float(xmax - 90), float(170 - np.median(ys[sel]))
+atk = {}
+for k, row in out.items():
+    n = row[0]; ent = AK.get(n)
+    if ent is None: continue
+    kinds = ent['k']; flip = row[8]; scl = row[1]
+    mz = ent.get('muzzle') or measure_muzzle(n, kinds[0], flip, ent.get('frame'))
+    atk[k] = [kinds[0], kinds[1], round(mz[0]*scl, 1) if mz else None, round(mz[1]*scl, 1) if mz else None]
+sections.append(('V2_ATK', 'const V2_ATK = ' + json.dumps(atk, separators=(',', ':')) + ';'))
 new = idx
 for name, body in sections:
     r = embed(new, name, body)
     if r is None: print('missing marker', name); sys.exit(1)
     new = r
 open(os.path.join(repo, 'index.html'), 'w').write(new)
-print('tables updated: units', len(out), 'fx', len(fx), 'ult units', len(ult['units']))
+print('tables updated: units', len(out), 'fx', len(fx), 'ult units', len(ult['units']), 'atk', len(atk))
