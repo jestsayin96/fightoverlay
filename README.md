@@ -163,3 +163,9 @@ host, the storefront and the payment processor.
 
 **Permission is available and often granted to anyone who asks first** — open an
 [issue](https://github.com/jestsayin96/fightoverlay/issues). Asking costs you a message.
+
+## Parade mode (check any unit's moves)
+
+Open the page with `?parade=heroes` or `?parade=monsters` to walk every unit through its moves, one at a time.
+Add `&ponly=H5` (heroes are H1..H41, monsters M1..M71, alphabetical by art folder) to test one unit, and `&pspeed=1` for normal speed.
+Example: `index.html?parade=monsters&ponly=M14`.
