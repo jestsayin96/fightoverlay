@@ -14,6 +14,9 @@ BOSS_FH = {'demonking':134,'hydra':120,'deathknight':122,'minotaur':120}
 old = {m.group(1): int(m.group(2)) for m in re.finditer(r'defSprite\("([\w]+)", FILES4, \{[^}]*?fh:(\d+)', idx)}
 # V2_HEIGHT_OVERRIDES: key -> on-screen px (pre boss multiplier)
 V2_HEIGHT_OVERRIDES = {}
+# sheets whose art natively faces LEFT (checked by eye in the overlay, 2026-12-05); drawn mirrored
+FACES_LEFT = {'berserker','cleric','crossbowman','elementalist','frost_assassin','hunter','lancer','monk','ranger','rogue','sage','warlock','witch',
+              'beetle','cyclops','demon','demonking','dire_wolf','dragon','drake','ghoul','gnoll','goblin','goblin_shaman','golem','harpy_warrior','hydra'}
 out = {}
 for n in sorted(launch):
     if n == 'jester': continue
@@ -35,7 +38,7 @@ for n in sorted(launch):
         fh = V2_HEIGHT_OVERRIDES.get(k, fh)
         scale = round(fh / s['idle_h_px'], 4)
         h = meta['holds']
-        out[k] = [n, scale, fh, h['idle'], h['walk'], h['attack'], h['death'], 1 if k=='jester' else 0]
+        out[k] = [n, scale, fh, h['idle'], h['walk'], h['attack'], h['death'], 1 if k=='jester' else 0, 1 if n in FACES_LEFT else 0]
 def embed(idx, name, body):
     pat = r'/\*%s_BEGIN\*/.*?/\*%s_END\*/' % (name, name)
     rep = '/*%s_BEGIN*/\n%s\n/*%s_END*/' % (name, body, name)
