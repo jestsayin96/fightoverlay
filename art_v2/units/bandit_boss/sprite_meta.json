@@ -1,0 +1,373 @@
+{
+ "cell": [
+  220,
+  180
+ ],
+ "anchor": [
+  90,
+  170
+ ],
+ "holds": {
+  "idle": [
+   220,
+   220,
+   220,
+   220
+  ],
+  "walk": [
+   110,
+   110,
+   110,
+   110,
+   110,
+   110
+  ],
+  "attack": [
+   110,
+   260,
+   60,
+   45,
+   120,
+   150,
+   150
+  ],
+  "death": [
+   140,
+   160,
+   180,
+   600
+  ]
+ },
+ "clip_report": {
+  "idle_0": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    27,
+    39,
+    148,
+    171
+   ],
+   "clipped": false
+  },
+  "idle_1": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    29,
+    37,
+    149,
+    171
+   ],
+   "clipped": false
+  },
+  "idle_2": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    30,
+    36,
+    149,
+    171
+   ],
+   "clipped": false
+  },
+  "idle_3": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    28,
+    37,
+    149,
+    171
+   ],
+   "clipped": false
+  },
+  "walk_0": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    27,
+    39,
+    152,
+    171
+   ],
+   "clipped": false
+  },
+  "walk_1": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    28,
+    37,
+    154,
+    173
+   ],
+   "clipped": false
+  },
+  "walk_2": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    28,
+    37,
+    151,
+    173
+   ],
+   "clipped": false
+  },
+  "walk_3": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    27,
+    38,
+    146,
+    171
+   ],
+   "clipped": false
+  },
+  "walk_4": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    25,
+    36,
+    145,
+    170
+   ],
+   "clipped": false
+  },
+  "walk_5": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    25,
+    38,
+    147,
+    169
+   ],
+   "clipped": false
+  },
+  "attack_0": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    9,
+    38,
+    144,
+    171
+   ],
+   "clipped": false
+  },
+  "attack_1": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    6,
+    37,
+    143,
+    171
+   ],
+   "clipped": false
+  },
+  "attack_2": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    45,
+    22,
+    148,
+    171
+   ],
+   "clipped": false
+  },
+  "attack_3": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    47,
+    39,
+    166,
+    171
+   ],
+   "clipped": false
+  },
+  "attack_4": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    49,
+    40,
+    184,
+    172
+   ],
+   "clipped": false
+  },
+  "attack_5": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    49,
+    40,
+    182,
+    171
+   ],
+   "clipped": false
+  },
+  "attack_6": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    47,
+    22,
+    153,
+    171
+   ],
+   "clipped": false
+  },
+  "death_0": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    26,
+    35,
+    141,
+    171
+   ],
+   "clipped": false
+  },
+  "death_1": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    43,
+    20,
+    194,
+    173
+   ],
+   "clipped": false
+  },
+  "death_2": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    37,
+    33,
+    217,
+    171
+   ],
+   "clipped": false
+  },
+  "death_3": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    37,
+    70,
+    213,
+    171
+   ],
+   "clipped": false
+  }
+ },
+ "unit": "bandit_boss",
+ "role": "monster",
+ "family": "hum",
+ "archetype": "humanoid_melee",
+ "size_class": "L",
+ "final_scale": 0.1371,
+ "rescaled": true,
+ "status": "pass",
+ "warnings": [],
+ "frames": {
+  "idle": 4,
+  "walk": 6,
+  "attack": 7,
+  "death": 4
+ }
+}
