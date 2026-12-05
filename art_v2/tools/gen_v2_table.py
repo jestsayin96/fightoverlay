@@ -18,6 +18,11 @@ old = {m.group(1): int(m.group(2)) for m in re.finditer(r'defSprite\("([\w]+)", 
 V2_HEIGHT_OVERRIDES = {}
 # sheets whose art natively faces LEFT (checked by eye in the overlay, 2026-12-05); drawn mirrored
 FACES_LEFT = {'bard','bear','boar','chort','cyclops','demon','demonking','elementalist','frost_assassin','ghoul','gnoll','goblin','ice_golem','imp','kobold','lich','lion','lizardman','medic','mimic','minotaur','necromancer','ninja','orc_warrior','panther','skeleton','stormcaller','swampy','toad','troll','vampire','wolf','worm'}
+# units whose raw art was mirrored by the rig (specs/<unit>.json "flip") already face right in their strips
+def _rig_flipped(n):
+    try: return json.load(open(os.path.join(root, 'units', n, 'sprite_meta.json'))).get('facing') == 'right'
+    except Exception: return False
+FACES_LEFT = {n for n in FACES_LEFT if not _rig_flipped(n)}
 out = {}
 for n in sorted(launch):
     if n == 'jester': continue

@@ -5,6 +5,7 @@ from puppet.core import Rig
 import build as B
 from archetypes import auto_families, humanoid_caster, humanoid_melee
 from roster import R
+import unit_spec as US
 RAW = os.environ.get('RAW', '/mnt/user-data/uploads/stream village/_staging/batch/raw'); OUT = os.environ.get('OUT', '/tmp/kn/units'); SH = int(os.environ.get('SHARD', '0')); NSH = int(os.environ.get('NSHARD', '1')); MAN = f'{OUT}/manifest_{SH}.json'
 FH = {'S': 100, 'M': 124, 'L': 142, 'XL': 158}
 CASTER = set('streamer_jester skeleton_blue_mage mage cleric priest medic druid shaman necromancer warlock witch pyromancer cryomancer stormcaller alchemist sage summoner elementalist bard goblin_shaman skeleton_mage lich mummy vampire ranger crossbowman archer hunter engineer'.split())
@@ -62,19 +63,25 @@ def build_one(name):
     r = ROSTER[name]; fam = r['fam']
     img = np.array(Image.open(f'{RAW}/{name}.png').convert('RGB')); m = np.array(Image.open(f'{RAW}/{name}_mask.png').convert('L')).astype(np.float32) / 255
     if m.shape != img.shape[:2]: m = np.array(Image.fromarray((m * 255).astype(np.uint8)).resize(img.shape[1::-1])).astype(np.float32) / 255
+    spec = US.load(name)
+    if spec and spec.get('flip'): img = np.ascontiguousarray(img[:, ::-1]); m = np.ascontiguousarray(m[:, ::-1])   # rig always sees a right-facing figure
     warn, bb = mask_qa(m, img); H, W = m.shape
     if fam == 'hum':
         arch = 'humanoid_caster' if name in CASTER else 'humanoid_melee'; A = importlib.import_module('archetypes.' + arch); cfg = copy.deepcopy(A.CFG)
+        if spec: A = US.patch(A, spec)
         fg = m > 0.3; ys, xs = np.where(fg); lg = fg[:, 430:700]; lys = np.where(lg.any(1))[0]; gy = int(np.percentile(lys, 99.5)) if len(lys) else int(np.percentile(ys, 99.7)); body = fg.copy(); body[:, :420] = False
         by, bx = np.where(body); top = int(by.min()) if len(by) else int(ys.min())
         foot = fg[gy - 45:gy + 1, 400:700]; fx_ = np.where(foot.any(0))[0]; gx = int(400 + fx_.mean()) if len(fx_) else 535
         wy, wx = np.where(fg[:, 250:450]); tip = (int(250 + wx[np.argmin(wy)]), int(wy.min())) if len(wy) else (355, 40)
         if name in TALL_HAT: cfg['poly']['head'] = [(300, 0), (730, 0), (708, 520), (595, 548), (450, 525), (405, 470), (405, 330), (300, 330)]
+        if spec and 'ground' in spec: gx, gy = US._fx(spec['ground'], W, bool(spec.get('flip'))); gx, gy = int(gx), int(gy)
         cfg.update(ground_src=(gx, gy), root_pivot=(gx, gy), tip=tip, scale=FH[r['size']] / max(gy - top, 100))
+        if spec: cfg = US.apply(spec, cfg, W)
     else:
         arch = 'auto_' + fam; A = auto_families.MAKERS[fam](m); cfg = A.CFG; x0, y0, x1, y1 = cfg['bbox']
         cfg['scale'] = min(FH[r['size']] / max(y1 - y0, 100), 150 / max(x1 - x0, 100))
     rig = Rig(cfg, img, m); s0 = cfg['scale']; clipped = []
+    if spec: warn += ['QA ' + w for w in US.qa(rig, spec, W, H)]
     for it in range(10):
         cells = B.render_cells(rig, A, cfg)
         if fam != 'flyer': cells = shift_all(cells, 170 - ground_row(cells['idle'][0]))
@@ -98,7 +105,7 @@ def build_one(name):
     if any(('edge' in w or 'fragmented' in w or 'tiny' in w or 'empty' in w) for w in warn) and status == 'pass': status = 'warn'
     if fbad and status == 'pass': status = 'warn'
     rig.exploded(f'{out}/_rig_pieces.png')
-    B.write_outputs(cells, rep, A, cfg, out, extra={'unit': name, 'role': r['role'], 'family': fam, 'archetype': arch, 'size_class': r['size'], 'final_scale': round(cfg['scale'], 4), 'rescaled': cfg['scale'] != s0, 'status': status, 'warnings': warn, 'frames': {k: len(v) for k, v in cells.items()}})
+    B.write_outputs(cells, rep, A, cfg, out, extra={'facing': 'right' if (spec and spec.get('flip')) else 'as_drawn', 'unit': name, 'role': r['role'], 'family': fam, 'archetype': arch, 'size_class': r['size'], 'final_scale': round(cfg['scale'], 4), 'rescaled': cfg['scale'] != s0, 'status': status, 'warnings': warn, 'frames': {k: len(v) for k, v in cells.items()}})
     Image.open(f'{RAW}/{name}.png').resize((256, 256)).save(f'{out}/_source_thumb.png')
     return dict(name=name, role=r['role'], family=fam, archetype=arch, status=status, warnings=warn, scale=round(cfg['scale'], 4), idle_h=int(ih))
 

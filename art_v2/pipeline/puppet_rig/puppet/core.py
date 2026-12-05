@@ -18,7 +18,9 @@ class Rig:
         self._segment(); self._caps(); self._fill()
 
     def _poly_mask(self, poly):
-        im = Image.new('L', (self.W, self.H), 0); ImageDraw.Draw(im).polygon(poly, fill=255); return np.array(im) > 0
+        im = Image.new('L', (self.W, self.H), 0); d = ImageDraw.Draw(im)
+        for pl in (poly['multi'] if isinstance(poly, dict) else [poly]): d.polygon([tuple(p) for p in pl], fill=255)
+        return np.array(im) > 0
 
     def _segment(self):
         c = self.cfg; fg = self.alpha > 0.05; taken = np.zeros_like(fg); self.masks = {}
@@ -61,8 +63,8 @@ class Rig:
             hole = above & near & ~own
             if not hole.any(): continue
             inp = cv2.inpaint(self.img, ((~own) * 255).astype(np.uint8), 7, cv2.INPAINT_TELEA)
-            inp = cv2.GaussianBlur(inp, (0, 0), 5)
-            self.rgb[k] = np.where(hole[..., None], (inp * 0.85).astype(np.uint8), self.rgb[k])
+            inp = cv2.GaussianBlur(inp, (0, 0), self.cfg.get('fill_blur', 5))
+            self.rgb[k] = np.where(hole[..., None], (inp * self.cfg.get('fill_mul', 0.85)).astype(np.uint8), self.rgb[k])
             self.a[k] = np.where(hole, 1.0, self.a[k]).astype(np.float32)
             lab, n = ndi.label(self.a[k] > 0.05)
             if n > 1:
