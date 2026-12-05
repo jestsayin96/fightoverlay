@@ -30,12 +30,18 @@ def apply(spec, cfg, W):
     if 'head' in spec: cfg['poly']['head'] = {'multi': [_poly(p, W, f) for p in spec['head']]}
     for k in ('weapon', 'armR', 'armL'):
         if k in spec: cfg['poly'][k] = _piece(spec[k], W, f)
+    if spec.get('weapon_parent'): cfg['parent']['weapon'] = spec['weapon_parent']
     for k, key in (('neck', 'head'), ('hip', None), ('shoulder', 'armR'), ('fist', 'weapon')):
         if k in spec and key: cfg['pivot'][key] = _fx(spec[k], W, f)
     if 'shoulder' in spec and 'armL' in cfg['pivot'] and 'shoulderL' in spec: cfg['pivot']['armL'] = _fx(spec['shoulderL'], W, f)
     if 'hip' in spec:
         h = _fx(spec['hip'], W, f)
         for k in ('legB', 'legF', 'torso'): cfg['pivot'][k] = h
+    if spec.get('behind_head'):
+        cfg['behind_head'] = list(spec['behind_head']); z = [k for k in cfg['zorder'] if k not in cfg['behind_head']]; i = z.index('head')
+        cfg['zorder'] = z[:i] + list(cfg['behind_head']) + z[i:]
+    cfg['hull_exclude'] = spec.get('hull_exclude', ['weapon'])
+    if 'hull_k' in spec: cfg['hull_k'] = spec['hull_k']
     for k in ('fill_blur', 'fill_mul'):
         if k in spec: cfg[k] = spec[k]
     if 'wing' not in spec: cfg['poly']['wing'] = {'multi': []}   # the generic 'wing' back piece only catches stray axe/hand pixels on spec'd units
@@ -55,15 +61,24 @@ def qa(rig, spec, W, H):
     tot = max(int(e.sum()), 1)
     inhead = int((e & rig.masks['head']).sum()) / tot
     if inhead < .97: out.append(f'face only {inhead:.0%} inside head piece')
+    z = rig.cfg['zorder']; above = set(z[z.index('head') + 1:]) if 'head' in z else set(rig.masks)
     for k, m in rig.masks.items():
-        if k == 'head': continue
+        if k == 'head' or k not in above: continue
         share = int((e & m).sum()) / tot
         if share > .015: out.append(f'piece {k} cuts the face ({share:.0%})')
     return out
 
+# attack-kind frame tables: (tr,dx,arm,wp,head,cape,cdx,armL,hold_ms). Frame 4 is the release/impact frame the engine times shots and hits to.
+PRESETS = {
+ 'bow':    [(-1,-3,-2,-1,0,0,0,1,110),(-3,-6,-5,-2,-1,0,0,2,170),(-5,-10,-8,-3,-2,0,0,3,160),(-6,-12,-9,-4,-2,0,0,3,120),(5,10,4,9,2,0,0,-3,60),(3,6,3,6,1,0,0,-2,130),(1,2,1,2,0,0,0,0,150)],
+ 'gun':    [(-1,-2,-2,-1,0,0,0,1,110),(-2,-4,-4,-2,-1,0,0,2,150),(-3,-6,-6,-3,-1,0,0,2,170),(-3,-6,-6,-3,-1,0,0,2,110),(6,12,6,14,3,0,0,-4,50),(3,7,3,7,1,0,0,-2,120),(1,2,1,2,0,0,0,0,150)],
+ 'thrust': [(-2,-6,-4,-2,-1,0,0,2,110),(-5,-12,-10,-4,-2,0,0,3,200),(-7,-16,-14,-6,-2,0,0,4,150),(4,10,10,2,1,0,0,-2,40),(10,34,28,8,4,0,0,-8,110),(6,20,16,4,2,0,0,-4,140),(2,6,4,0,0,0,0,-1,150)],
+ 'chop':   [(-2,-6,0,-6,-1,0,0,3,110),(-6,-10,0,-50,-3,0,0,4,260),(-8,-14,0,-62,-4,0,0,5,70),(4,14,0,6,3,0,0,-6,45),(9,28,0,40,5,0,0,-10,120),(8,26,0,56,3,0,0,-8,150),(3,8,0,12,0,0,0,-3,150)],
+}
 def patch(A, spec):
     """Archetype copy for a spec'd unit: its own attack rows (optional) and a remainder piece that rides the body in death frames."""
-    B = patch_attack(A, [tuple(r) for r in spec['attack']]) if spec.get('attack') else A
+    rows = spec.get('attack') or PRESETS.get(spec.get('preset'))
+    B = patch_attack(A, [tuple(r) for r in rows]) if rows else A
     import types
     C = types.SimpleNamespace(**{k: getattr(B, k) for k in dir(B) if not k.startswith('__')})
     def death():

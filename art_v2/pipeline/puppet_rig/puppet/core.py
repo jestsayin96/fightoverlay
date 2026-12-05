@@ -15,7 +15,7 @@ class Rig:
         self.cfg = cfg; self.img = img_rgb
         self.alpha = np.clip((mask01 - 0.15) / 0.7, 0, 1).astype(np.float32)
         self.H, self.W = self.alpha.shape
-        self._segment(); self._caps(); self._fill()
+        self._segment(); self._caps(); self._behind_head(); self._fill()
 
     def _poly_mask(self, poly):
         im = Image.new('L', (self.W, self.H), 0); d = ImageDraw.Draw(im)
@@ -44,6 +44,20 @@ class Rig:
         self.a = {k: (self.alpha * self.masks[k]).astype(np.float32) for k in c['zorder']}
         self.rgb = {k: self.img.copy() for k in c['zorder']}
 
+    def _behind_head(self):
+        """Weapon/arm pixels that the painter drew across the face (an arrow over the mouth, a haft over the cheek): the head piece
+        takes that area with the face inpainted back in, and the offending piece is drawn BEHIND the head (cfg['behind_head'])."""
+        bh = self.cfg.get('behind_head')
+        if not bh: return
+        hp = self._poly_mask(self.cfg['poly']['head']); k5 = np.ones((5, 5), np.uint8)
+        for k in bh:
+            reg = self.masks[k] & hp & (self.alpha > 0.05)
+            if not reg.any(): continue
+            inp = cv2.inpaint(self.img, (cv2.dilate(reg.astype(np.uint8), k5, iterations=2) * 255).astype(np.uint8), 6, cv2.INPAINT_TELEA)
+            self.rgb['head'] = np.where(reg[..., None], inp, self.rgb['head'])
+            self.a['head'] = np.maximum(self.a['head'], (self.alpha * reg).astype(np.float32))
+            self.masks['head'] = self.masks['head'] | reg
+
     def _caps(self):
         """Circular joint caps: copy a disc of source art at each joint into the child piece so rotated limbs overlap the parent (no gaps)."""
         yy, xx = np.mgrid[0:self.H, 0:self.W]
@@ -54,13 +68,19 @@ class Rig:
 
     def _fill(self):
         """Extend each piece under the pieces drawn above it (hidden-area fill), softened so no streaks show."""
-        z = self.cfg['zorder']; k8 = np.ones((3, 3), np.uint8)
+        z = self.cfg['zorder']; k8 = np.ones((3, 3), np.uint8); hull = None
+        hx = self.cfg.get('hull_exclude')
+        if hx:   # hidden-area fill only where the BODY (without the weapon) would be: no ghost trails where a weapon crossed empty background
+            body = self.alpha > 0.05
+            for p_ in hx: body = body & ~self.masks[p_]
+            hull = cv2.morphologyEx(body.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (self.cfg.get('hull_k', 61),) * 2)) > 0
         for i, k in enumerate(z):
             above = np.zeros((self.H, self.W), bool)
             for y in z[i+1:]: above |= self.masks[y]
             own = (self.a[k] > 0.05)
             near = cv2.dilate(own.astype(np.uint8), k8, iterations=self.cfg['fill_px'].get(k, 14)) > 0
             hole = above & near & ~own
+            if hull is not None: hole &= hull
             if not hole.any(): continue
             inp = cv2.inpaint(self.img, ((~own) * 255).astype(np.uint8), 7, cv2.INPAINT_TELEA)
             inp = cv2.GaussianBlur(inp, (0, 0), self.cfg.get('fill_blur', 5))
