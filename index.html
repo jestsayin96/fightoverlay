@@ -2822,8 +2822,104 @@ function unpile(e, dt){
   }
 }
 
+
+/* ── PARADE (test mode) ── ?parade=heroes | monsters | all
+   Walks every character across the screen one at a time, under its own name:
+   walk in, idle, attack the castle, walk off, next. Heroes come from the
+   village on the left, monsters from the demon castle on the right.
+   Names and numbers match the roster sheets. Nothing else runs: no chat, no
+   spawns, no AI. Keys: Right/Left = next/previous, Space = pause.
+   Extras: &pstart=H16 (start there)  &ponly=H16 (loop one)  &pspeed=2 */
+const PARADE = (function(){
+  const m = Q.get("parade"); if (!m) return null;
+  return { mode:(m==="monsters"||m==="all")?m:"heroes", i:0, t:0, ph:"in", cur:null, pause:false, built:false, skip:0 };
+})();
+const PARADE_ROSTER = {
+  heroes: ["alchemist", "archer", "assassin", "bandit", "barbarian", "bard", "berserker", "cleric", "crossbowman", "cryomancer", "deathknight", "duelist", "dwarf_warrior", "elementalist", "engineer", "frost_assassin", "gladiator", "hunter", "jester", "lancer", "medic", "monk", "necromancer", "ninja", "paladin", "pirate", "priest", "pyromancer", "ranger", "rogue", "sage", "samurai", "shaman", "spearman", "stormcaller", "streamer_jester", "summoner", "templar", "viking", "warlock", "witch"],
+  monsters: ["bandit_boss", "bat", "bear", "beetle", "bigzombie", "boar", "chort", "crab", "crocodile", "cyclops", "demon", "demonking", "dire_wolf", "dragon", "drake", "eyebeast", "fire_golem", "flamesprite", "gargoyle", "ghost", "ghoul", "gnoll", "goblin", "goblin_shaman", "golem", "harpy", "harpy_warrior", "hydra", "ice_golem", "iceelem", "imp", "imp_flyer", "iron_golem", "jelly", "kobold", "lich", "lion", "lizardman", "masked_orc", "mimic", "minotaur", "mummy", "mushroom", "ogre", "ooze", "orc_warrior", "panther", "phoenix", "pumpkin", "rat", "rock_elemental", "scarecrow", "scorpion", "serpent", "shade", "skeleton", "skeleton_mage", "slime", "spider", "swampy", "toad", "treant", "troll", "vampire", "wasp", "werewolf", "wisp", "wolf", "worm", "wyvern", "zombie"]
+};
+function paradeKey(g, name){
+  const c = g==="H" ? [name, name==="streamer_jester"?"jester":null]
+                    : ["mob_"+name, "boss_"+name, name==="skeleton"?"mob_skelet":null, name];
+  return c.find(k => k && SPRITES[k]) || null;
+}
+function paradeList(){
+  const out = [];
+  if (PARADE.mode!=="monsters") PARADE_ROSTER.heroes.forEach((n,i)=>out.push({g:"H", n:i+1, name:n}));
+  if (PARADE.mode!=="heroes")   PARADE_ROSTER.monsters.forEach((n,i)=>out.push({g:"M", n:i+1, name:n}));
+  return out;
+}
+function paradeTitle(s){ return s.replace(/_/g," ").replace(/\b\w/g, c=>c.toUpperCase()); }
+function paradeStart(it){
+  const P = PARADE, key = paradeKey(it.g, it.name);
+  P.it = it; P.t = 0; P.ph = "in"; P.swings = 0;
+  const hero = it.g==="H";
+  const e = baseEnt(paradeTitle(it.name), hero?1:-1, null, hero?1:-1);
+  e.look = null;                              // no viewer dye: show the art as drawn
+  e.spriteKey = key; e.cls = key; e.hp = e.maxHp = 1e9; e.alive = true;
+  e.y = (T.stripTop + T.stripBot) / 2 + 10; e.gy = 0;
+  e.x = hero ? 300 : 1650; e.face = hero ? 1 : -1; e.state = "march"; e.moving = true;
+  P.cur = e; P.key = key;
+  V.ents.length = 0; if (key) { ensureSet(SPRITES[key]); V.ents.push(e); }
+  let el = document.getElementById("paradeLabel");
+  if (!el){
+    el = document.createElement("div"); el.id = "paradeLabel";
+    el.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;padding:10px 22px;border-radius:12px;background:rgba(10,12,16,.88);color:#fff;font:700 34px 'Courier New',monospace;text-align:center;letter-spacing:1px;pointer-events:none";
+    document.body.appendChild(el);
+  }
+  P.el = el;
+}
+function paradeStep(dt){
+  const P = PARADE;
+  if (!P.built){
+    P.built = true; P.list = paradeList();
+    const s = document.getElementById("setup"); if (s) s.style.display = "none";
+    const only = Q.get("ponly"), from = Q.get("pstart") || only;
+    if (only) P.list = P.list.filter(x => (x.g+x.n)===only.toUpperCase());
+    if (from && !only){ const j = P.list.findIndex(x => (x.g+x.n)===from.toUpperCase()); if (j>0) P.i = j; }
+    P.speed = Math.max(.25, +(Q.get("pspeed")||1));
+    resetCastles(); paradeStart(P.list[P.i]);
+  }
+  if (P.skip){ P.i = (P.i + P.skip + P.list.length) % P.list.length; P.skip = 0; paradeStart(P.list[P.i]); }
+  if (P.pause) return;
+  const e = P.cur, it = P.it, hero = it.g==="H", d = dt * P.speed;
+  const A = hero ? 1 : -1;                      // the way this one marches in
+  const stopX = hero ? 1560 : 240, offX = hero ? -140 : 2060, sp = 520;
+  P.t += d;
+  if (e.swing > 0) e.swing -= d*1.8;
+  if (e.flash > 0) e.flash -= d;
+  let txt = "";
+  if (P.ph==="in"){
+    e.face = A; e.moving = true; e.state = "march"; e.walk += d*9; e.x += A*sp*d; txt = "WALKING";
+    if ((e.x - stopX)*A >= 0){ e.x = stopX; P.ph = "idle"; P.t = 0; }
+  } else if (P.ph==="idle"){
+    e.face = A; e.moving = false; e.state = "march"; txt = "IDLE";
+    if (P.t >= 1.5){ P.ph = "attack"; P.t = 0; P.swings = 0; }
+  } else if (P.ph==="attack"){
+    e.face = A; e.moving = false; txt = "ATTACK";
+    const due = Math.floor(P.t / 0.95);
+    if (due >= P.swings && P.swings < 3){ P.swings++; e.swing = 1; CASTLE[hero?"R":"L"].flash = .22; }
+    if (P.t >= 3.0){ P.ph = "out"; P.t = 0; }
+  } else {
+    e.face = -A; e.moving = true; e.state = "march"; e.walk += d*9; e.x -= A*sp*1.3*d; txt = "WALKING OFF";
+    if ((hero && e.x <= offX) || (!hero && e.x >= offX)){
+      P.i = (P.i + 1) % P.list.length; paradeStart(P.list[P.i]); return;
+    }
+  }
+  const arrow = hero ? "heroes march RIGHT →" : "monsters march LEFT ←";
+  P.el.innerHTML = it.g + it.n + " &nbsp; " + paradeTitle(it.name).toUpperCase() +
+    '<div style="font-size:18px;opacity:.85;margin-top:2px">' + txt + " &nbsp;·&nbsp; " + arrow +
+    (P.key ? "" : " &nbsp;·&nbsp; (no sprite)") + "</div>";
+}
+if (PARADE) addEventListener("keydown", ev => {
+  if (ev.key==="ArrowRight") PARADE.skip = 1;
+  else if (ev.key==="ArrowLeft") PARADE.skip = -1;
+  else if (ev.key===" ") { PARADE.pause = !PARADE.pause; ev.preventDefault(); }
+});
+
 function step(dt){
   V.t += dt;
+  if (PARADE){ paradeStep(dt); return; }
 
   /* Demon King cutscene */
   stepDemonKingCutscene(dt);
@@ -3462,7 +3558,7 @@ defSprite("mob_goblin", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:67, holds:{"i
    python3 art_v2/tools/gen_v2_table.py after editing overlay_scale.json.
    Frame holds come from each unit's sprite_meta.json (ms; only ratios matter).
    ================================================================== */
-const BUILD_ID = "facing-v3";
+const BUILD_ID = "facing-v3+parade";
 try{ const bt=document.getElementById("buildtag"); if(bt) bt.textContent="build "+BUILD_ID; console.log("Jester's Village build", BUILD_ID); }catch(_){}
 const V2_ON = !/[?&]v2=0\b/.test(location.search);
 const V2_RENDER_SCALE = (()=>{ const m=/[?&]v2scale=([\d.]+)/.exec(location.search); return m?Math.min(2,Math.max(.5,+m[1])):1; })();
