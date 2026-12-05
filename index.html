@@ -2235,18 +2235,33 @@ function tryUltimate(e, foe){
   if (!u){ e.burst = 0; return; }
   if (ULT_NEAR[e.spriteKey] && Math.abs(foe.x-e.x) > ULT_NEAR[e.spriteKey]) return;   // point-blank ones wait for a target
   if (!e.isBoss && V.t - (V.lastUlt||0) < 1.6) return;      // keep the screen readable
-  e.burst = 0; V.lastUlt = V.t; e.swing = 1; e.cast = .6;
+  e.burst = 0; V.lastUlt = V.t; e.swing = 1;
   e.face = Math.sign(foe.x - e.x) || e.face;
   /* heroes hit for single digits and a monster has hundreds, so an ultimate
      is scaled to the fight rather than to a basic swing */
   const A = e.isBoss ? e.atk * (e.isMega ? 0.4 : 0.75) : e.atk * T.ultMul;
+  /* three beats: CHARGE (cut-in, sigil, energy pulled in) -> STRIKE (the kit fires, flash + shockwaves) -> LINGER (embers, afterglow) */
+  const pres = V2_ON && !V2Q.off && V2_ULT.toggles.enabled, charge = pres ? (V2_ULT.chain.charge_ms||620)/1000 : 0;
+  e.cast = .6 + charge;
   fx({k:"ultflash", col:u.col, life:.35});
-  if (!v2UltShow(e, u, foe))
+  if (!v2UltShow(e, u, foe, charge))
     fx({k:"ulttext", x:e.x, y:e.y-170, text:u.name.toUpperCase(), col:u.col, life:1.5});
   fx({k:"ring", x:e.x, y:e.y-8, r0:6, r1:70, col:u.col, life:.5, w:6});
-  e.glowCol = u.col; e.glowT = V.t + 1.3;
+  e.glowCol = u.col; e.glowT = V.t + 1.3 + charge;
   log([{t:e.name,c:"c-t"},{t:" unleashes ",c:"c-v"},{t:u.name,c:"c-l"}]);
-  u.fn(e, foe, A);
+  if (!charge){ u.fn(e, foe, A); return; }
+  const sc = e.isBoss ? (e.isDemonKing ? T.dkScale : e.isMega ? T.megaScale : T.bossScale) : 1, cy = e.y - 46*sc;
+  fx({k:"ucharge", x:e.x, y:cy, r0:150*sc, col:u.col, life:charge});
+  for (let i=1;i<=3;i++) later(charge*i/4, ()=>{ if (e.alive && e.state!=="down") fx({k:"ring", x:e.x, y:e.y-8, r0:150*sc, r1:12, col:u.col, life:.32, w:5}); });
+  later(charge, ()=>{
+    if (!e.alive || e.state==="down") return;
+    e.swing = 1; e.cast = .5;
+    fx({k:"ulthit", x:e.x, y:e.y-8, r1:260*sc, col:u.col, life:.55});
+    if (T.shakeOn) V.shake = Math.max(V.shake, 10);
+    u.fn(e, foe, A);
+    fx({k:"ulembers", x:e.x + e.face*70*sc, y:e.y-10, w:360*sc, n:26, col:u.col, life:1.5});
+    later(.5, ()=>{ if (e.alive) fx({k:"ulembers", x:e.x + e.face*140*sc, y:e.y-10, w:420*sc, n:18, col:u.col, life:1.1}); });
+  });
 }
 
 function cast(e, foe){
@@ -3927,7 +3942,7 @@ defSprite("mob_goblin", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:67, holds:{"i
    python3 art_v2/tools/gen_v2_table.py after editing overlay_scale.json.
    Frame holds come from each unit's sprite_meta.json (ms; only ratios matter).
    ================================================================== */
-const BUILD_ID = "mob-kinds-v7";
+const BUILD_ID = "ult-cutin-v8";
 try{ const bt=document.getElementById("buildtag"); if(bt) bt.textContent="build "+BUILD_ID; console.log("Jester's Village build", BUILD_ID); }catch(_){}
 const V2_ON = !/[?&]v2=0\b/.test(location.search);
 const V2_RENDER_SCALE = (()=>{ const m=/[?&]v2scale=([\d.]+)/.exec(location.search); return m?Math.min(2,Math.max(.5,+m[1])):1; })();
@@ -3938,7 +3953,7 @@ const V2_TABLE = {"alchemist":["alchemist",0.8909,98,[220,220,220,220],[110,110,
 const V2_FX = {"fire_charge":[128,128,8,0,64,64,[70,70,70,70,70,70,70,140]],"fire_projectile":[128,96,6,1,84,48,[60,60,60,60,60,60]],"fire_impact":[192,192,10,0,96,96,[45,45,50,55,60,65,70,80,90,100]],"heal":[220,180,14,0,90,170,[70,70,70,70,70,70,70,70,70,70,70,70,70,70]],"shield_start":[220,180,6,0,90,170,[60,60,60,60,60,60]],"shield_loop":[220,180,8,1,90,170,[90,90,90,90,90,90,90,90]],"shield_break":[220,180,7,0,90,170,[55,55,60,65,70,80,90]],"ice_charge":[128,128,8,0,64,64,[70,70,70,70,70,70,70,140]],"ice_projectile":[128,96,6,1,84,48,[60,60,60,60,60,60]],"ice_impact":[192,192,10,0,96,96,[45,45,50,55,60,65,70,80,90,100]],"ice_sigil":[220,180,8,1,90,170,[90,90,90,90,90,90,90,90]],"lightning_charge":[128,128,8,0,64,64,[70,70,70,70,70,70,70,140]],"lightning_projectile":[128,96,6,1,84,48,[60,60,60,60,60,60]],"lightning_impact":[192,192,10,0,96,96,[45,45,50,55,60,65,70,80,90,100]],"lightning_sigil":[220,180,8,1,90,170,[90,90,90,90,90,90,90,90]],"poison_charge":[128,128,8,0,64,64,[70,70,70,70,70,70,70,140]],"poison_projectile":[128,96,6,1,84,48,[60,60,60,60,60,60]],"poison_impact":[192,192,10,0,96,96,[45,45,50,55,60,65,70,80,90,100]],"poison_sigil":[220,180,8,1,90,170,[90,90,90,90,90,90,90,90]],"dark_charge":[128,128,8,0,64,64,[70,70,70,70,70,70,70,140]],"dark_projectile":[128,96,6,1,84,48,[60,60,60,60,60,60]],"dark_impact":[192,192,10,0,96,96,[45,45,50,55,60,65,70,80,90,100]],"dark_sigil":[220,180,8,1,90,170,[90,90,90,90,90,90,90,90]],"fire_sigil":[220,180,8,1,90,170,[90,90,90,90,90,90,90,90]],"heal_sigil":[220,180,8,1,90,170,[90,90,90,90,90,90,90,90]],"shield_sigil":[220,180,8,1,90,170,[90,90,90,90,90,90,90,90]],"hit_spark":[96,96,6,0,48,48,[40,40,45,50,55,60]]};
 /*V2_FX_END*/
 /*V2_ULT_BEGIN*/
-const V2_ULT = {"toggles":{"compact_cutin":false,"enabled":true},"lane":{"dim_alpha":0.45,"dim_in_ms":120,"dim_out_ms":220},"cutin":{"full":{"slide_in_ms":160,"hold_ms":520,"slide_out_ms":140,"height_px":150,"portrait_scale":1.0},"compact":{"slide_in_ms":90,"hold_ms":260,"slide_out_ms":80,"height_px":90,"portrait_scale":0.6},"banner":{"font":"bold 26px Impact, 'Arial Black', sans-serif","stroke":"#000","stroke_px":5,"fill":"#fff","subtitle_alpha":0.9},"portrait_source":"raw/<unit>.png (existing high-res I1 art, cropped to upper body, no new assets)"},"chain":{"default_hits":4,"hit_interval_ms":110,"final_hit_scale":1.6,"shake":{"per_hit_px":3,"final_px":9,"decay":0.82},"hit_flash":{"effect":"hit_spark","per_hit":2}},"elements":{"fire":{"sigil":"fire_sigil","charge":"fire_charge","burst":"fire_impact","color":"#ff7a2e"},"ice":{"sigil":"ice_sigil","charge":"ice_charge","burst":"ice_impact","color":"#7fd8ff"},"lightning":{"sigil":"lightning_sigil","charge":"lightning_charge","burst":"lightning_impact","color":"#ffe94a"},"poison":{"sigil":"poison_sigil","charge":"poison_charge","burst":"poison_impact","color":"#9be84a"},"dark":{"sigil":"dark_sigil","charge":"dark_charge","burst":"dark_impact","color":"#a45cff"},"heal":{"sigil":"heal_sigil","charge":null,"burst":"heal","color":"#7dffa0","target":"ally"},"shield":{"sigil":"shield_sigil","charge":null,"burst":"shield_start","color":"#7fb4ff","target":"ally"}},"units":{"_default":{"element":"fire","skill":"Brave Burst","hits":4},"alchemist":{"element":"poison","skill":"Toxic Flask","hits":4},"archer":{"element":"lightning","skill":"Arrow Storm","hits":5},"assassin":{"element":"dark","skill":"Shadow Fang","hits":5},"bandit":{"element":"dark","skill":"Cutpurse Rush","hits":4},"barbarian":{"element":"fire","skill":"Berserk Roar","hits":4},"bard":{"element":"heal","skill":"Anthem of Heroes","hits":3},"berserker":{"element":"fire","skill":"Bloodrage","hits":5},"cleric":{"element":"heal","skill":"Sunlit Mend","hits":3},"crossbowman":{"element":"lightning","skill":"Ballista Barrage","hits":5},"cryomancer":{"element":"ice","skill":"Glacial Burst","hits":4},"deathknight":{"element":"dark","skill":"Final Execution","hits":4},"duelist":{"element":"lightning","skill":"Lightning Riposte","hits":6},"dwarf_warrior":{"element":"fire","skill":"Forge Hammer","hits":3},"elementalist":{"element":"fire","skill":"Elemental Fury","hits":5},"engineer":{"element":"lightning","skill":"Tesla Surge","hits":5},"frost_assassin":{"element":"ice","skill":"Frostbite Rush","hits":6},"gladiator":{"element":"fire","skill":"Arena Roar","hits":4},"hunter":{"element":"poison","skill":"Venom Volley","hits":5},"lancer":{"element":"lightning","skill":"Skyfall Lance","hits":3},"medic":{"element":"heal","skill":"Field Hospital","hits":3},"monk":{"element":"fire","skill":"Hundred Fists","hits":7},"necromancer":{"element":"dark","skill":"Bone Harvest","hits":4},"ninja":{"element":"dark","skill":"Shadow Storm","hits":6},"paladin":{"element":"heal","skill":"Hammer of Dawn","hits":3},"pirate":{"element":"fire","skill":"Broadside","hits":4},"priest":{"element":"heal","skill":"Divine Judgment","hits":3},"pyromancer":{"element":"fire","skill":"Inferno","hits":5},"ranger":{"element":"poison","skill":"Thornstorm","hits":5},"rogue":{"element":"poison","skill":"Venom Blades","hits":6},"sage":{"element":"heal","skill":"Sage Light","hits":3},"samurai":{"element":"ice","skill":"Moonlit Iaido","hits":4},"shaman":{"element":"poison","skill":"Spirit Bloom","hits":4},"spearman":{"element":"shield","skill":"Phalanx","hits":3},"stormcaller":{"element":"lightning","skill":"Tempest","hits":6},"summoner":{"element":"dark","skill":"Summon Legion","hits":4},"templar":{"element":"shield","skill":"Holy Bulwark","hits":3},"viking":{"element":"lightning","skill":"Thor's Wrath","hits":4},"warlock":{"element":"dark","skill":"Hellgate","hits":4},"witch":{"element":"poison","skill":"Hex Brew","hits":4},"streamer_jester":{"element":"dark","skill":"Grand Finale","hits":6},"jester":{"element":"dark","skill":"Grand Finale","hits":6},"knight":{"element":"shield","skill":"Lion Guard","hits":3},"mage":{"element":"fire","skill":"Arcane Blaze","hits":5},"druid":{"element":"poison","skill":"Wild Bloom","hits":4},"bat":{"element":"dark","skill":"Screech","hits":3},"bear":{"element":"fire","skill":"Maul Frenzy","hits":3},"beetle":{"element":"poison","skill":"Carapace Slam","hits":3},"boar":{"element":"fire","skill":"Gore Rush","hits":3},"chort":{"element":"fire","skill":"Hellfire Hex","hits":4},"crab":{"element":"ice","skill":"Pincer Storm","hits":3},"crocodile":{"element":"poison","skill":"Death Roll","hits":3},"cyclops":{"element":"fire","skill":"Boulder Toss","hits":3},"dire_wolf":{"element":"ice","skill":"Winter Howl","hits":4},"drake":{"element":"fire","skill":"Drake Breath","hits":4},"eyebeast":{"element":"dark","skill":"Gaze of Ruin","hits":3},"fire_golem":{"element":"fire","skill":"Magma Slam","hits":3},"flamesprite":{"element":"fire","skill":"Flare","hits":3},"gargoyle":{"element":"dark","skill":"Stone Dive","hits":3},"ghost":{"element":"dark","skill":"Wail","hits":3},"ghoul":{"element":"poison","skill":"Rot Feast","hits":3},"gnoll":{"element":"fire","skill":"Hyena Frenzy","hits":3},"goblin":{"element":"poison","skill":"Sneak Stab","hits":3},"goblin_shaman":{"element":"poison","skill":"Hex Totem","hits":3},"golem":{"element":"shield","skill":"Stonewall","hits":3},"harpy":{"element":"lightning","skill":"Gale Talons","hits":3},"harpy_warrior":{"element":"lightning","skill":"Storm Talons","hits":4},"ice_golem":{"element":"ice","skill":"Permafrost","hits":3},"iceelem":{"element":"ice","skill":"Blizzard","hits":4},"imp":{"element":"fire","skill":"Imp Fire","hits":3},"imp_flyer":{"element":"fire","skill":"Dive Flame","hits":3},"iron_golem":{"element":"shield","skill":"Iron Bulwark","hits":3},"jelly":{"element":"poison","skill":"Acid Splash","hits":3},"kobold":{"element":"fire","skill":"Pit Trap","hits":3},"lion":{"element":"fire","skill":"Pride Roar","hits":3},"lizardman":{"element":"poison","skill":"Venom Spit","hits":3},"masked_orc":{"element":"dark","skill":"Dark Rite","hits":3},"mimic":{"element":"dark","skill":"Greedy Bite","hits":3},"mummy":{"element":"dark","skill":"Curse Wrap","hits":3},"mushroom":{"element":"poison","skill":"Spore Burst","hits":3},"ooze":{"element":"poison","skill":"Corrosion","hits":3},"orc_warrior":{"element":"fire","skill":"Waaagh","hits":3},"panther":{"element":"dark","skill":"Night Pounce","hits":4},"phoenix":{"element":"fire","skill":"Rebirth Flame","hits":5},"pumpkin":{"element":"fire","skill":"Harvest Fire","hits":3},"rat":{"element":"poison","skill":"Plague Bite","hits":3},"rock_elemental":{"element":"fire","skill":"Rockfall","hits":3},"scarecrow":{"element":"dark","skill":"Dread Field","hits":3},"scorpion":{"element":"poison","skill":"Sting Barrage","hits":3},"serpent":{"element":"poison","skill":"Venom Coil","hits":3},"shade":{"element":"dark","skill":"Umbral Ruin","hits":4},"skeleton":{"element":"dark","skill":"Bone Rattle","hits":3},"skeleton_mage":{"element":"dark","skill":"Grave Bolt","hits":4},"slime":{"element":"poison","skill":"Slime Wave","hits":3},"spider":{"element":"poison","skill":"Web Barrage","hits":3},"swampy":{"element":"poison","skill":"Bog Surge","hits":3},"toad":{"element":"poison","skill":"Croak","hits":3},"treant":{"element":"poison","skill":"Root Crush","hits":3},"troll":{"element":"fire","skill":"Regrowth Smash","hits":3},"vampire":{"element":"dark","skill":"Blood Moon","hits":4},"wasp":{"element":"poison","skill":"Swarm","hits":3},"werewolf":{"element":"dark","skill":"Full Moon","hits":4},"wisp":{"element":"lightning","skill":"Wisp Storm","hits":4},"wolf":{"element":"ice","skill":"Pack Howl","hits":3},"worm":{"element":"poison","skill":"Burrow Quake","hits":3},"wyvern":{"element":"poison","skill":"Wyvern Dive","hits":4},"zombie":{"element":"poison","skill":"Plague Moan","hits":3},"bandit_boss":{"element":"dark","skill":"Bandit King","hits":4},"bigzombie":{"element":"poison","skill":"Rotting Slam","hits":4},"dragon":{"element":"fire","skill":"Dragon Inferno","hits":6},"demon":{"element":"fire","skill":"Hellburst","hits":6},"demonking":{"element":"fire","skill":"Apocalypse","hits":8},"hydra":{"element":"poison","skill":"Venom Geyser","hits":6},"lich":{"element":"dark","skill":"Soul Ruin","hits":6},"minotaur":{"element":"fire","skill":"Stampede","hits":5},"ogre":{"element":"fire","skill":"Ground Pound","hits":5},"wraith":{"element":"dark","skill":"Soul Wail","hits":4}}};
+const V2_ULT = {"toggles":{"compact_cutin":false,"enabled":true},"lane":{"dim_alpha":0.45,"dim_in_ms":120,"dim_out_ms":220},"cutin":{"full":{"slide_in_ms":220,"hold_ms":1050,"slide_out_ms":220,"height_px":200,"portrait_scale":1.0},"compact":{"slide_in_ms":120,"hold_ms":420,"slide_out_ms":120,"height_px":110,"portrait_scale":0.6},"banner":{"font":"italic 900 64px Impact, 'Arial Black', sans-serif","stroke":"#000","stroke_px":9,"fill":"#fff","subtitle_alpha":0.9},"portrait_source":"raw/<unit>.png (existing high-res I1 art, cropped to upper body, no new assets)"},"chain":{"default_hits":4,"hit_interval_ms":110,"final_hit_scale":1.6,"shake":{"per_hit_px":3,"final_px":9,"decay":0.82},"hit_flash":{"effect":"hit_spark","per_hit":2},"charge_ms":620},"elements":{"fire":{"sigil":"fire_sigil","charge":"fire_charge","burst":"fire_impact","color":"#ff7a2e"},"ice":{"sigil":"ice_sigil","charge":"ice_charge","burst":"ice_impact","color":"#7fd8ff"},"lightning":{"sigil":"lightning_sigil","charge":"lightning_charge","burst":"lightning_impact","color":"#ffe94a"},"poison":{"sigil":"poison_sigil","charge":"poison_charge","burst":"poison_impact","color":"#9be84a"},"dark":{"sigil":"dark_sigil","charge":"dark_charge","burst":"dark_impact","color":"#a45cff"},"heal":{"sigil":"heal_sigil","charge":null,"burst":"heal","color":"#7dffa0","target":"ally"},"shield":{"sigil":"shield_sigil","charge":null,"burst":"shield_start","color":"#7fb4ff","target":"ally"}},"units":{"_default":{"element":"fire","skill":"Brave Burst","hits":4},"alchemist":{"element":"poison","skill":"Toxic Flask","hits":4},"archer":{"element":"lightning","skill":"Arrow Storm","hits":5},"assassin":{"element":"dark","skill":"Shadow Fang","hits":5},"bandit":{"element":"dark","skill":"Cutpurse Rush","hits":4},"barbarian":{"element":"fire","skill":"Berserk Roar","hits":4},"bard":{"element":"heal","skill":"Anthem of Heroes","hits":3},"berserker":{"element":"fire","skill":"Bloodrage","hits":5},"cleric":{"element":"heal","skill":"Sunlit Mend","hits":3},"crossbowman":{"element":"lightning","skill":"Ballista Barrage","hits":5},"cryomancer":{"element":"ice","skill":"Glacial Burst","hits":4},"deathknight":{"element":"dark","skill":"Final Execution","hits":4},"duelist":{"element":"lightning","skill":"Lightning Riposte","hits":6},"dwarf_warrior":{"element":"fire","skill":"Forge Hammer","hits":3},"elementalist":{"element":"fire","skill":"Elemental Fury","hits":5},"engineer":{"element":"lightning","skill":"Tesla Surge","hits":5},"frost_assassin":{"element":"ice","skill":"Frostbite Rush","hits":6},"gladiator":{"element":"fire","skill":"Arena Roar","hits":4},"hunter":{"element":"poison","skill":"Venom Volley","hits":5},"lancer":{"element":"lightning","skill":"Skyfall Lance","hits":3},"medic":{"element":"heal","skill":"Field Hospital","hits":3},"monk":{"element":"fire","skill":"Hundred Fists","hits":7},"necromancer":{"element":"dark","skill":"Bone Harvest","hits":4},"ninja":{"element":"dark","skill":"Shadow Storm","hits":6},"paladin":{"element":"heal","skill":"Hammer of Dawn","hits":3},"pirate":{"element":"fire","skill":"Broadside","hits":4},"priest":{"element":"heal","skill":"Divine Judgment","hits":3},"pyromancer":{"element":"fire","skill":"Inferno","hits":5},"ranger":{"element":"poison","skill":"Thornstorm","hits":5},"rogue":{"element":"poison","skill":"Venom Blades","hits":6},"sage":{"element":"heal","skill":"Sage Light","hits":3},"samurai":{"element":"ice","skill":"Moonlit Iaido","hits":4},"shaman":{"element":"poison","skill":"Spirit Bloom","hits":4},"spearman":{"element":"shield","skill":"Phalanx","hits":3},"stormcaller":{"element":"lightning","skill":"Tempest","hits":6},"summoner":{"element":"dark","skill":"Summon Legion","hits":4},"templar":{"element":"shield","skill":"Holy Bulwark","hits":3},"viking":{"element":"lightning","skill":"Thor's Wrath","hits":4},"warlock":{"element":"dark","skill":"Hellgate","hits":4},"witch":{"element":"poison","skill":"Hex Brew","hits":4},"streamer_jester":{"element":"dark","skill":"Grand Finale","hits":6},"jester":{"element":"dark","skill":"Grand Finale","hits":6},"knight":{"element":"shield","skill":"Lion Guard","hits":3},"mage":{"element":"fire","skill":"Arcane Blaze","hits":5},"druid":{"element":"poison","skill":"Wild Bloom","hits":4},"bat":{"element":"dark","skill":"Screech","hits":3},"bear":{"element":"fire","skill":"Maul Frenzy","hits":3},"beetle":{"element":"poison","skill":"Carapace Slam","hits":3},"boar":{"element":"fire","skill":"Gore Rush","hits":3},"chort":{"element":"fire","skill":"Hellfire Hex","hits":4},"crab":{"element":"ice","skill":"Pincer Storm","hits":3},"crocodile":{"element":"poison","skill":"Death Roll","hits":3},"cyclops":{"element":"fire","skill":"Boulder Toss","hits":3},"dire_wolf":{"element":"ice","skill":"Winter Howl","hits":4},"drake":{"element":"fire","skill":"Drake Breath","hits":4},"eyebeast":{"element":"dark","skill":"Gaze of Ruin","hits":3},"fire_golem":{"element":"fire","skill":"Magma Slam","hits":3},"flamesprite":{"element":"fire","skill":"Flare","hits":3},"gargoyle":{"element":"dark","skill":"Stone Dive","hits":3},"ghost":{"element":"dark","skill":"Wail","hits":3},"ghoul":{"element":"poison","skill":"Rot Feast","hits":3},"gnoll":{"element":"fire","skill":"Hyena Frenzy","hits":3},"goblin":{"element":"poison","skill":"Sneak Stab","hits":3},"goblin_shaman":{"element":"poison","skill":"Hex Totem","hits":3},"golem":{"element":"shield","skill":"Stonewall","hits":3},"harpy":{"element":"lightning","skill":"Gale Talons","hits":3},"harpy_warrior":{"element":"lightning","skill":"Storm Talons","hits":4},"ice_golem":{"element":"ice","skill":"Permafrost","hits":3},"iceelem":{"element":"ice","skill":"Blizzard","hits":4},"imp":{"element":"fire","skill":"Imp Fire","hits":3},"imp_flyer":{"element":"fire","skill":"Dive Flame","hits":3},"iron_golem":{"element":"shield","skill":"Iron Bulwark","hits":3},"jelly":{"element":"poison","skill":"Acid Splash","hits":3},"kobold":{"element":"fire","skill":"Pit Trap","hits":3},"lion":{"element":"fire","skill":"Pride Roar","hits":3},"lizardman":{"element":"poison","skill":"Venom Spit","hits":3},"masked_orc":{"element":"dark","skill":"Dark Rite","hits":3},"mimic":{"element":"dark","skill":"Greedy Bite","hits":3},"mummy":{"element":"dark","skill":"Curse Wrap","hits":3},"mushroom":{"element":"poison","skill":"Spore Burst","hits":3},"ooze":{"element":"poison","skill":"Corrosion","hits":3},"orc_warrior":{"element":"fire","skill":"Waaagh","hits":3},"panther":{"element":"dark","skill":"Night Pounce","hits":4},"phoenix":{"element":"fire","skill":"Rebirth Flame","hits":5},"pumpkin":{"element":"fire","skill":"Harvest Fire","hits":3},"rat":{"element":"poison","skill":"Plague Bite","hits":3},"rock_elemental":{"element":"fire","skill":"Rockfall","hits":3},"scarecrow":{"element":"dark","skill":"Dread Field","hits":3},"scorpion":{"element":"poison","skill":"Sting Barrage","hits":3},"serpent":{"element":"poison","skill":"Venom Coil","hits":3},"shade":{"element":"dark","skill":"Umbral Ruin","hits":4},"skeleton":{"element":"dark","skill":"Bone Rattle","hits":3},"skeleton_mage":{"element":"dark","skill":"Grave Bolt","hits":4},"slime":{"element":"poison","skill":"Slime Wave","hits":3},"spider":{"element":"poison","skill":"Web Barrage","hits":3},"swampy":{"element":"poison","skill":"Bog Surge","hits":3},"toad":{"element":"poison","skill":"Croak","hits":3},"treant":{"element":"poison","skill":"Root Crush","hits":3},"troll":{"element":"fire","skill":"Regrowth Smash","hits":3},"vampire":{"element":"dark","skill":"Blood Moon","hits":4},"wasp":{"element":"poison","skill":"Swarm","hits":3},"werewolf":{"element":"dark","skill":"Full Moon","hits":4},"wisp":{"element":"lightning","skill":"Wisp Storm","hits":4},"wolf":{"element":"ice","skill":"Pack Howl","hits":3},"worm":{"element":"poison","skill":"Burrow Quake","hits":3},"wyvern":{"element":"poison","skill":"Wyvern Dive","hits":4},"zombie":{"element":"poison","skill":"Plague Moan","hits":3},"bandit_boss":{"element":"dark","skill":"Bandit King","hits":4},"bigzombie":{"element":"poison","skill":"Rotting Slam","hits":4},"dragon":{"element":"fire","skill":"Dragon Inferno","hits":6},"demon":{"element":"fire","skill":"Hellburst","hits":6},"demonking":{"element":"fire","skill":"Apocalypse","hits":8},"hydra":{"element":"poison","skill":"Venom Geyser","hits":6},"lich":{"element":"dark","skill":"Soul Ruin","hits":6},"minotaur":{"element":"fire","skill":"Stampede","hits":5},"ogre":{"element":"fire","skill":"Ground Pound","hits":5},"wraith":{"element":"dark","skill":"Soul Wail","hits":4}}};
 /*V2_ULT_END*/
 /*V2_ATK_BEGIN*/
 const V2_ATK = {"alchemist":["throw","lob",30.3,24.9],"archer":["bow","volley",21.0,45.3],"assassin":["stab","throw",65.0,46.6],"bandit":["stab","throw",43.0,44.9],"mob_bandit":["stab","throw",43.0,44.9],"mob_bandit_boss":["slam","claw",46.8,72.4],"barbarian":["chop","throw",48.3,55.1],"bard":["heal","cast",46.7,24.1],"mob_bat":["bite","claw",49.6,27.0],"mob_bear":["slam","claw",43.8,32.6],"mob_beetle":["slam","claw",53.2,51.0],"berserker":["chop","throw",43.1,52.4],"boss_bigzombie":["slam","claw",43.8,64.6],"mob_boar":["bite","claw",52.0,18.0],"mob_chort":["chop","throw",48.6,26.5],"cleric":["heal","cast",44.3,75.1],"mob_crab":["bite","claw",66.8,31.1],"mob_crocodile":["bite","claw",63.7,27.8],"crossbowman":["crossbow","crossbow",51.0,76.0],"cryomancer":["cast","cast",46.8,31.5],"mob_cyclops":["slam","claw",61.9,0.0],"deathknight":["chop","cast",40.3,29.6],"boss_deathknight":["chop","cast",50.1,36.9],"boss_demon":["chop","breath",67.4,8.9],"boss_demonking":["chop","breath",106.0,38.4],"mob_dire_wolf":["bite","claw",57.4,18.3],"boss_dragon":["breath","claw",108.2,19.7],"mob_drake":["breath","claw",98.2,39.3],"duelist":["thrust","stab",44.2,53.8],"dwarf_warrior":["chop","throw",45.2,68.8],"elementalist":["cast","cast",28.2,48.6],"engineer":["gun","lob",38.0,55.9],"mob_eyebeast":["cast","claw",72.6,44.6],"mob_fire_golem":["slam","claw",46.8,56.9],"mob_flamesprite":["cast","claw",82.9,53.3],"frost_assassin":["thrust","throw",22.3,57.9],"mob_gargoyle":["slam","claw",70.9,58.2],"mob_ghost":["cast","claw",63.0,28.1],"mob_ghoul":["slam","claw",55.0,15.7],"gladiator":["chop","throw",50.2,53.8],"mob_gnoll":["chop","throw",56.4,9.4],"mob_goblin":["chop","throw",56.9,32.7],"mob_goblin_shaman":["cast","claw",46.1,64.2],"mob_golem":["slam","claw",46.3,62.3],"mob_harpy":["claw","throw",71.5,50.6],"mob_harpy_warrior":["chop","throw",53.0,69.5],"hunter":["gun","volley",44.8,60.2],"boss_hydra":["bite","claw",79.4,43.9],"mob_ice_golem":["slam","claw",61.3,34.3],"mob_iceelem":["cast","claw",75.3,41.7],"mob_imp":["claw","cast",80.4,35.1],"mob_imp_flyer":["claw","cast",59.9,40.2],"mob_iron_golem":["slam","claw",35.5,55.7],"mob_jelly":["spit","slam",41.6,34.3],"mob_kobold":["thrust","throw",61.5,33.6],"lancer":["thrust","throw",27.4,31.8],"boss_lich":["cast","claw",62.2,17.5],"mob_lion":["bite","claw",45.9,24.3],"mob_lizardman":["chop","throw",49.7,19.9],"mob_masked_orc":["chop","throw",40.4,49.3],"medic":["heal","throw",29.6,56.0],"mob_mimic":["cast","claw",33.2,38.7],"boss_minotaur":["slam","claw",71.8,32.5],"monk":["fist","cast",37.0,51.6],"mob_mummy":["slam","claw",34.7,29.8],"mob_mushroom":["spit","slam",53.1,21.5],"necromancer":["cast","cast",73.1,32.3],"ninja":["stab","throw",53.5,34.6],"boss_ogre":["slam","claw",54.7,66.1],"mob_ooze":["spit","slam",61.8,40.1],"mob_orc_warrior":["chop","throw",56.1,32.7],"paladin":["chop","cast",45.0,49.0],"mob_panther":["bite","claw",41.7,53.6],"mob_phoenix":["cast","claw",68.3,20.8],"pirate":["chop","gun",42.8,76.8],"priest":["heal","cast",42.2,28.6],"mob_pumpkin":["spit","slam",56.3,20.8],"pyromancer":["cast","cast",37.3,65.6],"ranger":["bow","volley",39.4,38.5],"mob_rat":["bite","claw",43.4,11.2],"mob_rock_elemental":["slam","claw",49.4,49.4],"rogue":["stab","throw",46.1,52.9],"sage":["heal","cast",31.1,54.4],"samurai":["chop","throw",34.0,33.2],"mob_scarecrow":["claw","slam",43.9,70.6],"mob_scorpion":["bite","claw",51.4,36.1],"mob_serpent":["bite","claw",71.1,55.4],"mob_shade":["cast","claw",47.7,40.0],"shaman":["heal","cast",50.5,63.8],"mob_skelet":["chop","throw",68.8,14.2],"mob_skeleton_mage":["cast","claw",47.8,65.9],"mob_slime":["spit","slam",63.6,36.1],"spearman":["thrust","throw",38.4,74.5],"mob_spider":["bite","claw",49.7,39.5],"stormcaller":["cast","cast",61.1,26.0],"jester":["cast","throw",27.4,30.9],"summoner":["cast","cast",45.9,43.6],"mob_swampy":["spit","slam",35.9,32.0],"templar":["chop","cast",43.9,67.5],"mob_toad":["spit","slam",40.2,25.3],"mob_treant":["slam","claw",44.7,58.5],"mob_troll":["slam","claw",55.2,36.8],"mob_vampire":["bite","claw",69.0,23.5],"viking":["chop","throw",42.9,58.4],"warlock":["cast","cast",41.8,63.7],"mob_wasp":["bite","claw",56.2,33.2],"mob_werewolf":["bite","claw",39.9,51.5],"mob_wisp":["cast","claw",59.1,47.3],"witch":["cast","cast",46.4,64.5],"mob_wolf":["bite","claw",46.7,26.2],"mob_worm":["bite","claw",53.9,23.2],"mob_wyvern":["bite","claw",54.4,42.4],"mob_zombie":["slam","claw",49.0,66.8]};
@@ -4059,7 +4074,8 @@ function v2Portrait(name){
 }
 /* returns true when the banner/cut-in is being shown (the plain floating
    name is then skipped) */
-function v2UltShow(e, u, foe){
+function v2UltShow(e, u, foe, delay){
+  delay = delay || 0;
   if (!V2_ON || V2Q.off || !V2_ULT.toggles.enabled) return false;
   const C = V2_ULT, info = v2UltInfo(e), el = C.elements[info.el] || C.elements.fire, col = el.color;
   /* sigil under the caster, charge at the hand */
@@ -4085,7 +4101,7 @@ function v2UltShow(e, u, foe){
             .sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x));
   const targets = pool.length ? pool : (foe ? [foe] : []);
   for (let i = 0; i < hits && targets.length; i++){
-    later(.3 + i*ch.hit_interval_ms/1000, ()=>{
+    later(delay + .3 + i*ch.hit_interval_ms/1000, ()=>{
       const t = targets[i % targets.length], last = i === hits-1;
       if (!t || !t.alive && el.target !== "ally") return;
       if (el.target === "ally") v2fx(el.burst, t.x, t.y, {sc:.85});
@@ -4115,37 +4131,79 @@ function drawV2Cutin(c){
   const q = V2CUT.cur; if (!q) return;
   if (V.t > q.end){ V2CUT.cur = null; return; }
   const p = v2CutP(q); if (p <= 0) return;
-  const M = q.m, H = M.height_px, y = q.y, W = 1920, left = q.side === 1;
+  const M = q.m, H = M.height_px, y = q.y, W = 1920, left = q.side === 1, dir = left ? 1 : -1;
+  const tt = V.t - q.t0, col = q.col, B = V2_ULT.cutin.banner, big = q.compact ? .6 : 1;
+  const ex = left ? 0 : W;                          // the edge the band grows from
+  const reach = W * (.30 + .66*p), sk = H * .32;    // band length and the slant of its leading edge
   c.save();
-  /* band */
-  const g = c.createLinearGradient(left?0:W, 0, left?W:0, 0);
-  g.addColorStop(0, "rgba(0,0,0,.88)"); g.addColorStop(.6, "rgba(0,0,0,.6)"); g.addColorStop(1, "rgba(0,0,0,0)");
-  c.globalAlpha = Math.min(1, p*1.6); c.fillStyle = g; c.fillRect(0, y, W, H);
-  c.fillStyle = q.col; c.shadowColor = q.col; c.shadowBlur = 14;
-  c.fillRect(0, y-2, W*.72*p, 3); c.fillRect(0, y+H-1, W*.72*p, 3);
-  c.shadowBlur = 0;
-  /* portrait */
-  const por = q.portrait; let pw = 0;
-  if (por && por.ready){
-    const ph = H*M.portrait_scale*1.12, w = ph*por.img.width/por.img.height; pw = w;
-    const off = (1-p)*(w+80), x0 = left ? 36-off : W-36-w+off;
-    c.save(); c.globalAlpha = Math.min(1, p*2);
-    c.shadowColor = q.col; c.shadowBlur = 18; c.imageSmoothingEnabled = true;
-    if (left) c.drawImage(por.img, x0, y+H-ph, w, ph);
-    else { c.translate(x0+w, y+H-ph); c.scale(-1,1); c.drawImage(por.img, 0, 0, w, ph); }
-    c.restore();
+  /* slanted band, clipped so every inner layer follows its shape */
+  const band = ()=>{ c.beginPath();
+    if (left){ c.moveTo(0,y); c.lineTo(reach,y); c.lineTo(reach-sk,y+H); c.lineTo(0,y+H); }
+    else     { c.moveTo(W,y); c.lineTo(W-reach,y); c.lineTo(W-reach+sk,y+H); c.lineTo(W,y+H); }
+    c.closePath(); };
+  band();
+  const g = c.createLinearGradient(ex, 0, left ? reach : W-reach, 0);
+  g.addColorStop(0, "rgba(6,8,14,.97)"); g.addColorStop(.45, hexA(col,.30)); g.addColorStop(.62, "rgba(8,10,18,.86)"); g.addColorStop(1, hexA(col,.0));
+  c.globalAlpha = Math.min(1, p*1.8); c.fillStyle = g; c.fill();
+  c.save(); band(); c.clip();
+  /* speed streaks rushing toward the edge */
+  c.globalAlpha = .22*p; c.fillStyle = "#fff";
+  for (let i=0;i<16;i++){
+    const sy = y + ((i*53.7) % H), len = 120 + (i*37 % 220), sp = 1400 + (i*91 % 900);
+    const sx = ((tt*sp + i*211) % (W+len)) ;
+    const xx = left ? W - sx : sx;
+    c.fillRect(xx, sy, len*dir*-1, 2 + (i%3));
   }
-  /* skill banner */
-  const B = V2_ULT.cutin.banner, big = q.compact ? .62 : 1;
-  c.globalAlpha = Math.min(1, p*2);
-  c.textAlign = left ? "left" : "right"; c.textBaseline = "middle";
-  const tx = left ? 36+pw+28+(1-p)*120 : W-36-pw-28-(1-p)*120;
-  c.font = B.font.replace(/\d+px/, Math.round(26*big*1.5)+"px");
-  c.lineJoin = "round"; c.lineWidth = B.stroke_px; c.strokeStyle = B.stroke;
-  c.strokeText(String(q.skill).toUpperCase(), tx, y+H*.45); c.fillStyle = B.fill; c.fillText(String(q.skill).toUpperCase(), tx, y+H*.45);
-  c.globalAlpha = Math.min(1, p*2)*B.subtitle_alpha; c.fillStyle = q.col;
-  c.font = '700 '+Math.round(18*big+4)+'px "Silkscreen",monospace';
-  c.fillText(q.who, tx, y+H*.45+Math.round(34*big+6));
+  /* one bright sheen that sweeps across as the banner lands */
+  const sw = Math.min(1, tt/.5); if (sw < 1){
+    const sx = (left ? sw : 1-sw) * W, sg = c.createLinearGradient(sx-90,0,sx+90,0);
+    sg.addColorStop(0,"rgba(255,255,255,0)"); sg.addColorStop(.5,"rgba(255,255,255,.35)"); sg.addColorStop(1,"rgba(255,255,255,0)");
+    c.globalAlpha = 1; c.fillStyle = sg; c.fillRect(sx-90, y, 180, H);
+  }
+  c.restore();
+  /* glowing rails top and bottom */
+  c.globalAlpha = Math.min(1, p*2); c.strokeStyle = col; c.lineWidth = 4; c.shadowColor = col; c.shadowBlur = 18;
+  c.beginPath(); if (left){ c.moveTo(0,y); c.lineTo(reach,y); } else { c.moveTo(W,y); c.lineTo(W-reach,y); } c.stroke();
+  c.beginPath(); if (left){ c.moveTo(0,y+H); c.lineTo(reach-sk,y+H); } else { c.moveTo(W,y+H); c.lineTo(W-reach+sk,y+H); } c.stroke();
+  c.shadowBlur = 0;
+  /* portrait: big, bursting out of the top of the band, with a ray fan behind it */
+  const por = q.portrait; let pw = 0, ph = 0, x0 = 0;
+  if (por && por.ready){
+    ph = H*1.5*M.portrait_scale; pw = ph*por.img.width/por.img.height;
+    const off = (1-p)*(pw+120); x0 = left ? 24-off : W-24-pw+off;
+    const cx = x0 + pw/2, cy = y + H*.55;
+    c.save(); c.beginPath(); c.rect(0, y-ph*.45, W, H + ph*.45); c.clip();        // rays stay inside the band's footprint
+    c.globalAlpha = Math.min(1,p*1.6)*.5; c.translate(cx, cy); c.rotate(tt*.5);
+    c.fillStyle = col; for (let i=0;i<14;i++){ c.rotate(Math.PI*2/14); c.beginPath(); c.moveTo(0,0); c.lineTo(H*1.9,-26); c.lineTo(H*1.9,26); c.closePath(); c.fill(); }
+    c.restore();
+    c.save(); c.beginPath(); c.rect(0, y-ph*.45, W, H + ph*.45 + 2); c.clip();    // may rise above the band, never below it
+    c.globalAlpha = Math.min(1, p*2); c.shadowColor = col; c.shadowBlur = 26; c.imageSmoothingEnabled = true;
+    const pop = 1 + .10*Math.max(0, 1 - tt/.22);
+    c.translate(cx, y+H); c.scale(pop*(left?1:-1), pop); c.translate(-pw/2, -ph);
+    c.drawImage(por.img, 0, 0, pw, ph); c.restore();
+  }
+  /* text block */
+  const tx = left ? 24+pw+34+(1-p)*160 : W-24-pw-34-(1-p)*160;
+  c.textAlign = left ? "left" : "right"; c.textBaseline = "alphabetic";
+  const name = String(q.skill).toUpperCase(), fs = Math.round(64*big);
+  try { c.letterSpacing = Math.round(3*big)+"px"; } catch(_){}
+  c.save(); c.translate(tx, y+H*.56); c.transform(1,0,-.2*dir,1,0,0);            // italic lean toward the action
+  const pop2 = 1 + .16*Math.max(0, 1 - tt/.18); c.scale(pop2, pop2);
+  c.font = B.font.replace(/\d+px/, fs+"px"); c.lineJoin = "round";
+  c.globalAlpha = Math.min(1, p*2.2);
+  c.lineWidth = B.stroke_px*big; c.strokeStyle = "#000"; c.shadowColor = col; c.shadowBlur = 22; c.strokeText(name, 0, 0);
+  const tw = c.measureText(name).width, tg = c.createLinearGradient(0,-fs,0,6);
+  tg.addColorStop(0,"#ffffff"); tg.addColorStop(.55,"#fff3d6"); tg.addColorStop(1,col);
+  c.shadowBlur = 0; c.fillStyle = tg; c.fillText(name, 0, 0);
+  /* underline slash + hero name */
+  c.fillStyle = col; c.globalAlpha = Math.min(1,p*2)*.95;
+  c.fillRect(left?0:-tw, 14*big, tw*Math.min(1,tt/.35), 5*big);
+  c.restore();
+  try { c.letterSpacing = "0px"; } catch(_){}
+  c.globalAlpha = Math.min(1, p*2); c.font = '700 '+Math.round(24*big)+'px "Silkscreen",monospace';
+  const sub = (q.who ? q.who+"  \u2022  " : "") + "ULTIMATE", sy2 = y+H*.56+Math.round(48*big);
+  c.lineJoin = "round"; c.lineWidth = 6*big; c.strokeStyle = "#000"; c.strokeText(sub, tx, sy2);
+  c.fillStyle = "#ffffff"; c.fillText(sub, tx, sy2);
   c.restore();
 }
 /* warm the cache in the background: heroes and bosses first, a unit every 1.2s, starting after 6s */
@@ -5559,6 +5617,27 @@ function drawFx(c){
       case "sigcast":   drawSigCast(c,f,k); break;
       case "ultflash":
         c.globalAlpha = Math.max(0,(1-k))*0.16; c.fillStyle=f.col; c.fillRect(0,0,1920,1080); break;
+      case "ucharge":{     // energy rushing INTO the caster: converging rays + a swelling glow
+        const r = Math.max(8, f.r0*(1-k)+14), n = 10, ph0 = f.age*2.4;
+        c.globalAlpha = Math.min(1, k*1.6)*.9; c.strokeStyle = f.col; c.lineWidth = 3; c.lineCap = "round";
+        for (let i=0;i<n;i++){ const a = ph0 + i*6.283/n, r1 = r, r2 = r + 46*(1-k)+10;
+          c.beginPath(); c.moveTo(f.x+Math.cos(a)*r2, f.y+Math.sin(a)*r2*.7); c.lineTo(f.x+Math.cos(a)*r1, f.y+Math.sin(a)*r1*.7); c.stroke(); }
+        const gg = c.createRadialGradient(f.x,f.y,0,f.x,f.y,20+60*k); gg.addColorStop(0,"#ffffff"); gg.addColorStop(.4,f.col); gg.addColorStop(1,"rgba(0,0,0,0)");
+        c.globalAlpha = .35+.55*k; c.fillStyle = gg; c.beginPath(); c.arc(f.x,f.y,20+60*k,0,6.283); c.fill(); break; }
+      case "ulthit":{      // the strike itself: a hard white pop, then two shockwaves
+        if (k < .25){ c.globalAlpha = (1-k/.25)*.5; c.fillStyle = "#ffffff"; c.fillRect(0,0,1920,1080); }
+        for (let w=0; w<2; w++){ const kk = Math.max(0, k - w*.12); if (kk<=0) continue;
+          c.globalAlpha = (1-kk)*.9; c.strokeStyle = w ? f.col : "#ffffff"; c.lineWidth = (w?10:6)*(1-kk)+1;
+          c.beginPath(); c.ellipse(f.x, f.y, 30+f.r1*kk, (30+f.r1*kk)*.34, 0, 0, 6.283); c.stroke(); }
+        break; }
+      case "ulembers":{    // the linger: embers drifting up and fading, so the impact does not just vanish
+        const n = f.n||18;
+        for (let i=0;i<n;i++){ const s = Math.sin(i*91.7)*43758.5453, r1 = s-Math.floor(s), s2 = Math.sin(i*12.9)*14375.8, r2 = s2-Math.floor(s2);
+          const life = .55 + r2*.45, kk = Math.min(1, k/life); if (kk>=1) continue;
+          const xx = f.x + (r1-.5)*f.w + Math.sin(f.age*3+i)*10, yy = f.y - kk*(60+r2*120);
+          c.globalAlpha = (1-kk)*.95; c.fillStyle = i%3 ? f.col : "#fff2d0";
+          const sz = 5 + (i%3)*2; c.shadowColor = f.col; c.shadowBlur = 10; c.fillRect(xx-sz/2, yy-sz/2, sz, sz); }
+        break; }
       case "ulttext":
         c.globalAlpha = Math.min(1,(1-k)*2.4);
         c.font='700 20px "Silkscreen",monospace'; c.textAlign="center";

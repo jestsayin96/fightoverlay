@@ -11,23 +11,23 @@
  },
  "cutin": {
   "full": {
-   "slide_in_ms": 160,
-   "hold_ms": 520,
-   "slide_out_ms": 140,
-   "height_px": 150,
+   "slide_in_ms": 220,
+   "hold_ms": 1050,
+   "slide_out_ms": 220,
+   "height_px": 200,
    "portrait_scale": 1.0
   },
   "compact": {
-   "slide_in_ms": 90,
-   "hold_ms": 260,
-   "slide_out_ms": 80,
-   "height_px": 90,
+   "slide_in_ms": 120,
+   "hold_ms": 420,
+   "slide_out_ms": 120,
+   "height_px": 110,
    "portrait_scale": 0.6
   },
   "banner": {
-   "font": "bold 26px Impact, 'Arial Black', sans-serif",
+   "font": "italic 900 64px Impact, 'Arial Black', sans-serif",
    "stroke": "#000",
-   "stroke_px": 5,
+   "stroke_px": 9,
    "fill": "#fff",
    "subtitle_alpha": 0.9
   },
@@ -45,7 +45,8 @@
   "hit_flash": {
    "effect": "hit_spark",
    "per_hit": 2
-  }
+  },
+  "charge_ms": 620
  },
  "elements": {
   "fire": {
