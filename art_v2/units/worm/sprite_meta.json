@@ -1,0 +1,373 @@
+{
+ "cell": [
+  220,
+  180
+ ],
+ "anchor": [
+  90,
+  170
+ ],
+ "holds": {
+  "idle": [
+   220,
+   220,
+   220,
+   220
+  ],
+  "walk": [
+   110,
+   110,
+   110,
+   110,
+   110,
+   110
+  ],
+  "attack": [
+   110,
+   260,
+   60,
+   45,
+   120,
+   150,
+   150
+  ],
+  "death": [
+   140,
+   160,
+   180,
+   600
+  ]
+ },
+ "clip_report": {
+  "idle_0": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    28,
+    39,
+    154,
+    171
+   ],
+   "clipped": false
+  },
+  "idle_1": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    27,
+    38,
+    154,
+    170
+   ],
+   "clipped": false
+  },
+  "idle_2": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    28,
+    36,
+    153,
+    168
+   ],
+   "clipped": false
+  },
+  "idle_3": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    27,
+    38,
+    154,
+    170
+   ],
+   "clipped": false
+  },
+  "walk_0": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    28,
+    39,
+    154,
+    171
+   ],
+   "clipped": false
+  },
+  "walk_1": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    34,
+    35,
+    149,
+    167
+   ],
+   "clipped": false
+  },
+  "walk_2": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    34,
+    35,
+    149,
+    167
+   ],
+   "clipped": false
+  },
+  "walk_3": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    28,
+    39,
+    153,
+    171
+   ],
+   "clipped": false
+  },
+  "walk_4": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    21,
+    34,
+    157,
+    169
+   ],
+   "clipped": false
+  },
+  "walk_5": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    21,
+    34,
+    157,
+    169
+   ],
+   "clipped": false
+  },
+  "attack_0": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    22,
+    38,
+    147,
+    172
+   ],
+   "clipped": false
+  },
+  "attack_1": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    18,
+    39,
+    139,
+    176
+   ],
+   "clipped": false
+  },
+  "attack_2": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    25,
+    37,
+    157,
+    168
+   ],
+   "clipped": false
+  },
+  "attack_3": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    45,
+    41,
+    192,
+    171
+   ],
+   "clipped": false
+  },
+  "attack_4": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    64,
+    44,
+    215,
+    175
+   ],
+   "clipped": false
+  },
+  "attack_5": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    58,
+    43,
+    199,
+    173
+   ],
+   "clipped": false
+  },
+  "attack_6": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    36,
+    41,
+    166,
+    171
+   ],
+   "clipped": false
+  },
+  "death_0": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    25,
+    39,
+    151,
+    171
+   ],
+   "clipped": false
+  },
+  "death_1": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    30,
+    35,
+    171,
+    171
+   ],
+   "clipped": false
+  },
+  "death_2": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    43,
+    67,
+    201,
+    171
+   ],
+   "clipped": false
+  },
+  "death_3": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    65,
+    87,
+    197,
+    171
+   ],
+   "clipped": false
+  }
+ },
+ "unit": "worm",
+ "role": "monster",
+ "family": "beast",
+ "archetype": "auto_beast",
+ "size_class": "L",
+ "final_scale": 0.1388,
+ "rescaled": true,
+ "status": "pass",
+ "warnings": [],
+ "frames": {
+  "idle": 4,
+  "walk": 6,
+  "attack": 7,
+  "death": 4
+ }
+}
