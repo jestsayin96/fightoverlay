@@ -131,14 +131,14 @@
    "family": "hum"
   },
   "demon": {
-   "idle_h_px": 147,
-   "scale": 0.6667,
+   "idle_h_px": 133,
+   "scale": 0.7368,
    "role": "monster",
    "family": "hum"
   },
   "demonking": {
-   "idle_h_px": 162,
-   "scale": 0.6049,
+   "idle_h_px": 129,
+   "scale": 0.7597,
    "role": "monster",
    "family": "hum"
   },
@@ -161,8 +161,8 @@
    "family": "beast"
   },
   "druid": {
-   "idle_h_px": 126,
-   "scale": 0.7778,
+   "idle_h_px": 125,
+   "scale": 0.784,
    "role": "hero",
    "family": "hum"
   },
@@ -269,8 +269,8 @@
    "family": "flyer"
   },
   "harpy_warrior": {
-   "idle_h_px": 135,
-   "scale": 0.7259,
+   "idle_h_px": 124,
+   "scale": 0.7903,
    "role": "monster",
    "family": "hum"
   },
@@ -341,8 +341,8 @@
    "family": "hum"
   },
   "lich": {
-   "idle_h_px": 129,
-   "scale": 0.7597,
+   "idle_h_px": 148,
+   "scale": 0.6622,
    "role": "monster",
    "family": "hum"
   },
@@ -467,8 +467,8 @@
    "family": "blob"
   },
   "pyromancer": {
-   "idle_h_px": 129,
-   "scale": 0.7597,
+   "idle_h_px": 142,
+   "scale": 0.6901,
    "role": "hero",
    "family": "hum"
   },
@@ -677,8 +677,8 @@
    "family": "beast"
   },
   "wraith": {
-   "idle_h_px": 129,
-   "scale": 0.7597,
+   "idle_h_px": 128,
+   "scale": 0.7656,
    "role": "monster",
    "family": "hum"
   },

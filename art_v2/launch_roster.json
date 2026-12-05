@@ -21,6 +21,8 @@
   "cryomancer",
   "cyclops",
   "deathknight",
+  "demon",
+  "demonking",
   "dire_wolf",
   "dragon",
   "drake",
@@ -41,6 +43,7 @@
   "goblin_shaman",
   "golem",
   "harpy",
+  "harpy_warrior",
   "hunter",
   "hydra",
   "ice_golem",
@@ -52,6 +55,7 @@
   "jester",
   "kobold",
   "lancer",
+  "lich",
   "lion",
   "lizardman",
   "masked_orc",
@@ -72,6 +76,7 @@
   "pirate",
   "priest",
   "pumpkin",
+  "pyromancer",
   "ranger",
   "rat",
   "rock_elemental",
@@ -109,13 +114,8 @@
   "zombie"
  ],
  "follow_up": {
-  "druid": "baked yellow ground fragment in art",
-  "lich": "baked backdrop + floating skull in art",
-  "wraith": "huge baked ring + cropped art",
-  "demonking": "cropped art",
-  "pyromancer": "cropped art",
-  "harpy_warrior": "floating fragments",
-  "demon": "translucent wing rectangles",
+  "druid": "baked green ground blob at feet in art",
+  "wraith": "oversized hood, cropped art, hard to read",
   "skeleton_blue_mage": "staff crystal splits during attack (art touches edge)"
  }
 }
