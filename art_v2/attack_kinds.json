@@ -41,8 +41,7 @@
    "k": [
     "chop",
     "throw"
-   ],
-   "smeared": true
+   ]
   },
   "cleric": {
    "k": [
@@ -72,15 +71,13 @@
    "k": [
     "thrust",
     "stab"
-   ],
-   "smeared": true
+   ]
   },
   "dwarf_warrior": {
    "k": [
     "chop",
     "throw"
-   ],
-   "smeared": true
+   ]
   },
   "elementalist": {
    "k": [
@@ -112,8 +109,7 @@
    "k": [
     "chop",
     "throw"
-   ],
-   "smeared": true
+   ]
   },
   "hunter": {
    "k": [
@@ -151,8 +147,7 @@
    "k": [
     "fist",
     "cast"
-   ],
-   "smeared": true
+   ]
   },
   "necromancer": {
    "k": [
@@ -170,15 +165,13 @@
    "k": [
     "chop",
     "cast"
-   ],
-   "smeared": true
+   ]
   },
   "pirate": {
    "k": [
     "chop",
     "gun"
-   ],
-   "smeared": true
+   ]
   },
   "priest": {
    "k": [
@@ -202,8 +195,7 @@
    "k": [
     "stab",
     "throw"
-   ],
-   "smeared": true
+   ]
   },
   "sage": {
    "k": [
@@ -219,8 +211,7 @@
    "k": [
     "chop",
     "throw"
-   ],
-   "smeared": true
+   ]
   },
   "shaman": {
    "k": [
@@ -232,8 +223,7 @@
    "k": [
     "thrust",
     "throw"
-   ],
-   "smeared": true
+   ]
   },
   "stormcaller": {
    "k": [
@@ -257,15 +247,13 @@
    "k": [
     "chop",
     "cast"
-   ],
-   "smeared": true
+   ]
   },
   "viking": {
    "k": [
     "chop",
     "throw"
-   ],
-   "smeared": true
+   ]
   },
   "warlock": {
    "k": [

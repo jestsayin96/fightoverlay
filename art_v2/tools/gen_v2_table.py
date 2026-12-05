@@ -75,7 +75,7 @@ for k, row in out.items():
     n = row[0]; ent = AK.get(n)
     if ent is None: continue
     kinds = ent['k']; flip = row[8]; scl = row[1]
-    mz = ent.get('muzzle') or measure_muzzle(n, kinds[0], flip, 1 if ent.get('smeared') else ent.get('frame'))
+    mz = ent.get('muzzle') or measure_muzzle(n, kinds[0], flip, ent.get('frame'))
     atk[k] = [kinds[0], kinds[1], round(mz[0]*scl, 1) if mz else None, round(mz[1]*scl, 1) if mz else None]
 sections.append(('V2_ATK', 'const V2_ATK = ' + json.dumps(atk, separators=(',', ':')) + ';'))
 new = idx
