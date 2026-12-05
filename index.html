@@ -376,7 +376,7 @@ const T = {
   optMul:     1,       // setup option: monster strength
   heroPow: 1, heroTough: 1, speed: 1, autoBoss: 0, monNames: 2, sfxVol: 1,
   eliteEvery: 3,       // setup option: every Nth monster is an elite (0 = none)
-  ultOn:      true, burstRate: 1,
+  ultOn:      true, burstRate: 0.04,   // was 1: gauge fills 25x slower (ultimates were firing every second)
   dmgNums:    true, shakeOn: true,
   ultMul:     11,      // ultimate damage base = hero attack x this
   heroHold:   860,     // with nothing to fight, heroes hold this line
@@ -4658,7 +4658,7 @@ function plate(c,e,top,fs,s, drawX, label){
     c.fillStyle = e.side===1 ? (e.hp/e.maxHp>.35?"#2de6c8":"#ff4d6d") : "#ff4d6d";
     c.fillRect(x-w/2, top+4, w*clamp(e.hp/e.maxHp,0,1), h);
   }
-  if (T.ultOn && e.side===1 && !e.isBoss && (e.burst||0) >= 15){
+  if (T.ultOn && e.side===1 && !e.isBoss && (e.burst||0) >= 3){
     const w=40*Math.min(s,1.6);
     c.fillStyle="rgba(0,0,0,.6)"; c.fillRect(x-w/2-1, top+10, w+2, 4);
     c.fillStyle = e.burst>=100 ? "#fff2a8" : "#ffc233";
@@ -7244,8 +7244,8 @@ const OPTLIST = [
     ch:[["0.7","Fragile"],["1","Normal (default)"],["1.5","Sturdy"],["2","Tanky"]], set:v=>{ T.heroTough = +v; }},
   {tab:"heroes", k:"down", label:"KNOCKDOWN TIME", hint:"How long a fallen hero stays down", def:"4.5",
     ch:[["2","Quick"],["4.5","Normal (default)"],["9","Long"],["15","Very long"]], set:v=>{ T.downTime = +v; }},
-  {tab:"heroes", k:"ult", label:"ULTIMATES", hint:"How fast the burst gauge fills", def:"1",
-    ch:[["0","Off"],["0.6","Slow"],["1","Normal (default)"],["1.8","Fast"]], set:v=>{ T.ultOn = +v > 0; T.burstRate = +v || 1; }},
+  {tab:"heroes", k:"ult", label:"ULTIMATES", hint:"How fast the burst gauge fills", def:"0.04",
+    ch:[["0","Off"],["0.025","Very slow (40x)"],["0.04","Slow (25x, default)"],["0.1","Medium (10x)"],["1","Old speed"]], set:v=>{ T.ultOn = +v > 0; T.burstRate = +v || 1; }},
   {tab:"heroes", k:"home", label:"SILENT HEROES LEAVE", hint:"After no chat for this long", def:"1800",
     ch:[["600","10 minutes"],["1800","30 minutes (default)"],["7200","2 hours"],["999999999","Never"]], set:v=>{ T.idleFor = +v; }},
   {tab:"heroes", k:"levels", label:"VIEWER LEVELS", hint:"Lv tag on name plates", def:"1",
