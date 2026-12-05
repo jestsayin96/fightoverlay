@@ -1,0 +1,373 @@
+{
+ "cell": [
+  220,
+  180
+ ],
+ "anchor": [
+  90,
+  170
+ ],
+ "holds": {
+  "idle": [
+   220,
+   220,
+   220,
+   220
+  ],
+  "walk": [
+   110,
+   110,
+   110,
+   110,
+   110,
+   110
+  ],
+  "attack": [
+   110,
+   260,
+   60,
+   45,
+   120,
+   150,
+   150
+  ],
+  "death": [
+   140,
+   160,
+   180,
+   600
+  ]
+ },
+ "clip_report": {
+  "idle_0": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    25,
+    39,
+    156,
+    171
+   ],
+   "clipped": false
+  },
+  "idle_1": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    28,
+    32,
+    161,
+    169
+   ],
+   "clipped": false
+  },
+  "idle_2": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    30,
+    28,
+    164,
+    167
+   ],
+   "clipped": false
+  },
+  "idle_3": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    27,
+    33,
+    160,
+    169
+   ],
+   "clipped": false
+  },
+  "walk_0": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    25,
+    36,
+    156,
+    168
+   ],
+   "clipped": false
+  },
+  "walk_1": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    30,
+    26,
+    164,
+    165
+   ],
+   "clipped": false
+  },
+  "walk_2": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    30,
+    26,
+    164,
+    165
+   ],
+   "clipped": false
+  },
+  "walk_3": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    25,
+    36,
+    156,
+    168
+   ],
+   "clipped": false
+  },
+  "walk_4": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    18,
+    39,
+    166,
+    171
+   ],
+   "clipped": false
+  },
+  "walk_5": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    18,
+    39,
+    166,
+    171
+   ],
+   "clipped": false
+  },
+  "attack_0": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    13,
+    35,
+    154,
+    169
+   ],
+   "clipped": false
+  },
+  "attack_1": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    5,
+    33,
+    152,
+    167
+   ],
+   "clipped": false
+  },
+  "attack_2": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    27,
+    32,
+    159,
+    167
+   ],
+   "clipped": false
+  },
+  "attack_3": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    58,
+    39,
+    191,
+    171
+   ],
+   "clipped": false
+  },
+  "attack_4": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    76,
+    40,
+    213,
+    173
+   ],
+   "clipped": false
+  },
+  "attack_5": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    71,
+    41,
+    197,
+    171
+   ],
+   "clipped": false
+  },
+  "attack_6": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    37,
+    39,
+    168,
+    171
+   ],
+   "clipped": false
+  },
+  "death_0": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    27,
+    36,
+    159,
+    171
+   ],
+   "clipped": false
+  },
+  "death_1": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    19,
+    47,
+    176,
+    172
+   ],
+   "clipped": false
+  },
+  "death_2": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    42,
+    64,
+    180,
+    171
+   ],
+   "clipped": false
+  },
+  "death_3": {
+   "edge_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bbox": [
+    48,
+    88,
+    181,
+    171
+   ],
+   "clipped": false
+  }
+ },
+ "unit": "phoenix",
+ "role": "monster",
+ "family": "flyer",
+ "archetype": "auto_flyer",
+ "size_class": "L",
+ "final_scale": 0.1371,
+ "rescaled": true,
+ "status": "pass",
+ "warnings": [],
+ "frames": {
+  "idle": 4,
+  "walk": 6,
+  "attack": 7,
+  "death": 4
+ }
+}
