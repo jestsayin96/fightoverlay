@@ -1,0 +1,35 @@
+<!doctype html><meta charset=utf-8><title>Ultimate system preview</title>
+<style>body{margin:0;background:#161a22;color:#ddd;font:14px sans-serif}#bar{padding:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}canvas{display:block;margin:0 auto;background:#2a3040;image-rendering:auto}</style>
+<div id=bar>Unit <select id=u></select> Element <select id=e></select> Hits <input id=h type=number value=4 min=1 max=8 style=width:50px>
+<label><input type=checkbox id=c> compact cut-in</label> <button id=go>Fire Ultimate</button> <span id=m></span></div>
+<canvas id=cv width=960 height=270></canvas>
+<script>
+const cv=document.getElementById('cv'),x=cv.getContext('2d');let CFG,SC,FXM;const img={};
+const L=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+async function init(){CFG=await (await fetch('ultimate_config.json')).json();SC=await (await fetch('../overlay_scale.json')).json();FXM=(await (await fetch('../vfx/fx_meta.json')).json()).effects;
+ const us=Object.keys(SC.units);us.forEach(n=>u.add(new Option(n,n)));Object.keys(CFG.elements).forEach(n=>e.add(new Option(n,n)));
+ for(const k in FXM)img[k]=await L('../vfx/'+FXM[k].file);img.hit=img.hit_spark;go.onclick=run;run()}
+async function unitImgs(n){if(!img['i_'+n]){img['i_'+n]=await L(`../units/${n}/idle.png`);img['p_'+n]=await L(`portraits/${n}.png`)}}
+function frame(k,t,loop){const m=FXM[k],h=m.holds_ms,tot=h.reduce((a,b)=>a+b,0);let tt=loop?t%tot:Math.min(t,tot-1),f=0;for(;f<h.length-1&&tt>=h[f];f++)tt-=h[f];return f}
+function fx(k,dx,dy,t,sc=1,loop=false,a=1){const m=FXM[k],im=img[k];if(!im)return;const f=frame(k,t,loop);x.globalAlpha=a;
+ x.drawImage(im,f*m.frame_w,0,m.frame_w,m.frame_h,dx-m.anchor.x*sc,dy-m.anchor.y*sc,m.frame_w*sc,m.frame_h*sc);x.globalAlpha=1}
+let busy=0;async function run(){if(busy)return;busy=1;const n=u.value,el=CFG.elements[e.value],hits=+h.value,cmp=c.checked,ci=CFG.cutin[cmp?'compact':'full'];
+ await unitImgs(n);const S=SC.units[n].scale*SC.render_scale,gx=300,gy=230,skill=(CFG.units[n]||CFG.units._default).skill;
+ const tIn=ci.slide_in_ms,tHold=tIn+ci.hold_ms,tOut=tHold+ci.slide_out_ms,ch=CFG.chain,t0=tOut,tEnd=t0+hits*ch.hit_interval_ms+700;const st=performance.now();
+ (function tick(){const t=performance.now()-st;x.clearRect(0,0,960,270);let sx=0,sy=0;
+  if(t>t0){const hh=Math.min(hits,Math.floor((t-t0)/ch.hit_interval_ms)+1);const last=t-t0-(hits-1)*ch.hit_interval_ms;const amp=last>0?ch.shake.final_px*Math.pow(ch.shake.decay,last/16):ch.shake.per_hit_px;sx=(Math.random()-.5)*amp*2;sy=(Math.random()-.5)*amp*2}
+  x.save();x.translate(sx,sy);
+  if(el.sigil&&img[el.sigil]&&t>tHold-200)fx(el.sigil,gx+260,gy,t,S*1.1,true);
+  const im=img['i_'+n];if(im){const fh=im.height,fw=220;const fr=Math.floor(t/220)%(im.width/fw);x.drawImage(im,fr*fw,0,fw,fh,gx-90*S,gy-170*S,fw*S,fh*S)}
+  if(el.charge&&img[el.charge]&&t>tIn&&t<t0+200)fx(el.charge,gx+40*S,gy-70*S,t-tIn,S*1.2);
+  if(t>t0){for(let i=0;i<hits;i++){const ti=t-t0-i*ch.hit_interval_ms;if(ti<0)continue;for(let j=0;j<ch.hit_flash.per_hit;j++)fx('hit_spark',gx+260+(i*37%60-30)+j*22,gy-60-(i*23%40)+j*10,ti,1.1);
+    fx(el.burst,gx+260,gy-60,ti,i==hits-1?ch.final_hit_scale*1.3:.9)}}
+  x.restore();
+  // dim overlay (lane) + cut-in
+  const d=CFG.lane.dim_alpha;let da=t<tIn?d*t/CFG.lane.dim_in_ms:t<tOut?d:Math.max(0,d*(1-(t-tOut)/CFG.lane.dim_out_ms));x.fillStyle=`rgba(0,0,0,${Math.min(d,da)})`;x.fillRect(0,0,960,270);
+  if(t<tOut){const p=t<tIn?t/tIn:t>tHold?1-(t-tHold)/ci.slide_out_ms:1,ex=1-Math.pow(1-p,3),H=ci.height_px,y=20;x.save();x.beginPath();x.rect(0,y,960,H);x.clip();
+   x.fillStyle='rgba(10,12,20,.8)';x.fillRect(0,y,960,H);const pi=img['p_'+n];if(pi){const ph=H*ci.portrait_scale*1.2,pw=pi.width*ph/pi.height;x.drawImage(pi,(960-pw)*0.7+(1-ex)*-400,y,pw,ph)}
+   x.font=CFG.cutin.banner.font;x.lineWidth=CFG.cutin.banner.stroke_px;x.strokeStyle=CFG.cutin.banner.stroke;x.fillStyle=el.color;const tx=60-(1-ex)*600;x.strokeText(skill,tx,y+H-20);x.fillText(skill,tx,y+H-20);x.restore()}
+  if(t<tEnd)requestAnimationFrame(tick);else busy=0})()}
+init();
+</script>

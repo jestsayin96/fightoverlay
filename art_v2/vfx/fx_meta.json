@@ -1,0 +1,3983 @@
+{
+ "schema": 1,
+ "format": "horizontal strip, straight-alpha RGBA PNG, facing right",
+ "effects": {
+  "fire_charge": {
+   "file": "fire_charge.png",
+   "frame_w": 128,
+   "frame_h": 128,
+   "frames": 8,
+   "holds_ms": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    140
+   ],
+   "loop": false,
+   "anchor": {
+    "x": 64,
+    "y": 64,
+    "kind": "center"
+   },
+   "follow": "caster_hand (staff tip / weapon hand)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Ember spiral gathers into an orb; hold last frame until launch.",
+   "clip_report": {
+    "fire_charge_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      59,
+      59,
+      68,
+      68
+     ],
+     "clipped": false
+    },
+    "fire_charge_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      33,
+      16,
+      100,
+      111
+     ],
+     "clipped": false
+    },
+    "fire_charge_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      36,
+      20,
+      110,
+      105
+     ],
+     "clipped": false
+    },
+    "fire_charge_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      18,
+      43,
+      99,
+      101
+     ],
+     "clipped": false
+    },
+    "fire_charge_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      15,
+      28,
+      105,
+      103
+     ],
+     "clipped": false
+    },
+    "fire_charge_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      38,
+      37,
+      85,
+      86
+     ],
+     "clipped": false
+    },
+    "fire_charge_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      40,
+      40,
+      87,
+      87
+     ],
+     "clipped": false
+    },
+    "fire_charge_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      37,
+      37,
+      90,
+      90
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "fire_projectile": {
+   "file": "fire_projectile.png",
+   "frame_w": 128,
+   "frame_h": 96,
+   "frames": 6,
+   "holds_ms": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "loop": true,
+   "anchor": {
+    "x": 84,
+    "y": 48,
+    "kind": "center"
+   },
+   "follow": "projectile (translate in code; faces right, mirror for left)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Anchor = fireball core; trail extends left.",
+   "clip_report": {
+    "fire_projectile_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      15,
+      19,
+      102,
+      69
+     ],
+     "clipped": false
+    },
+    "fire_projectile_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      17,
+      103,
+      67
+     ],
+     "clipped": false
+    },
+    "fire_projectile_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      15,
+      102,
+      71
+     ],
+     "clipped": false
+    },
+    "fire_projectile_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      14,
+      102,
+      69
+     ],
+     "clipped": false
+    },
+    "fire_projectile_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      23,
+      103,
+      70
+     ],
+     "clipped": false
+    },
+    "fire_projectile_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      21,
+      102,
+      68
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "fire_impact": {
+   "file": "fire_impact.png",
+   "frame_w": 192,
+   "frame_h": 192,
+   "frames": 10,
+   "holds_ms": [
+    45,
+    45,
+    50,
+    55,
+    60,
+    65,
+    70,
+    80,
+    90,
+    100
+   ],
+   "loop": false,
+   "anchor": {
+    "x": 96,
+    "y": 96,
+    "kind": "center"
+   },
+   "follow": "target_center",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "One-shot explosion at target chest height.",
+   "clip_report": {
+    "fire_impact_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      69,
+      69,
+      123,
+      123
+     ],
+     "clipped": false
+    },
+    "fire_impact_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      58,
+      64,
+      136,
+      127
+     ],
+     "clipped": false
+    },
+    "fire_impact_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      41,
+      49,
+      153,
+      132
+     ],
+     "clipped": false
+    },
+    "fire_impact_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      29,
+      37,
+      164,
+      138
+     ],
+     "clipped": false
+    },
+    "fire_impact_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      23,
+      29,
+      170,
+      142
+     ],
+     "clipped": false
+    },
+    "fire_impact_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      22,
+      24,
+      171,
+      145
+     ],
+     "clipped": false
+    },
+    "fire_impact_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      21,
+      23,
+      170,
+      148
+     ],
+     "clipped": false
+    },
+    "fire_impact_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      30,
+      25,
+      164,
+      153
+     ],
+     "clipped": false
+    },
+    "fire_impact_8": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      27,
+      33,
+      164,
+      154
+     ],
+     "clipped": false
+    },
+    "fire_impact_9": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": null,
+     "clipped": false
+    }
+   }
+  },
+  "heal": {
+   "file": "heal.png",
+   "frame_w": 220,
+   "frame_h": 180,
+   "frames": 14,
+   "holds_ms": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": false,
+   "anchor": {
+    "x": 90,
+    "y": 170,
+    "kind": "foot"
+   },
+   "follow": "target_foot (same cell/anchor as unit strips: overlay 1:1)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Ground rings + light pillar + rising motes/plus signs.",
+   "clip_report": {
+    "heal_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": null,
+     "clipped": false
+    },
+    "heal_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      50,
+      82,
+      130,
+      171
+     ],
+     "clipped": false
+    },
+    "heal_2": {
+     "edge_alpha": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "bbox": [
+      40,
+      66,
+      140,
+      172
+     ],
+     "clipped": false
+    },
+    "heal_3": {
+     "edge_alpha": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "bbox": [
+      35,
+      60,
+      144,
+      173
+     ],
+     "clipped": false
+    },
+    "heal_4": {
+     "edge_alpha": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "bbox": [
+      31,
+      57,
+      148,
+      173
+     ],
+     "clipped": false
+    },
+    "heal_5": {
+     "edge_alpha": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "bbox": [
+      26,
+      56,
+      154,
+      174
+     ],
+     "clipped": false
+    },
+    "heal_6": {
+     "edge_alpha": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "bbox": [
+      21,
+      56,
+      158,
+      174
+     ],
+     "clipped": false
+    },
+    "heal_7": {
+     "edge_alpha": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "bbox": [
+      18,
+      38,
+      162,
+      174
+     ],
+     "clipped": false
+    },
+    "heal_8": {
+     "edge_alpha": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "bbox": [
+      23,
+      53,
+      156,
+      174
+     ],
+     "clipped": false
+    },
+    "heal_9": {
+     "edge_alpha": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "bbox": [
+      20,
+      59,
+      159,
+      174
+     ],
+     "clipped": false
+    },
+    "heal_10": {
+     "edge_alpha": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "bbox": [
+      36,
+      60,
+      143,
+      173
+     ],
+     "clipped": false
+    },
+    "heal_11": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      44,
+      57,
+      137,
+      172
+     ],
+     "clipped": false
+    },
+    "heal_12": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      44,
+      51,
+      128,
+      168
+     ],
+     "clipped": false
+    },
+    "heal_13": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": null,
+     "clipped": false
+    }
+   }
+  },
+  "shield_start": {
+   "file": "shield_start.png",
+   "frame_w": 220,
+   "frame_h": 180,
+   "frames": 6,
+   "holds_ms": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "loop": false,
+   "anchor": {
+    "x": 90,
+    "y": 170,
+    "kind": "foot"
+   },
+   "follow": "target_foot (1:1 with unit cells)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Dome pops in; follow with shield_loop.",
+   "clip_report": {
+    "shield_start_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      55,
+      63,
+      125,
+      165
+     ],
+     "clipped": false
+    },
+    "shield_start_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      32,
+      40,
+      148,
+      165
+     ],
+     "clipped": false
+    },
+    "shield_start_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      25,
+      162,
+      170
+     ],
+     "clipped": false
+    },
+    "shield_start_3": {
+     "edge_alpha": [
+      0,
+      6,
+      0,
+      0
+     ],
+     "bbox": [
+      10,
+      18,
+      169,
+      177
+     ],
+     "clipped": false
+    },
+    "shield_start_4": {
+     "edge_alpha": [
+      0,
+      24,
+      0,
+      0
+     ],
+     "bbox": [
+      7,
+      15,
+      172,
+      179
+     ],
+     "clipped": false
+    },
+    "shield_start_5": {
+     "edge_alpha": [
+      0,
+      9,
+      0,
+      0
+     ],
+     "bbox": [
+      9,
+      17,
+      170,
+      178
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "shield_loop": {
+   "file": "shield_loop.png",
+   "frame_w": 220,
+   "frame_h": 180,
+   "frames": 8,
+   "holds_ms": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "loop": true,
+   "anchor": {
+    "x": 90,
+    "y": 170,
+    "kind": "foot"
+   },
+   "follow": "target_foot (1:1 with unit cells)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Looping bubble with energy mesh sweep. Interior alpha <=0.37 so unit stays readable.",
+   "clip_report": {
+    "shield_loop_0": {
+     "edge_alpha": [
+      0,
+      8,
+      0,
+      0
+     ],
+     "bbox": [
+      10,
+      18,
+      170,
+      178
+     ],
+     "clipped": false
+    },
+    "shield_loop_1": {
+     "edge_alpha": [
+      0,
+      9,
+      0,
+      0
+     ],
+     "bbox": [
+      9,
+      17,
+      170,
+      178
+     ],
+     "clipped": false
+    },
+    "shield_loop_2": {
+     "edge_alpha": [
+      0,
+      9,
+      0,
+      0
+     ],
+     "bbox": [
+      9,
+      17,
+      170,
+      178
+     ],
+     "clipped": false
+    },
+    "shield_loop_3": {
+     "edge_alpha": [
+      0,
+      9,
+      0,
+      0
+     ],
+     "bbox": [
+      9,
+      17,
+      170,
+      178
+     ],
+     "clipped": false
+    },
+    "shield_loop_4": {
+     "edge_alpha": [
+      0,
+      8,
+      0,
+      0
+     ],
+     "bbox": [
+      10,
+      18,
+      170,
+      178
+     ],
+     "clipped": false
+    },
+    "shield_loop_5": {
+     "edge_alpha": [
+      0,
+      7,
+      0,
+      0
+     ],
+     "bbox": [
+      10,
+      18,
+      169,
+      177
+     ],
+     "clipped": false
+    },
+    "shield_loop_6": {
+     "edge_alpha": [
+      0,
+      7,
+      0,
+      0
+     ],
+     "bbox": [
+      10,
+      18,
+      169,
+      177
+     ],
+     "clipped": false
+    },
+    "shield_loop_7": {
+     "edge_alpha": [
+      0,
+      7,
+      0,
+      0
+     ],
+     "bbox": [
+      10,
+      18,
+      169,
+      177
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "shield_break": {
+   "file": "shield_break.png",
+   "frame_w": 220,
+   "frame_h": 180,
+   "frames": 7,
+   "holds_ms": [
+    55,
+    55,
+    60,
+    65,
+    70,
+    80,
+    90
+   ],
+   "loop": false,
+   "anchor": {
+    "x": 90,
+    "y": 170,
+    "kind": "foot"
+   },
+   "follow": "target_foot (1:1 with unit cells)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Cracks + shards, dome fades.",
+   "clip_report": {
+    "shield_break_0": {
+     "edge_alpha": [
+      0,
+      8,
+      0,
+      0
+     ],
+     "bbox": [
+      10,
+      18,
+      170,
+      178
+     ],
+     "clipped": false
+    },
+    "shield_break_1": {
+     "edge_alpha": [
+      0,
+      9,
+      0,
+      0
+     ],
+     "bbox": [
+      9,
+      17,
+      170,
+      178
+     ],
+     "clipped": false
+    },
+    "shield_break_2": {
+     "edge_alpha": [
+      0,
+      8,
+      0,
+      0
+     ],
+     "bbox": [
+      10,
+      18,
+      169,
+      177
+     ],
+     "clipped": false
+    },
+    "shield_break_3": {
+     "edge_alpha": [
+      0,
+      3,
+      0,
+      0
+     ],
+     "bbox": [
+      10,
+      20,
+      176,
+      174
+     ],
+     "clipped": false
+    },
+    "shield_break_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      7,
+      20,
+      182,
+      169
+     ],
+     "clipped": false
+    },
+    "shield_break_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      4,
+      29,
+      183,
+      170
+     ],
+     "clipped": false
+    },
+    "shield_break_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      9,
+      36,
+      188,
+      170
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "ice_charge": {
+   "file": "ice_charge.png",
+   "frame_w": 128,
+   "frame_h": 128,
+   "frames": 8,
+   "holds_ms": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    140
+   ],
+   "loop": false,
+   "anchor": {
+    "x": 64,
+    "y": 64,
+    "kind": "center"
+   },
+   "follow": "caster_hand (staff tip / weapon hand)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "ice energy gathers into an orb; hold last frame until launch.",
+   "clip_report": {
+    "ice_charge_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      59,
+      59,
+      68,
+      68
+     ],
+     "clipped": false
+    },
+    "ice_charge_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      32,
+      24,
+      101,
+      99
+     ],
+     "clipped": false
+    },
+    "ice_charge_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      35,
+      18,
+      98,
+      107
+     ],
+     "clipped": false
+    },
+    "ice_charge_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      26,
+      40,
+      100,
+      104
+     ],
+     "clipped": false
+    },
+    "ice_charge_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      14,
+      26,
+      105,
+      106
+     ],
+     "clipped": false
+    },
+    "ice_charge_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      37,
+      34,
+      85,
+      89
+     ],
+     "clipped": false
+    },
+    "ice_charge_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      40,
+      40,
+      87,
+      87
+     ],
+     "clipped": false
+    },
+    "ice_charge_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      37,
+      37,
+      90,
+      90
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "ice_projectile": {
+   "file": "ice_projectile.png",
+   "frame_w": 128,
+   "frame_h": 96,
+   "frames": 6,
+   "holds_ms": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "loop": true,
+   "anchor": {
+    "x": 84,
+    "y": 48,
+    "kind": "center"
+   },
+   "follow": "projectile (translate in code; faces right, mirror for left)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Anchor = projectile core; trail extends left.",
+   "clip_report": {
+    "ice_projectile_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      25,
+      106,
+      66
+     ],
+     "clipped": false
+    },
+    "ice_projectile_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      18,
+      23,
+      106,
+      66
+     ],
+     "clipped": false
+    },
+    "ice_projectile_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      15,
+      21,
+      106,
+      65
+     ],
+     "clipped": false
+    },
+    "ice_projectile_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      20,
+      106,
+      66
+     ],
+     "clipped": false
+    },
+    "ice_projectile_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      27,
+      106,
+      68
+     ],
+     "clipped": false
+    },
+    "ice_projectile_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      27,
+      106,
+      67
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "ice_impact": {
+   "file": "ice_impact.png",
+   "frame_w": 192,
+   "frame_h": 192,
+   "frames": 10,
+   "holds_ms": [
+    45,
+    45,
+    50,
+    55,
+    60,
+    65,
+    70,
+    80,
+    90,
+    100
+   ],
+   "loop": false,
+   "anchor": {
+    "x": 96,
+    "y": 96,
+    "kind": "center"
+   },
+   "follow": "target_center",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "One-shot ice burst at target chest height; scale up 1.5-2x in code for ultimates.",
+   "clip_report": {
+    "ice_impact_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      69,
+      69,
+      123,
+      123
+     ],
+     "clipped": false
+    },
+    "ice_impact_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      57,
+      63,
+      138,
+      127
+     ],
+     "clipped": false
+    },
+    "ice_impact_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      39,
+      48,
+      155,
+      132
+     ],
+     "clipped": false
+    },
+    "ice_impact_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      27,
+      37,
+      166,
+      138
+     ],
+     "clipped": false
+    },
+    "ice_impact_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      22,
+      29,
+      171,
+      142
+     ],
+     "clipped": false
+    },
+    "ice_impact_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      20,
+      24,
+      172,
+      145
+     ],
+     "clipped": false
+    },
+    "ice_impact_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      19,
+      23,
+      170,
+      148
+     ],
+     "clipped": false
+    },
+    "ice_impact_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      30,
+      23,
+      164,
+      153
+     ],
+     "clipped": false
+    },
+    "ice_impact_8": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      27,
+      31,
+      164,
+      154
+     ],
+     "clipped": false
+    },
+    "ice_impact_9": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": null,
+     "clipped": false
+    }
+   }
+  },
+  "ice_sigil": {
+   "file": "ice_sigil.png",
+   "frame_w": 220,
+   "frame_h": 180,
+   "frames": 8,
+   "holds_ms": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "loop": true,
+   "anchor": {
+    "x": 90,
+    "y": 170,
+    "kind": "foot"
+   },
+   "follow": "caster_foot or target_foot (1:1 with unit cells)",
+   "layer": "back",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Looping ice ground sigil; draw BEHIND the unit.",
+   "clip_report": {
+    "ice_sigil_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      113,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "ice_sigil_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      110,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "ice_sigil_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      114,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "ice_sigil_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      109,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "ice_sigil_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      118,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "ice_sigil_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      111,
+      162,
+      177
+     ],
+     "clipped": false
+    },
+    "ice_sigil_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      109,
+      162,
+      177
+     ],
+     "clipped": false
+    },
+    "ice_sigil_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      114,
+      162,
+      177
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "lightning_charge": {
+   "file": "lightning_charge.png",
+   "frame_w": 128,
+   "frame_h": 128,
+   "frames": 8,
+   "holds_ms": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    140
+   ],
+   "loop": false,
+   "anchor": {
+    "x": 64,
+    "y": 64,
+    "kind": "center"
+   },
+   "follow": "caster_hand (staff tip / weapon hand)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "lightning energy gathers into an orb; hold last frame until launch.",
+   "clip_report": {
+    "lightning_charge_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      43,
+      46,
+      72,
+      74
+     ],
+     "clipped": false
+    },
+    "lightning_charge_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      33,
+      16,
+      100,
+      111
+     ],
+     "clipped": false
+    },
+    "lightning_charge_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      36,
+      21,
+      110,
+      105
+     ],
+     "clipped": false
+    },
+    "lightning_charge_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      18,
+      41,
+      99,
+      101
+     ],
+     "clipped": false
+    },
+    "lightning_charge_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      15,
+      28,
+      105,
+      103
+     ],
+     "clipped": false
+    },
+    "lightning_charge_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      37,
+      37,
+      98,
+      91
+     ],
+     "clipped": false
+    },
+    "lightning_charge_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      24,
+      28,
+      97,
+      110
+     ],
+     "clipped": false
+    },
+    "lightning_charge_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      33,
+      31,
+      106,
+      97
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "lightning_projectile": {
+   "file": "lightning_projectile.png",
+   "frame_w": 128,
+   "frame_h": 96,
+   "frames": 6,
+   "holds_ms": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "loop": true,
+   "anchor": {
+    "x": 84,
+    "y": 48,
+    "kind": "center"
+   },
+   "follow": "projectile (translate in code; faces right, mirror for left)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Anchor = projectile core; trail extends left.",
+   "clip_report": {
+    "lightning_projectile_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      23,
+      102,
+      66
+     ],
+     "clipped": false
+    },
+    "lightning_projectile_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      18,
+      21,
+      102,
+      66
+     ],
+     "clipped": false
+    },
+    "lightning_projectile_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      20,
+      101,
+      67
+     ],
+     "clipped": false
+    },
+    "lightning_projectile_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      19,
+      102,
+      66
+     ],
+     "clipped": false
+    },
+    "lightning_projectile_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      26,
+      102,
+      68
+     ],
+     "clipped": false
+    },
+    "lightning_projectile_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      24,
+      101,
+      68
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "lightning_impact": {
+   "file": "lightning_impact.png",
+   "frame_w": 192,
+   "frame_h": 192,
+   "frames": 10,
+   "holds_ms": [
+    45,
+    45,
+    50,
+    55,
+    60,
+    65,
+    70,
+    80,
+    90,
+    100
+   ],
+   "loop": false,
+   "anchor": {
+    "x": 96,
+    "y": 96,
+    "kind": "center"
+   },
+   "follow": "target_center",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "One-shot lightning burst at target chest height; scale up 1.5-2x in code for ultimates.",
+   "clip_report": {
+    "lightning_impact_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      69,
+      69,
+      123,
+      123
+     ],
+     "clipped": false
+    },
+    "lightning_impact_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      45,
+      62,
+      140,
+      134
+     ],
+     "clipped": false
+    },
+    "lightning_impact_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      34,
+      49,
+      162,
+      158
+     ],
+     "clipped": false
+    },
+    "lightning_impact_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      29,
+      37,
+      164,
+      145
+     ],
+     "clipped": false
+    },
+    "lightning_impact_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      23,
+      29,
+      170,
+      164
+     ],
+     "clipped": false
+    },
+    "lightning_impact_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      22,
+      24,
+      171,
+      156
+     ],
+     "clipped": false
+    },
+    "lightning_impact_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      21,
+      23,
+      172,
+      148
+     ],
+     "clipped": false
+    },
+    "lightning_impact_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      30,
+      25,
+      164,
+      153
+     ],
+     "clipped": false
+    },
+    "lightning_impact_8": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      27,
+      33,
+      164,
+      154
+     ],
+     "clipped": false
+    },
+    "lightning_impact_9": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": null,
+     "clipped": false
+    }
+   }
+  },
+  "lightning_sigil": {
+   "file": "lightning_sigil.png",
+   "frame_w": 220,
+   "frame_h": 180,
+   "frames": 8,
+   "holds_ms": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "loop": true,
+   "anchor": {
+    "x": 90,
+    "y": 170,
+    "kind": "foot"
+   },
+   "follow": "caster_foot or target_foot (1:1 with unit cells)",
+   "layer": "back",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Looping lightning ground sigil; draw BEHIND the unit.",
+   "clip_report": {
+    "lightning_sigil_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      113,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "lightning_sigil_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      109,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "lightning_sigil_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      114,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "lightning_sigil_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      108,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "lightning_sigil_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      118,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "lightning_sigil_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      111,
+      162,
+      177
+     ],
+     "clipped": false
+    },
+    "lightning_sigil_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      109,
+      162,
+      177
+     ],
+     "clipped": false
+    },
+    "lightning_sigil_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      113,
+      163,
+      177
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "poison_charge": {
+   "file": "poison_charge.png",
+   "frame_w": 128,
+   "frame_h": 128,
+   "frames": 8,
+   "holds_ms": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    140
+   ],
+   "loop": false,
+   "anchor": {
+    "x": 64,
+    "y": 64,
+    "kind": "center"
+   },
+   "follow": "caster_hand (staff tip / weapon hand)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "poison energy gathers into an orb; hold last frame until launch.",
+   "clip_report": {
+    "poison_charge_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      59,
+      59,
+      68,
+      68
+     ],
+     "clipped": false
+    },
+    "poison_charge_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      32,
+      26,
+      101,
+      98
+     ],
+     "clipped": false
+    },
+    "poison_charge_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      35,
+      20,
+      99,
+      106
+     ],
+     "clipped": false
+    },
+    "poison_charge_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      26,
+      42,
+      100,
+      102
+     ],
+     "clipped": false
+    },
+    "poison_charge_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      14,
+      27,
+      106,
+      104
+     ],
+     "clipped": false
+    },
+    "poison_charge_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      37,
+      35,
+      84,
+      87
+     ],
+     "clipped": false
+    },
+    "poison_charge_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      41,
+      41,
+      86,
+      86
+     ],
+     "clipped": false
+    },
+    "poison_charge_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      38,
+      38,
+      89,
+      89
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "poison_projectile": {
+   "file": "poison_projectile.png",
+   "frame_w": 128,
+   "frame_h": 96,
+   "frames": 6,
+   "holds_ms": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "loop": true,
+   "anchor": {
+    "x": 84,
+    "y": 48,
+    "kind": "center"
+   },
+   "follow": "projectile (translate in code; faces right, mirror for left)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Anchor = projectile core; trail extends left.",
+   "clip_report": {
+    "poison_projectile_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      23,
+      101,
+      66
+     ],
+     "clipped": false
+    },
+    "poison_projectile_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      18,
+      21,
+      102,
+      66
+     ],
+     "clipped": false
+    },
+    "poison_projectile_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      20,
+      100,
+      67
+     ],
+     "clipped": false
+    },
+    "poison_projectile_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      19,
+      101,
+      65
+     ],
+     "clipped": false
+    },
+    "poison_projectile_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      26,
+      102,
+      68
+     ],
+     "clipped": false
+    },
+    "poison_projectile_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      24,
+      100,
+      68
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "poison_impact": {
+   "file": "poison_impact.png",
+   "frame_w": 192,
+   "frame_h": 192,
+   "frames": 10,
+   "holds_ms": [
+    45,
+    45,
+    50,
+    55,
+    60,
+    65,
+    70,
+    80,
+    90,
+    100
+   ],
+   "loop": false,
+   "anchor": {
+    "x": 96,
+    "y": 96,
+    "kind": "center"
+   },
+   "follow": "target_center",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "One-shot poison burst at target chest height; scale up 1.5-2x in code for ultimates.",
+   "clip_report": {
+    "poison_impact_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      69,
+      69,
+      123,
+      123
+     ],
+     "clipped": false
+    },
+    "poison_impact_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      60,
+      63,
+      134,
+      126
+     ],
+     "clipped": false
+    },
+    "poison_impact_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      42,
+      49,
+      151,
+      132
+     ],
+     "clipped": false
+    },
+    "poison_impact_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      30,
+      37,
+      163,
+      138
+     ],
+     "clipped": false
+    },
+    "poison_impact_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      24,
+      29,
+      169,
+      142
+     ],
+     "clipped": false
+    },
+    "poison_impact_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      23,
+      24,
+      170,
+      145
+     ],
+     "clipped": false
+    },
+    "poison_impact_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      21,
+      23,
+      170,
+      148
+     ],
+     "clipped": false
+    },
+    "poison_impact_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      30,
+      35,
+      164,
+      153
+     ],
+     "clipped": false
+    },
+    "poison_impact_8": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      28,
+      35,
+      164,
+      153
+     ],
+     "clipped": false
+    },
+    "poison_impact_9": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": null,
+     "clipped": false
+    }
+   }
+  },
+  "poison_sigil": {
+   "file": "poison_sigil.png",
+   "frame_w": 220,
+   "frame_h": 180,
+   "frames": 8,
+   "holds_ms": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "loop": true,
+   "anchor": {
+    "x": 90,
+    "y": 170,
+    "kind": "foot"
+   },
+   "follow": "caster_foot or target_foot (1:1 with unit cells)",
+   "layer": "back",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Looping poison ground sigil; draw BEHIND the unit.",
+   "clip_report": {
+    "poison_sigil_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      114,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "poison_sigil_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      111,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "poison_sigil_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      115,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "poison_sigil_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      111,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "poison_sigil_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      119,
+      162,
+      177
+     ],
+     "clipped": false
+    },
+    "poison_sigil_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      113,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "poison_sigil_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      111,
+      162,
+      177
+     ],
+     "clipped": false
+    },
+    "poison_sigil_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      115,
+      162,
+      177
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "dark_charge": {
+   "file": "dark_charge.png",
+   "frame_w": 128,
+   "frame_h": 128,
+   "frames": 8,
+   "holds_ms": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    140
+   ],
+   "loop": false,
+   "anchor": {
+    "x": 64,
+    "y": 64,
+    "kind": "center"
+   },
+   "follow": "caster_hand (staff tip / weapon hand)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "dark energy gathers into an orb; hold last frame until launch.",
+   "clip_report": {
+    "dark_charge_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      21,
+      28,
+      108,
+      99
+     ],
+     "clipped": false
+    },
+    "dark_charge_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      21,
+      16,
+      106,
+      110
+     ],
+     "clipped": false
+    },
+    "dark_charge_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      24,
+      21,
+      110,
+      105
+     ],
+     "clipped": false
+    },
+    "dark_charge_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      18,
+      33,
+      99,
+      101
+     ],
+     "clipped": false
+    },
+    "dark_charge_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      15,
+      28,
+      105,
+      103
+     ],
+     "clipped": false
+    },
+    "dark_charge_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      29,
+      36,
+      97,
+      87
+     ],
+     "clipped": false
+    },
+    "dark_charge_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      31,
+      37,
+      96,
+      90
+     ],
+     "clipped": false
+    },
+    "dark_charge_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      37,
+      38,
+      94,
+      89
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "dark_projectile": {
+   "file": "dark_projectile.png",
+   "frame_w": 128,
+   "frame_h": 96,
+   "frames": 6,
+   "holds_ms": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "loop": true,
+   "anchor": {
+    "x": 84,
+    "y": 48,
+    "kind": "center"
+   },
+   "follow": "projectile (translate in code; faces right, mirror for left)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Anchor = projectile core; trail extends left.",
+   "clip_report": {
+    "dark_projectile_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      23,
+      106,
+      66
+     ],
+     "clipped": false
+    },
+    "dark_projectile_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      18,
+      21,
+      102,
+      66
+     ],
+     "clipped": false
+    },
+    "dark_projectile_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      20,
+      106,
+      67
+     ],
+     "clipped": false
+    },
+    "dark_projectile_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      19,
+      101,
+      66
+     ],
+     "clipped": false
+    },
+    "dark_projectile_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      26,
+      106,
+      68
+     ],
+     "clipped": false
+    },
+    "dark_projectile_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      24,
+      100,
+      68
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "dark_impact": {
+   "file": "dark_impact.png",
+   "frame_w": 192,
+   "frame_h": 192,
+   "frames": 10,
+   "holds_ms": [
+    45,
+    45,
+    50,
+    55,
+    60,
+    65,
+    70,
+    80,
+    90,
+    100
+   ],
+   "loop": false,
+   "anchor": {
+    "x": 96,
+    "y": 96,
+    "kind": "center"
+   },
+   "follow": "target_center",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "One-shot dark burst at target chest height; scale up 1.5-2x in code for ultimates.",
+   "clip_report": {
+    "dark_impact_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      15,
+      26,
+      162,
+      159
+     ],
+     "clipped": false
+    },
+    "dark_impact_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      46,
+      52,
+      137,
+      135
+     ],
+     "clipped": false
+    },
+    "dark_impact_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      52,
+      59,
+      139,
+      132
+     ],
+     "clipped": false
+    },
+    "dark_impact_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      46,
+      54,
+      145,
+      137
+     ],
+     "clipped": false
+    },
+    "dark_impact_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      38,
+      46,
+      156,
+      142
+     ],
+     "clipped": false
+    },
+    "dark_impact_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      27,
+      35,
+      166,
+      145
+     ],
+     "clipped": false
+    },
+    "dark_impact_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      23,
+      28,
+      170,
+      148
+     ],
+     "clipped": false
+    },
+    "dark_impact_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      22,
+      24,
+      170,
+      153
+     ],
+     "clipped": false
+    },
+    "dark_impact_8": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      21,
+      23,
+      170,
+      154
+     ],
+     "clipped": false
+    },
+    "dark_impact_9": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      47,
+      25,
+      164,
+      141
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "dark_sigil": {
+   "file": "dark_sigil.png",
+   "frame_w": 220,
+   "frame_h": 180,
+   "frames": 8,
+   "holds_ms": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "loop": true,
+   "anchor": {
+    "x": 90,
+    "y": 170,
+    "kind": "foot"
+   },
+   "follow": "caster_foot or target_foot (1:1 with unit cells)",
+   "layer": "back",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Looping dark ground sigil; draw BEHIND the unit.",
+   "clip_report": {
+    "dark_sigil_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      115,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "dark_sigil_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      111,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "dark_sigil_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      116,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "dark_sigil_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      110,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "dark_sigil_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      120,
+      162,
+      177
+     ],
+     "clipped": false
+    },
+    "dark_sigil_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      113,
+      162,
+      177
+     ],
+     "clipped": false
+    },
+    "dark_sigil_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      111,
+      162,
+      177
+     ],
+     "clipped": false
+    },
+    "dark_sigil_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      115,
+      163,
+      177
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "fire_sigil": {
+   "file": "fire_sigil.png",
+   "frame_w": 220,
+   "frame_h": 180,
+   "frames": 8,
+   "holds_ms": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "loop": true,
+   "anchor": {
+    "x": 90,
+    "y": 170,
+    "kind": "foot"
+   },
+   "follow": "caster_foot or target_foot (1:1 with unit cells)",
+   "layer": "back",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Looping fire ground sigil; draw BEHIND the unit.",
+   "clip_report": {
+    "fire_sigil_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      115,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "fire_sigil_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      111,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "fire_sigil_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      116,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "fire_sigil_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      110,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "fire_sigil_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      120,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "fire_sigil_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      113,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "fire_sigil_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      111,
+      162,
+      177
+     ],
+     "clipped": false
+    },
+    "fire_sigil_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      115,
+      162,
+      177
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "heal_sigil": {
+   "file": "heal_sigil.png",
+   "frame_w": 220,
+   "frame_h": 180,
+   "frames": 8,
+   "holds_ms": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "loop": true,
+   "anchor": {
+    "x": 90,
+    "y": 170,
+    "kind": "foot"
+   },
+   "follow": "caster_foot or target_foot (1:1 with unit cells)",
+   "layer": "back",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Looping heal ground sigil; draw BEHIND the unit.",
+   "clip_report": {
+    "heal_sigil_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      115,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "heal_sigil_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      111,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "heal_sigil_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      116,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "heal_sigil_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      110,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "heal_sigil_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      120,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "heal_sigil_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      113,
+      162,
+      177
+     ],
+     "clipped": false
+    },
+    "heal_sigil_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      111,
+      162,
+      177
+     ],
+     "clipped": false
+    },
+    "heal_sigil_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      115,
+      162,
+      177
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "shield_sigil": {
+   "file": "shield_sigil.png",
+   "frame_w": 220,
+   "frame_h": 180,
+   "frames": 8,
+   "holds_ms": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "loop": true,
+   "anchor": {
+    "x": 90,
+    "y": 170,
+    "kind": "foot"
+   },
+   "follow": "caster_foot or target_foot (1:1 with unit cells)",
+   "layer": "back",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Looping shield ground sigil; draw BEHIND the unit.",
+   "clip_report": {
+    "shield_sigil_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      115,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "shield_sigil_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      111,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "shield_sigil_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      116,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "shield_sigil_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      110,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "shield_sigil_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      120,
+      163,
+      177
+     ],
+     "clipped": false
+    },
+    "shield_sigil_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      113,
+      162,
+      177
+     ],
+     "clipped": false
+    },
+    "shield_sigil_6": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      111,
+      162,
+      177
+     ],
+     "clipped": false
+    },
+    "shield_sigil_7": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      115,
+      162,
+      177
+     ],
+     "clipped": false
+    }
+   }
+  },
+  "hit_spark": {
+   "file": "hit_spark.png",
+   "frame_w": 96,
+   "frame_h": 96,
+   "frames": 6,
+   "holds_ms": [
+    40,
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "loop": false,
+   "anchor": {
+    "x": 48,
+    "y": 48,
+    "kind": "center"
+   },
+   "follow": "target_center (chain several with small random offsets for multi-hit)",
+   "layer": "front",
+   "blend": "normal (straight alpha; glow baked into alpha/colour)",
+   "notes": "Generic white-gold hit flash; tint via blend in code if desired.",
+   "clip_report": {
+    "hit_spark_0": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      17,
+      17,
+      79,
+      79
+     ],
+     "clipped": false
+    },
+    "hit_spark_1": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      26,
+      26,
+      70,
+      70
+     ],
+     "clipped": false
+    },
+    "hit_spark_2": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      22,
+      22,
+      75,
+      74
+     ],
+     "clipped": false
+    },
+    "hit_spark_3": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      19,
+      19,
+      82,
+      77
+     ],
+     "clipped": false
+    },
+    "hit_spark_4": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": [
+      16,
+      16,
+      88,
+      79
+     ],
+     "clipped": false
+    },
+    "hit_spark_5": {
+     "edge_alpha": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bbox": null,
+     "clipped": false
+    }
+   }
+  }
+ }
+}

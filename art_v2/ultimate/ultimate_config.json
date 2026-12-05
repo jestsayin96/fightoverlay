@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "toggles": {
+    "compact_cutin": false,
+    "enabled": true
+  },
+  "lane": {
+    "dim_alpha": 0.45,
+    "dim_in_ms": 120,
+    "dim_out_ms": 220
+  },
+  "cutin": {
+    "full": {
+      "slide_in_ms": 160,
+      "hold_ms": 520,
+      "slide_out_ms": 140,
+      "height_px": 150,
+      "portrait_scale": 1.0
+    },
+    "compact": {
+      "slide_in_ms": 90,
+      "hold_ms": 260,
+      "slide_out_ms": 80,
+      "height_px": 90,
+      "portrait_scale": 0.6
+    },
+    "banner": {
+      "font": "bold 26px Impact, 'Arial Black', sans-serif",
+      "stroke": "#000",
+      "stroke_px": 5,
+      "fill": "#fff",
+      "subtitle_alpha": 0.9
+    },
+    "portrait_source": "raw/<unit>.png (existing high-res I1 art, cropped to upper body, no new assets)"
+  },
+  "chain": {
+    "default_hits": 4,
+    "hit_interval_ms": 110,
+    "final_hit_scale": 1.6,
+    "shake": {
+      "per_hit_px": 3,
+      "final_px": 9,
+      "decay": 0.82
+    },
+    "hit_flash": {
+      "effect": "hit_spark",
+      "per_hit": 2
+    }
+  },
+  "elements": {
+    "fire": {
+      "sigil": "fire_sigil",
+      "charge": "fire_charge",
+      "burst": "fire_impact",
+      "color": "#ff7a2e"
+    },
+    "ice": {
+      "sigil": "ice_sigil",
+      "charge": "ice_charge",
+      "burst": "ice_impact",
+      "color": "#7fd8ff"
+    },
+    "lightning": {
+      "sigil": "lightning_sigil",
+      "charge": "lightning_charge",
+      "burst": "lightning_impact",
+      "color": "#ffe94a"
+    },
+    "poison": {
+      "sigil": "poison_sigil",
+      "charge": "poison_charge",
+      "burst": "poison_impact",
+      "color": "#9be84a"
+    },
+    "dark": {
+      "sigil": "dark_sigil",
+      "charge": "dark_charge",
+      "burst": "dark_impact",
+      "color": "#a45cff"
+    },
+    "heal": {
+      "sigil": "heal_sigil",
+      "charge": null,
+      "burst": "heal",
+      "color": "#7dffa0",
+      "target": "ally"
+    },
+    "shield": {
+      "sigil": "shield_sigil",
+      "charge": null,
+      "burst": "shield_start",
+      "color": "#7fb4ff",
+      "target": "ally"
+    }
+  },
+  "units": {
+    "_default": {
+      "element": "fire",
+      "skill": "Brave Burst",
+      "hits": 4
+    }
+  },
+  "notes": "Add per-unit entries under units: {\"knight\": {\"element\":\"lightning\",\"skill\":\"Thunder Edge\",\"hits\":5}}. Effect names must match fx_meta.json."
+}

@@ -1,0 +1,698 @@
+{
+ "version": 1,
+ "target_height_px": 98,
+ "render_scale": 1.0,
+ "note": "on-screen px = cell px * units[n].scale * render_scale. Change render_scale (e.g. 1.2) to enlarge everything, or edit one unit scale.",
+ "units": {
+  "alchemist": {
+   "idle_h_px": 110,
+   "scale": 0.8909,
+   "role": "hero",
+   "family": "hum"
+  },
+  "archer": {
+   "idle_h_px": 145,
+   "scale": 0.6759,
+   "role": "hero",
+   "family": "hum"
+  },
+  "assassin": {
+   "idle_h_px": 101,
+   "scale": 0.9703,
+   "role": "hero",
+   "family": "hum"
+  },
+  "bandit": {
+   "idle_h_px": 107,
+   "scale": 0.9159,
+   "role": "hero",
+   "family": "hum"
+  },
+  "bandit_boss": {
+   "idle_h_px": 134,
+   "scale": 0.7313,
+   "role": "monster",
+   "family": "hum"
+  },
+  "barbarian": {
+   "idle_h_px": 144,
+   "scale": 0.6806,
+   "role": "hero",
+   "family": "hum"
+  },
+  "bard": {
+   "idle_h_px": 126,
+   "scale": 0.7778,
+   "role": "hero",
+   "family": "hum"
+  },
+  "bat": {
+   "idle_h_px": 96,
+   "scale": 1.0208,
+   "role": "monster",
+   "family": "flyer"
+  },
+  "bear": {
+   "idle_h_px": 131,
+   "scale": 0.7481,
+   "role": "monster",
+   "family": "beast"
+  },
+  "beetle": {
+   "idle_h_px": 125,
+   "scale": 0.784,
+   "role": "monster",
+   "family": "beast"
+  },
+  "berserker": {
+   "idle_h_px": 159,
+   "scale": 0.6164,
+   "role": "hero",
+   "family": "hum"
+  },
+  "bigzombie": {
+   "idle_h_px": 159,
+   "scale": 0.6164,
+   "role": "monster",
+   "family": "hum"
+  },
+  "boar": {
+   "idle_h_px": 105,
+   "scale": 0.9333,
+   "role": "monster",
+   "family": "beast"
+  },
+  "chort": {
+   "idle_h_px": 133,
+   "scale": 0.7368,
+   "role": "monster",
+   "family": "hum"
+  },
+  "cleric": {
+   "idle_h_px": 124,
+   "scale": 0.7903,
+   "role": "hero",
+   "family": "hum"
+  },
+  "crab": {
+   "idle_h_px": 124,
+   "scale": 0.7903,
+   "role": "monster",
+   "family": "beast"
+  },
+  "crocodile": {
+   "idle_h_px": 121,
+   "scale": 0.8099,
+   "role": "monster",
+   "family": "beast"
+  },
+  "crossbowman": {
+   "idle_h_px": 125,
+   "scale": 0.784,
+   "role": "hero",
+   "family": "hum"
+  },
+  "cryomancer": {
+   "idle_h_px": 109,
+   "scale": 0.8991,
+   "role": "hero",
+   "family": "hum"
+  },
+  "cyclops": {
+   "idle_h_px": 141,
+   "scale": 0.695,
+   "role": "monster",
+   "family": "hum"
+  },
+  "deathknight": {
+   "idle_h_px": 129,
+   "scale": 0.7597,
+   "role": "hero",
+   "family": "hum"
+  },
+  "demon": {
+   "idle_h_px": 147,
+   "scale": 0.6667,
+   "role": "monster",
+   "family": "hum"
+  },
+  "demonking": {
+   "idle_h_px": 162,
+   "scale": 0.6049,
+   "role": "monster",
+   "family": "hum"
+  },
+  "dire_wolf": {
+   "idle_h_px": 130,
+   "scale": 0.7538,
+   "role": "monster",
+   "family": "beast"
+  },
+  "dragon": {
+   "idle_h_px": 132,
+   "scale": 0.7424,
+   "role": "monster",
+   "family": "flyer"
+  },
+  "drake": {
+   "idle_h_px": 96,
+   "scale": 1.0208,
+   "role": "monster",
+   "family": "beast"
+  },
+  "druid": {
+   "idle_h_px": 126,
+   "scale": 0.7778,
+   "role": "hero",
+   "family": "hum"
+  },
+  "duelist": {
+   "idle_h_px": 102,
+   "scale": 0.9608,
+   "role": "hero",
+   "family": "hum"
+  },
+  "dwarf_warrior": {
+   "idle_h_px": 104,
+   "scale": 0.9423,
+   "role": "hero",
+   "family": "hum"
+  },
+  "elementalist": {
+   "idle_h_px": 125,
+   "scale": 0.784,
+   "role": "hero",
+   "family": "hum"
+  },
+  "engineer": {
+   "idle_h_px": 100,
+   "scale": 0.98,
+   "role": "hero",
+   "family": "hum"
+  },
+  "eyebeast": {
+   "idle_h_px": 154,
+   "scale": 0.6364,
+   "role": "monster",
+   "family": "blob"
+  },
+  "fire_golem": {
+   "idle_h_px": 136,
+   "scale": 0.7206,
+   "role": "monster",
+   "family": "hum"
+  },
+  "flamesprite": {
+   "idle_h_px": 100,
+   "scale": 0.98,
+   "role": "monster",
+   "family": "flyer"
+  },
+  "frost_assassin": {
+   "idle_h_px": 132,
+   "scale": 0.7424,
+   "role": "hero",
+   "family": "hum"
+  },
+  "gargoyle": {
+   "idle_h_px": 123,
+   "scale": 0.7967,
+   "role": "monster",
+   "family": "flyer"
+  },
+  "ghost": {
+   "idle_h_px": 134,
+   "scale": 0.7313,
+   "role": "monster",
+   "family": "blob"
+  },
+  "ghoul": {
+   "idle_h_px": 162,
+   "scale": 0.6049,
+   "role": "monster",
+   "family": "hum"
+  },
+  "gladiator": {
+   "idle_h_px": 162,
+   "scale": 0.6049,
+   "role": "hero",
+   "family": "hum"
+  },
+  "gnoll": {
+   "idle_h_px": 125,
+   "scale": 0.784,
+   "role": "monster",
+   "family": "hum"
+  },
+  "goblin": {
+   "idle_h_px": 105,
+   "scale": 0.9333,
+   "role": "monster",
+   "family": "hum"
+  },
+  "goblin_shaman": {
+   "idle_h_px": 100,
+   "scale": 0.98,
+   "role": "monster",
+   "family": "hum"
+  },
+  "golem": {
+   "idle_h_px": 144,
+   "scale": 0.6806,
+   "role": "monster",
+   "family": "hum"
+  },
+  "harpy": {
+   "idle_h_px": 122,
+   "scale": 0.8033,
+   "role": "monster",
+   "family": "flyer"
+  },
+  "harpy_warrior": {
+   "idle_h_px": 135,
+   "scale": 0.7259,
+   "role": "monster",
+   "family": "hum"
+  },
+  "hunter": {
+   "idle_h_px": 127,
+   "scale": 0.7717,
+   "role": "hero",
+   "family": "hum"
+  },
+  "hydra": {
+   "idle_h_px": 145,
+   "scale": 0.6759,
+   "role": "monster",
+   "family": "beast"
+  },
+  "ice_golem": {
+   "idle_h_px": 160,
+   "scale": 0.6125,
+   "role": "monster",
+   "family": "hum"
+  },
+  "iceelem": {
+   "idle_h_px": 134,
+   "scale": 0.7313,
+   "role": "monster",
+   "family": "blob"
+  },
+  "imp": {
+   "idle_h_px": 106,
+   "scale": 0.9245,
+   "role": "monster",
+   "family": "hum"
+  },
+  "imp_flyer": {
+   "idle_h_px": 100,
+   "scale": 0.98,
+   "role": "monster",
+   "family": "flyer"
+  },
+  "iron_golem": {
+   "idle_h_px": 160,
+   "scale": 0.6125,
+   "role": "monster",
+   "family": "hum"
+  },
+  "jelly": {
+   "idle_h_px": 134,
+   "scale": 0.7313,
+   "role": "monster",
+   "family": "blob"
+  },
+  "jester": {
+   "idle_h_px": 110,
+   "scale": 0.8909,
+   "role": "hero",
+   "family": "hum"
+  },
+  "kobold": {
+   "idle_h_px": 108,
+   "scale": 0.9074,
+   "role": "monster",
+   "family": "hum"
+  },
+  "lancer": {
+   "idle_h_px": 125,
+   "scale": 0.784,
+   "role": "hero",
+   "family": "hum"
+  },
+  "lich": {
+   "idle_h_px": 129,
+   "scale": 0.7597,
+   "role": "monster",
+   "family": "hum"
+  },
+  "lion": {
+   "idle_h_px": 125,
+   "scale": 0.784,
+   "role": "monster",
+   "family": "beast"
+  },
+  "lizardman": {
+   "idle_h_px": 138,
+   "scale": 0.7101,
+   "role": "monster",
+   "family": "hum"
+  },
+  "masked_orc": {
+   "idle_h_px": 143,
+   "scale": 0.6853,
+   "role": "monster",
+   "family": "hum"
+  },
+  "medic": {
+   "idle_h_px": 126,
+   "scale": 0.7778,
+   "role": "hero",
+   "family": "hum"
+  },
+  "mimic": {
+   "idle_h_px": 134,
+   "scale": 0.7313,
+   "role": "monster",
+   "family": "blob"
+  },
+  "minotaur": {
+   "idle_h_px": 122,
+   "scale": 0.8033,
+   "role": "monster",
+   "family": "hum"
+  },
+  "monk": {
+   "idle_h_px": 114,
+   "scale": 0.8596,
+   "role": "hero",
+   "family": "hum"
+  },
+  "mummy": {
+   "idle_h_px": 161,
+   "scale": 0.6087,
+   "role": "monster",
+   "family": "hum"
+  },
+  "mushroom": {
+   "idle_h_px": 134,
+   "scale": 0.7313,
+   "role": "monster",
+   "family": "blob"
+  },
+  "necromancer": {
+   "idle_h_px": 126,
+   "scale": 0.7778,
+   "role": "hero",
+   "family": "hum"
+  },
+  "ninja": {
+   "idle_h_px": 119,
+   "scale": 0.8235,
+   "role": "hero",
+   "family": "hum"
+  },
+  "ogre": {
+   "idle_h_px": 157,
+   "scale": 0.6242,
+   "role": "monster",
+   "family": "hum"
+  },
+  "ooze": {
+   "idle_h_px": 134,
+   "scale": 0.7313,
+   "role": "monster",
+   "family": "blob"
+  },
+  "orc_warrior": {
+   "idle_h_px": 138,
+   "scale": 0.7101,
+   "role": "monster",
+   "family": "hum"
+  },
+  "paladin": {
+   "idle_h_px": 146,
+   "scale": 0.6712,
+   "role": "hero",
+   "family": "hum"
+  },
+  "panther": {
+   "idle_h_px": 124,
+   "scale": 0.7903,
+   "role": "monster",
+   "family": "beast"
+  },
+  "phoenix": {
+   "idle_h_px": 138,
+   "scale": 0.7101,
+   "role": "monster",
+   "family": "flyer"
+  },
+  "pirate": {
+   "idle_h_px": 134,
+   "scale": 0.7313,
+   "role": "hero",
+   "family": "hum"
+  },
+  "priest": {
+   "idle_h_px": 144,
+   "scale": 0.6806,
+   "role": "hero",
+   "family": "hum"
+  },
+  "pumpkin": {
+   "idle_h_px": 134,
+   "scale": 0.7313,
+   "role": "monster",
+   "family": "blob"
+  },
+  "pyromancer": {
+   "idle_h_px": 129,
+   "scale": 0.7597,
+   "role": "hero",
+   "family": "hum"
+  },
+  "ranger": {
+   "idle_h_px": 117,
+   "scale": 0.8376,
+   "role": "hero",
+   "family": "hum"
+  },
+  "rat": {
+   "idle_h_px": 100,
+   "scale": 0.98,
+   "role": "monster",
+   "family": "beast"
+  },
+  "rock_elemental": {
+   "idle_h_px": 141,
+   "scale": 0.695,
+   "role": "monster",
+   "family": "blob"
+  },
+  "rogue": {
+   "idle_h_px": 100,
+   "scale": 0.98,
+   "role": "hero",
+   "family": "hum"
+  },
+  "sage": {
+   "idle_h_px": 126,
+   "scale": 0.7778,
+   "role": "hero",
+   "family": "hum"
+  },
+  "samurai": {
+   "idle_h_px": 124,
+   "scale": 0.7903,
+   "role": "hero",
+   "family": "hum"
+  },
+  "scarecrow": {
+   "idle_h_px": 125,
+   "scale": 0.784,
+   "role": "monster",
+   "family": "hum"
+  },
+  "scorpion": {
+   "idle_h_px": 124,
+   "scale": 0.7903,
+   "role": "monster",
+   "family": "beast"
+  },
+  "serpent": {
+   "idle_h_px": 131,
+   "scale": 0.7481,
+   "role": "monster",
+   "family": "beast"
+  },
+  "shade": {
+   "idle_h_px": 152,
+   "scale": 0.6447,
+   "role": "monster",
+   "family": "hum"
+  },
+  "shaman": {
+   "idle_h_px": 132,
+   "scale": 0.7424,
+   "role": "hero",
+   "family": "hum"
+  },
+  "skeleton": {
+   "idle_h_px": 141,
+   "scale": 0.695,
+   "role": "monster",
+   "family": "hum"
+  },
+  "skeleton_blue_mage": {
+   "idle_h_px": 110,
+   "scale": 0.8909,
+   "role": "monster",
+   "family": "hum"
+  },
+  "skeleton_mage": {
+   "idle_h_px": 119,
+   "scale": 0.8235,
+   "role": "monster",
+   "family": "hum"
+  },
+  "slime": {
+   "idle_h_px": 134,
+   "scale": 0.7313,
+   "role": "monster",
+   "family": "blob"
+  },
+  "spearman": {
+   "idle_h_px": 125,
+   "scale": 0.784,
+   "role": "hero",
+   "family": "hum"
+  },
+  "spider": {
+   "idle_h_px": 124,
+   "scale": 0.7903,
+   "role": "monster",
+   "family": "beast"
+  },
+  "stormcaller": {
+   "idle_h_px": 117,
+   "scale": 0.8376,
+   "role": "hero",
+   "family": "hum"
+  },
+  "streamer_jester": {
+   "idle_h_px": 111,
+   "scale": 0.8829,
+   "role": "hero",
+   "family": "hum"
+  },
+  "summoner": {
+   "idle_h_px": 126,
+   "scale": 0.7778,
+   "role": "hero",
+   "family": "hum"
+  },
+  "swampy": {
+   "idle_h_px": 153,
+   "scale": 0.6405,
+   "role": "monster",
+   "family": "blob"
+  },
+  "templar": {
+   "idle_h_px": 154,
+   "scale": 0.6364,
+   "role": "hero",
+   "family": "hum"
+  },
+  "toad": {
+   "idle_h_px": 108,
+   "scale": 0.9074,
+   "role": "monster",
+   "family": "blob"
+  },
+  "treant": {
+   "idle_h_px": 149,
+   "scale": 0.6577,
+   "role": "monster",
+   "family": "hum"
+  },
+  "troll": {
+   "idle_h_px": 149,
+   "scale": 0.6577,
+   "role": "monster",
+   "family": "hum"
+  },
+  "vampire": {
+   "idle_h_px": 125,
+   "scale": 0.784,
+   "role": "monster",
+   "family": "hum"
+  },
+  "viking": {
+   "idle_h_px": 146,
+   "scale": 0.6712,
+   "role": "hero",
+   "family": "hum"
+  },
+  "warlock": {
+   "idle_h_px": 143,
+   "scale": 0.6853,
+   "role": "hero",
+   "family": "hum"
+  },
+  "wasp": {
+   "idle_h_px": 121,
+   "scale": 0.8099,
+   "role": "monster",
+   "family": "flyer"
+  },
+  "werewolf": {
+   "idle_h_px": 135,
+   "scale": 0.7259,
+   "role": "monster",
+   "family": "hum"
+  },
+  "wisp": {
+   "idle_h_px": 104,
+   "scale": 0.9423,
+   "role": "monster",
+   "family": "flyer"
+  },
+  "witch": {
+   "idle_h_px": 114,
+   "scale": 0.8596,
+   "role": "hero",
+   "family": "hum"
+  },
+  "wolf": {
+   "idle_h_px": 125,
+   "scale": 0.784,
+   "role": "monster",
+   "family": "beast"
+  },
+  "worm": {
+   "idle_h_px": 131,
+   "scale": 0.7481,
+   "role": "monster",
+   "family": "beast"
+  },
+  "wraith": {
+   "idle_h_px": 129,
+   "scale": 0.7597,
+   "role": "monster",
+   "family": "hum"
+  },
+  "wyvern": {
+   "idle_h_px": 116,
+   "scale": 0.8448,
+   "role": "monster",
+   "family": "flyer"
+  },
+  "zombie": {
+   "idle_h_px": 132,
+   "scale": 0.7424,
+   "role": "monster",
+   "family": "hum"
+  }
+ }
+}
