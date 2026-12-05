@@ -1,5 +1,5 @@
 {
- "_doc": "Attack kinds per art folder: [primary, secondary]; optional muzzle override in sheet cell px [forward_from_anchor, height_above_foot] measured on the sheet as drawn facing right; frame = release frame to measure on.",
+ "_doc": "Attack kinds per art folder: [primary, secondary]; optional muzzle override in sheet cell px [forward_from_anchor, height_above_foot] measured on the sheet as drawn facing right; frame = release frame to measure on. | \"muzzle\":[fwd,height] in cell px overrides the measured muzzle. \"smeared\":true = strip still has a baked slash smear (frames 3-5), so the muzzle is measured on clean wind-up frame 1 until the strip is re-rendered without smear (NOSMEAR=1).",
  "units": {
   "alchemist": {
    "k": [
@@ -41,7 +41,8 @@
    "k": [
     "chop",
     "throw"
-   ]
+   ],
+   "smeared": true
   },
   "cleric": {
    "k": [
@@ -71,18 +72,24 @@
    "k": [
     "thrust",
     "stab"
-   ]
+   ],
+   "smeared": true
   },
   "dwarf_warrior": {
    "k": [
     "chop",
     "throw"
-   ]
+   ],
+   "smeared": true
   },
   "elementalist": {
    "k": [
     "cast",
     "cast"
+   ],
+   "muzzle": [
+    36,
+    62
    ]
   },
   "engineer": {
@@ -95,18 +102,27 @@
    "k": [
     "thrust",
     "throw"
+   ],
+   "muzzle": [
+    30,
+    78
    ]
   },
   "gladiator": {
    "k": [
     "chop",
     "throw"
-   ]
+   ],
+   "smeared": true
   },
   "hunter": {
    "k": [
     "gun",
     "volley"
+   ],
+   "muzzle": [
+    58,
+    78
    ]
   },
   "jester": {
@@ -125,13 +141,18 @@
    "k": [
     "heal",
     "throw"
+   ],
+   "muzzle": [
+    38,
+    72
    ]
   },
   "monk": {
    "k": [
     "fist",
     "cast"
-   ]
+   ],
+   "smeared": true
   },
   "necromancer": {
    "k": [
@@ -149,13 +170,15 @@
    "k": [
     "chop",
     "cast"
-   ]
+   ],
+   "smeared": true
   },
   "pirate": {
    "k": [
     "chop",
     "gun"
-   ]
+   ],
+   "smeared": true
   },
   "priest": {
    "k": [
@@ -179,19 +202,25 @@
    "k": [
     "stab",
     "throw"
-   ]
+   ],
+   "smeared": true
   },
   "sage": {
    "k": [
     "heal",
     "cast"
+   ],
+   "muzzle": [
+    40,
+    70
    ]
   },
   "samurai": {
    "k": [
     "chop",
     "throw"
-   ]
+   ],
+   "smeared": true
   },
   "shaman": {
    "k": [
@@ -203,7 +232,8 @@
    "k": [
     "thrust",
     "throw"
-   ]
+   ],
+   "smeared": true
   },
   "stormcaller": {
    "k": [
@@ -227,13 +257,15 @@
    "k": [
     "chop",
     "cast"
-   ]
+   ],
+   "smeared": true
   },
   "viking": {
    "k": [
     "chop",
     "throw"
-   ]
+   ],
+   "smeared": true
   },
   "warlock": {
    "k": [

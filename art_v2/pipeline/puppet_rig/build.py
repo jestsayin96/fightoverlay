@@ -10,7 +10,7 @@ def render_cells(rig, A, cfg):
     at = []
     for i, s in enumerate(A.attack()):
         f = rig.pose(s)
-        if i in A.SMEAR:
+        if i in A.SMEAR and not os.environ.get('NOSMEAR'):   # melee smear is a separate VFX now (V2_FX); NOSMEAR=1 keeps the strip clean
             a, b, al, bu = A.SMEAR[i]; f.alpha_composite(fx.blade_fan(rig, s, 'armR', cfg['pivot']['armR'], cfg['tip'], a, b, al, bu))
         at.append(rig.to_cell(f))
     cells['attack'] = at

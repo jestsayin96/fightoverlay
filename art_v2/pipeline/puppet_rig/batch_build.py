@@ -1,11 +1,11 @@
 import sys, os, json, copy, importlib, traceback, numpy as np
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, '/home/claude')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from PIL import Image
 from puppet.core import Rig
 import build as B
 from archetypes import auto_families, humanoid_caster, humanoid_melee
 from roster import R
-RAW = '/mnt/user-data/uploads/stream village/_staging/batch/raw'; OUT = '/tmp/kn/units'; SH = int(os.environ.get('SHARD', '0')); NSH = int(os.environ.get('NSHARD', '1')); MAN = f'/tmp/kn/units/manifest_{SH}.json'
+RAW = os.environ.get('RAW', '/mnt/user-data/uploads/stream village/_staging/batch/raw'); OUT = os.environ.get('OUT', '/tmp/kn/units'); SH = int(os.environ.get('SHARD', '0')); NSH = int(os.environ.get('NSHARD', '1')); MAN = f'{OUT}/manifest_{SH}.json'
 FH = {'S': 100, 'M': 124, 'L': 142, 'XL': 158}
 CASTER = set('streamer_jester skeleton_blue_mage mage cleric priest medic druid shaman necromancer warlock witch pyromancer cryomancer stormcaller alchemist sage summoner elementalist bard goblin_shaman skeleton_mage lich mummy vampire ranger crossbowman archer hunter engineer'.split())
 TALL_HAT = {'streamer_jester'}
@@ -106,7 +106,7 @@ def main(names=None):
     os.makedirs(OUT, exist_ok=True); man = json.load(open(MAN)) if os.path.exists(MAN) else {}
     done = set()
     import glob
-    for f in glob.glob('/tmp/kn/units/manifest_*.json'): done |= set(json.load(open(f)))
+    for f in glob.glob(f'{OUT}/manifest_*.json'): done |= set(json.load(open(f)))
     todo = names or [n for i, n in enumerate(ROSTER) if i % NSH == SH and os.path.exists(f'{RAW}/{n}_mask.png') and n not in done]
     if os.path.exists('/tmp/kn/HOLD'):
         hold = set(json.load(open('/tmp/kn/reroll2.json'))); todo = [n for n in todo if n not in hold]
