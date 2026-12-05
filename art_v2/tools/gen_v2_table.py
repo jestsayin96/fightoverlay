@@ -15,8 +15,7 @@ old = {m.group(1): int(m.group(2)) for m in re.finditer(r'defSprite\("([\w]+)", 
 # V2_HEIGHT_OVERRIDES: key -> on-screen px (pre boss multiplier)
 V2_HEIGHT_OVERRIDES = {}
 # sheets whose art natively faces LEFT (checked by eye in the overlay, 2026-12-05); drawn mirrored
-FACES_LEFT = {'necromancer','ninja','stormcaller','berserker','cleric','crossbowman','elementalist','hunter','ranger','rogue','sage','warlock','witch',
-              'beetle','cyclops','demon','demonking','dire_wolf','dragon','drake','ghoul','gnoll','goblin','goblin_shaman','golem','harpy_warrior','hydra'}
+FACES_LEFT = {'bard','bear','boar','chort','cyclops','demon','demonking','elementalist','frost_assassin','ghoul','gnoll','goblin','ice_golem','imp','kobold','lich','lion','lizardman','medic','mimic','minotaur','necromancer','ninja','orc_warrior','panther','skeleton','stormcaller','swampy','toad','troll','vampire','wolf','worm'}
 out = {}
 for n in sorted(launch):
     if n == 'jester': continue
