@@ -266,6 +266,450 @@
     "cast",
     "cast"
    ]
+  },
+  "bat": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "boar": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "crocodile": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "dire_wolf": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "lion": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "panther": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "rat": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "serpent": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "hydra": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "wolf": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "werewolf": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "worm": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "wyvern": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "spider": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "scorpion": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "crab": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "vampire": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "wasp": {
+   "k": [
+    "bite",
+    "claw"
+   ]
+  },
+  "bigzombie": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "bear": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "cyclops": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "ogre": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "golem": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "fire_golem": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "ice_golem": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "iron_golem": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "minotaur": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "troll": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "treant": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "mummy": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "rock_elemental": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "zombie": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "ghoul": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "bandit_boss": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "beetle": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "slime": {
+   "k": [
+    "spit",
+    "slam"
+   ]
+  },
+  "ooze": {
+   "k": [
+    "spit",
+    "slam"
+   ]
+  },
+  "jelly": {
+   "k": [
+    "spit",
+    "slam"
+   ]
+  },
+  "mushroom": {
+   "k": [
+    "spit",
+    "slam"
+   ]
+  },
+  "swampy": {
+   "k": [
+    "spit",
+    "slam"
+   ]
+  },
+  "toad": {
+   "k": [
+    "spit",
+    "slam"
+   ]
+  },
+  "pumpkin": {
+   "k": [
+    "spit",
+    "slam"
+   ]
+  },
+  "eyebeast": {
+   "k": [
+    "cast",
+    "claw"
+   ]
+  },
+  "flamesprite": {
+   "k": [
+    "cast",
+    "claw"
+   ]
+  },
+  "wisp": {
+   "k": [
+    "cast",
+    "claw"
+   ]
+  },
+  "lich": {
+   "k": [
+    "cast",
+    "claw"
+   ]
+  },
+  "goblin_shaman": {
+   "k": [
+    "cast",
+    "claw"
+   ]
+  },
+  "skeleton_mage": {
+   "k": [
+    "cast",
+    "claw"
+   ]
+  },
+  "skeleton_blue_mage": {
+   "k": [
+    "cast",
+    "claw"
+   ]
+  },
+  "iceelem": {
+   "k": [
+    "cast",
+    "claw"
+   ]
+  },
+  "ghost": {
+   "k": [
+    "cast",
+    "claw"
+   ]
+  },
+  "shade": {
+   "k": [
+    "cast",
+    "claw"
+   ]
+  },
+  "wraith": {
+   "k": [
+    "cast",
+    "claw"
+   ]
+  },
+  "phoenix": {
+   "k": [
+    "cast",
+    "claw"
+   ]
+  },
+  "mimic": {
+   "k": [
+    "cast",
+    "claw"
+   ]
+  },
+  "dragon": {
+   "k": [
+    "breath",
+    "claw"
+   ]
+  },
+  "drake": {
+   "k": [
+    "breath",
+    "claw"
+   ]
+  },
+  "demon": {
+   "k": [
+    "chop",
+    "breath"
+   ]
+  },
+  "demonking": {
+   "k": [
+    "chop",
+    "breath"
+   ]
+  },
+  "goblin": {
+   "k": [
+    "chop",
+    "throw"
+   ]
+  },
+  "kobold": {
+   "k": [
+    "thrust",
+    "throw"
+   ]
+  },
+  "orc_warrior": {
+   "k": [
+    "chop",
+    "throw"
+   ]
+  },
+  "masked_orc": {
+   "k": [
+    "chop",
+    "throw"
+   ]
+  },
+  "gnoll": {
+   "k": [
+    "chop",
+    "throw"
+   ]
+  },
+  "lizardman": {
+   "k": [
+    "chop",
+    "throw"
+   ]
+  },
+  "skeleton": {
+   "k": [
+    "chop",
+    "throw"
+   ]
+  },
+  "imp": {
+   "k": [
+    "claw",
+    "cast"
+   ]
+  },
+  "imp_flyer": {
+   "k": [
+    "claw",
+    "cast"
+   ]
+  },
+  "chort": {
+   "k": [
+    "chop",
+    "throw"
+   ]
+  },
+  "harpy_warrior": {
+   "k": [
+    "chop",
+    "throw"
+   ]
+  },
+  "gargoyle": {
+   "k": [
+    "slam",
+    "claw"
+   ]
+  },
+  "scarecrow": {
+   "k": [
+    "claw",
+    "slam"
+   ]
+  },
+  "harpy": {
+   "k": [
+    "claw",
+    "throw"
+   ]
+  },
+  "druid": {
+   "k": [
+    "cast",
+    "heal"
+   ]
   }
  }
 }

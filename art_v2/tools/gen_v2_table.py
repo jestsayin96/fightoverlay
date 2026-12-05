@@ -62,7 +62,7 @@ sections = [('V2_TABLE', 'const V2_TABLE = ' + json.dumps(out, separators=(',', 
 # sheets so the figure faces right), then converted to game px relative to the feet: [forward, height].
 # The game mirrors `forward` by its own facing (e.face); flipX never enters it. Override per unit in attack_kinds.json.
 AK = json.load(open(os.path.join(root, 'attack_kinds.json')))['units']
-REL_FRAME = {'bow': 4, 'crossbow': 4, 'gun': 4, 'cast': 4, 'volley': 4, 'throw': 3, 'lob': 3, 'heal': 4}
+REL_FRAME = {'bow': 4, 'crossbow': 4, 'gun': 4, 'cast': 4, 'volley': 4, 'throw': 3, 'lob': 3, 'heal': 4, 'spit': 4, 'breath': 4}
 def measure_muzzle(n, kind, flip, frame=None):
     im = Image.open(os.path.join(root, 'units', n, 'attack.png')).convert('RGBA')
     f = REL_FRAME.get(kind, 3) if frame is None else frame
