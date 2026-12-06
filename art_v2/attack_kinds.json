@@ -15,14 +15,14 @@
   },
   "assassin": {
    "k": [
-    "stab",
-    "throw"
+    "dirk",
+    "fangstrike"
    ]
   },
   "bandit": {
    "k": [
-    "stab",
-    "throw"
+    "rustblade",
+    "robbery"
    ]
   },
   "barbarian": {
@@ -97,12 +97,8 @@
   },
   "frost_assassin": {
    "k": [
-    "thrust",
-    "throw"
-   ],
-   "muzzle": [
-    30,
-    78
+    "icedirk",
+    "frostlance"
    ]
   },
   "gladiator": {
@@ -157,8 +153,8 @@
   },
   "ninja": {
    "k": [
-    "stab",
-    "throw"
+    "kunai",
+    "shadowcut"
    ]
   },
   "paladin": {

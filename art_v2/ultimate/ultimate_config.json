@@ -113,12 +113,16 @@
   "assassin": {
    "element": "dark",
    "skill": "Shadow Fang",
-   "hits": 5
+   "hits": 5,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "bandit": {
    "element": "dark",
    "skill": "Cutpurse Rush",
-   "hits": 4
+   "hits": 4,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "barbarian": {
    "element": "fire",
@@ -188,7 +192,9 @@
   "frost_assassin": {
    "element": "ice",
    "skill": "Frostbite Rush",
-   "hits": 6
+   "hits": 6,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "gladiator": {
    "element": "fire",
@@ -229,7 +235,9 @@
   "ninja": {
    "element": "dark",
    "skill": "Shadow Storm",
-   "hits": 6
+   "hits": 6,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "paladin": {
    "element": "heal",
