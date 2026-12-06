@@ -4669,7 +4669,7 @@ defSprite("mob_goblin", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:67, holds:{"i
    python3 art_v2/tools/gen_v2_table.py after editing overlay_scale.json.
    Frame holds come from each unit's sprite_meta.json (ms; only ratios matter).
    ================================================================== */
-const BUILD_ID = "batch10-hud-v28";
+const BUILD_ID = "batch10-debug-v29";
 try{ const bt=document.getElementById("buildtag"); if(bt) bt.textContent="build "+BUILD_ID; console.log("Jester's Village build", BUILD_ID); }catch(_){}
 const V2_ON = !/[?&]v2=0\b/.test(location.search);
 const V2_RENDER_SCALE = (()=>{ const m=/[?&]v2scale=([\d.]+)/.exec(location.search); return m?Math.min(2,Math.max(.5,+m[1])):1; })();
