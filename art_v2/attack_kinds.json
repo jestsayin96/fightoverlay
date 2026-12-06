@@ -69,14 +69,14 @@
   },
   "duelist": {
    "k": [
-    "thrust",
-    "stab"
+    "rapier",
+    "riposte"
    ]
   },
   "dwarf_warrior": {
    "k": [
-    "chop",
-    "throw"
+    "hammer",
+    "forgeslam"
    ]
   },
   "elementalist": {
@@ -107,8 +107,8 @@
   },
   "gladiator": {
    "k": [
-    "chop",
-    "throw"
+    "scimitar",
+    "whirl"
    ]
   },
   "hunter": {
@@ -129,8 +129,8 @@
   },
   "lancer": {
    "k": [
-    "thrust",
-    "throw"
+    "lance",
+    "skyfall"
    ]
   },
   "medic": {
@@ -145,8 +145,8 @@
   },
   "monk": {
    "k": [
-    "fist",
-    "cast"
+    "staff",
+    "palm"
    ]
   },
   "necromancer": {
@@ -163,8 +163,8 @@
   },
   "paladin": {
    "k": [
-    "chop",
-    "cast"
+    "mace",
+    "dawn"
    ]
   },
   "pirate": {
@@ -193,8 +193,8 @@
   },
   "rogue": {
    "k": [
-    "stab",
-    "throw"
+    "shortsword",
+    "blades"
    ]
   },
   "sage": {
@@ -221,8 +221,8 @@
   },
   "spearman": {
    "k": [
-    "thrust",
-    "throw"
+    "spear",
+    "pierce"
    ]
   },
   "stormcaller": {

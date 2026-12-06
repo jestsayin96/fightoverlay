@@ -1,0 +1,11 @@
+{
+ "note": "body-height (px) used instead of idle_h_px so tall weapons don't shrink the sprite",
+ "units": {
+  "gladiator": 116,
+  "templar": 111,
+  "pirate": 108,
+  "dwarf_warrior": 76,
+  "paladin": 109,
+  "lancer": 93
+ }
+}

@@ -164,12 +164,16 @@
   "duelist": {
    "element": "lightning",
    "skill": "Lightning Riposte",
-   "hits": 6
+   "hits": 6,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "dwarf_warrior": {
    "element": "fire",
    "skill": "Forge Hammer",
-   "hits": 3
+   "hits": 3,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "elementalist": {
    "element": "fire",
@@ -189,7 +193,9 @@
   "gladiator": {
    "element": "fire",
    "skill": "Arena Roar",
-   "hits": 4
+   "hits": 4,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "hunter": {
    "element": "poison",
@@ -199,7 +205,9 @@
   "lancer": {
    "element": "lightning",
    "skill": "Skyfall Lance",
-   "hits": 3
+   "hits": 3,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "medic": {
    "element": "heal",
@@ -209,7 +217,9 @@
   "monk": {
    "element": "fire",
    "skill": "Hundred Fists",
-   "hits": 7
+   "hits": 7,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "necromancer": {
    "element": "dark",
@@ -224,7 +234,9 @@
   "paladin": {
    "element": "heal",
    "skill": "Hammer of Dawn",
-   "hits": 3
+   "hits": 3,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "pirate": {
    "element": "fire",
@@ -251,7 +263,9 @@
   "rogue": {
    "element": "poison",
    "skill": "Venom Blades",
-   "hits": 6
+   "hits": 6,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "sage": {
    "element": "heal",
@@ -273,7 +287,9 @@
   "spearman": {
    "element": "shield",
    "skill": "Phalanx",
-   "hits": 3
+   "hits": 3,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "stormcaller": {
    "element": "lightning",

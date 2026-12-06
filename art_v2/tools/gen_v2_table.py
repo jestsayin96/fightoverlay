@@ -16,6 +16,8 @@ BOSS_FH = {'demonking':134,'hydra':120,'deathknight':122,'minotaur':120}
 old = {m.group(1): int(m.group(2)) for m in re.finditer(r'defSprite\("([\w]+)", FILES4, \{[^}]*?fh:(\d+)', idx)}
 # V2_HEIGHT_OVERRIDES: key -> on-screen px (pre boss multiplier)
 V2_HEIGHT_OVERRIDES = {}
+_so = os.path.join(root, 'scale_overrides.json')
+SCALE_OV = json.load(open(_so))['units'] if os.path.exists(_so) else {}
 # sheets whose art natively faces LEFT (checked by eye in the overlay, 2026-12-05); drawn mirrored
 FACES_LEFT = {'bard','bear','boar','chort','cyclops','demon','demonking','elementalist','frost_assassin','ghoul','gnoll','goblin','ice_golem','imp','kobold','lich','lion','lizardman','medic','mimic','minotaur','necromancer','ninja','orc_warrior','panther','skeleton','stormcaller','swampy','toad','troll','vampire','wolf','worm'}
 # units whose raw art was mirrored by the rig (specs/<unit>.json "flip") already face right in their strips
@@ -42,7 +44,7 @@ for n in sorted(launch):
         elif role == 'monster' and fam in ('beast','blob','flyer') and k not in old: fh = 82
         else: fh = 98
         fh = V2_HEIGHT_OVERRIDES.get(k, fh)
-        scale = round(fh / s['idle_h_px'], 4)
+        scale = round(fh / SCALE_OV.get(n, s['idle_h_px']), 4)
         h = meta['holds']
         out[k] = [n, scale, fh, h['idle'], h['walk'], h['attack'], h['death'], 1 if k=='jester' else 0, 1 if n in FACES_LEFT else 0] + ([h['attack2']] if h.get('attack2') else [])
 def embed(idx, name, body):
@@ -62,7 +64,7 @@ sections = [('V2_TABLE', 'const V2_TABLE = ' + json.dumps(out, separators=(',', 
 # sheets so the figure faces right), then converted to game px relative to the feet: [forward, height].
 # The game mirrors `forward` by its own facing (e.face); flipX never enters it. Override per unit in attack_kinds.json.
 AK = json.load(open(os.path.join(root, 'attack_kinds.json')))['units']
-REL_FRAME = {'bow': 4, 'crossbow': 4, 'gun': 4, 'cast': 4, 'volley': 4, 'throw': 3, 'lob': 3, 'heal': 4, 'spit': 4, 'breath': 4, 'scythe': 4, 'reapwave': 4, 'axechop': 4, 'groundslam': 4, 'katana': 4, 'iaido': 4, 'vchop': 4, 'rchop': 4, 'hsword': 4, 'cutlass': 4, 'thunderslam': 4, 'frenzy': 4, 'smite': 4, 'lunge': 4}
+REL_FRAME = {'lance': 4, 'skyfall': 4, 'hammer': 4, 'forgeslam': 4, 'mace': 4, 'dawn': 4, 'shortsword': 4, 'blades': 4, 'scimitar': 4, 'whirl': 4, 'rapier': 4, 'riposte': 4, 'staff': 4, 'palm': 4, 'spear': 4, 'pierce': 4, 'bow': 4, 'crossbow': 4, 'gun': 4, 'cast': 4, 'volley': 4, 'throw': 3, 'lob': 3, 'heal': 4, 'spit': 4, 'breath': 4, 'scythe': 4, 'reapwave': 4, 'axechop': 4, 'groundslam': 4, 'katana': 4, 'iaido': 4, 'vchop': 4, 'rchop': 4, 'hsword': 4, 'cutlass': 4, 'thunderslam': 4, 'frenzy': 4, 'smite': 4, 'lunge': 4}
 def measure_muzzle(n, kind, flip, frame=None):
     im = Image.open(os.path.join(root, 'units', n, 'attack.png')).convert('RGBA')
     f = REL_FRAME.get(kind, 3) if frame is None else frame
