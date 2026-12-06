@@ -454,7 +454,9 @@
   "goblin": {
    "element": "poison",
    "skill": "Sneak Stab",
-   "hits": 3
+   "hits": 3,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "goblin_shaman": {
    "element": "poison",
@@ -549,7 +551,9 @@
   "orc_warrior": {
    "element": "fire",
    "skill": "Waaagh",
-   "hits": 3
+   "hits": 3,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "panther": {
    "element": "dark",
@@ -599,7 +603,9 @@
   "skeleton": {
    "element": "dark",
    "skill": "Bone Rattle",
-   "hits": 3
+   "hits": 3,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "skeleton_mage": {
    "element": "dark",
@@ -634,7 +640,9 @@
   "troll": {
    "element": "fire",
    "skill": "Regrowth Smash",
-   "hits": 3
+   "hits": 3,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "vampire": {
    "element": "dark",
