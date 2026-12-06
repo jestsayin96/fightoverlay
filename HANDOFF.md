@@ -31,3 +31,12 @@ copy the strips and sprite_meta.json into `art_v2/units/<unit>/`, regenerate tab
 
 ## Parade (visual QA)
 `?parade=heroes&ponly=H5&pspeed=1` or `?parade=monsters&ponly=M14` steps one unit through every move.
+
+## Pipeline & rules (Batch 6/7 additions)
+- Rig QA gates: seam gap <= 12 px, face coverage <= 4% on primary AND secondary (`attack2.png`) strips. Fix seams by raising spec `neck`.
+- Secondary strip = `attack2.png` + `holds.attack2` in sprite_meta; kinds carry `strip:"attack2"`. REL_FRAME entry required per new kind in `gen_v2_table.py`.
+- Ultimates: `ultFour` (4 beats, hold_ms 1500, charge_ms 900); healers/supports `ultSupportFour`. Monsters: `MOBFX` table (style+colour) drives `m2_<name>` secondaries (waves 100+) and `registerMobUlts` (elite 4-beat; boss = larger finisher). Regular (non-elite, non-boss) mobs never ult (`tryUltimate` gate).
+- Monster facing: raws drawn facing right (spec `flip:true` if raw faces left), engine flips toward heroes via `e.face`. Heroes rebuilt from right-facing raws must be removed from `FACES_LEFT`.
+- `scale_overrides.json` for per-unit size fixes.
+- Art pipeline (local only): SDXL + OpenPose side-view pose reference + Canny ControlNet cleanup, RealESRGAN anime x4 upscaler (never 1.5x latent denoise), BiRefNet masks, SAM 2 point prompts when faster. Auto-pick cleanest seed, save candidate sheets to morning_review.
+- Known gaps: see MORNING_TODO.md (monster/6D secondary strips reuse primary body motion).
