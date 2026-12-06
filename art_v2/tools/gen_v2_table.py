@@ -19,7 +19,7 @@ V2_HEIGHT_OVERRIDES = {}
 _so = os.path.join(root, 'scale_overrides.json')
 SCALE_OV = json.load(open(_so))['units'] if os.path.exists(_so) else {}
 # sheets whose art natively faces LEFT (checked by eye in the overlay, 2026-12-05); drawn mirrored
-FACES_LEFT = {'bard','bear','boar','chort','cyclops','demon','demonking','elementalist','ghoul','gnoll','goblin','ice_golem','imp','kobold','lich','lion','lizardman','medic','mimic','minotaur','necromancer','orc_warrior','panther','skeleton','stormcaller','swampy','toad','troll','vampire','wolf','worm'}
+FACES_LEFT = {'bard','bear','boar','chort','cyclops','demon','demonking','ghoul','gnoll','goblin','ice_golem','imp','kobold','lich','lion','lizardman','medic','mimic','minotaur','necromancer','orc_warrior','panther','skeleton','swampy','toad','troll','vampire','wolf','worm'}
 # units whose raw art was mirrored by the rig (specs/<unit>.json "flip") already face right in their strips
 def _rig_flipped(n):
     try: return json.load(open(os.path.join(root, 'units', n, 'sprite_meta.json'))).get('facing') == 'right'
@@ -64,7 +64,7 @@ sections = [('V2_TABLE', 'const V2_TABLE = ' + json.dumps(out, separators=(',', 
 # sheets so the figure faces right), then converted to game px relative to the feet: [forward, height].
 # The game mirrors `forward` by its own facing (e.face); flipX never enters it. Override per unit in attack_kinds.json.
 AK = json.load(open(os.path.join(root, 'attack_kinds.json')))['units']
-REL_FRAME = {'lance': 4, 'skyfall': 4, 'hammer': 4, 'forgeslam': 4, 'mace': 4, 'dawn': 4, 'shortsword': 4, 'blades': 4, 'scimitar': 4, 'whirl': 4, 'rapier': 4, 'riposte': 4, 'staff': 4, 'palm': 4, 'spear': 4, 'pierce': 4, 'bow': 4, 'crossbow': 4, 'gun': 4, 'cast': 4, 'volley': 4, 'throw': 3, 'lob': 3, 'heal': 4, 'spit': 4, 'breath': 4, 'scythe': 4, 'reapwave': 4, 'axechop': 4, 'groundslam': 4, 'katana': 4, 'iaido': 4, 'vchop': 4, 'rchop': 4, 'hsword': 4, 'cutlass': 4, 'thunderslam': 4, 'frenzy': 4, 'smite': 4, 'lunge': 4, 'kunai': 4, 'dirk': 4, 'rustblade': 4, 'icedirk': 4, 'shadowcut': 4, 'fangstrike': 4, 'robbery': 4, 'frostlance': 4, 'skyvolley': 4, 'thornfan': 4, 'deadeye': 4, 'ballista': 4, 'axesmash': 4, 'rustsword': 4, 'stabber': 4, 'clubsmash': 4, 'cleave': 4, 'boneslash': 4, 'flurry': 4, 'stomp': 4}
+REL_FRAME = {'lance': 4, 'skyfall': 4, 'hammer': 4, 'forgeslam': 4, 'mace': 4, 'dawn': 4, 'shortsword': 4, 'blades': 4, 'scimitar': 4, 'whirl': 4, 'rapier': 4, 'riposte': 4, 'staff': 4, 'palm': 4, 'spear': 4, 'pierce': 4, 'bow': 4, 'crossbow': 4, 'gun': 4, 'cast': 4, 'volley': 4, 'throw': 3, 'lob': 3, 'heal': 4, 'spit': 4, 'breath': 4, 'scythe': 4, 'reapwave': 4, 'axechop': 4, 'groundslam': 4, 'katana': 4, 'iaido': 4, 'vchop': 4, 'rchop': 4, 'hsword': 4, 'cutlass': 4, 'thunderslam': 4, 'frenzy': 4, 'smite': 4, 'lunge': 4, 'kunai': 4, 'dirk': 4, 'rustblade': 4, 'icedirk': 4, 'shadowcut': 4, 'fangstrike': 4, 'robbery': 4, 'frostlance': 4, 'skyvolley': 4, 'thornfan': 4, 'deadeye': 4, 'ballista': 4, 'axesmash': 4, 'rustsword': 4, 'stabber': 4, 'clubsmash': 4, 'cleave': 4, 'boneslash': 4, 'flurry': 4, 'stomp': 4, 'emberbolt': 4, 'flamewave': 4, 'frostshard': 4, 'iceline': 4, 'sparkbolt': 4, 'chainbolt': 4, 'gemorb': 4, 'elemtrio': 4}
 def measure_muzzle(n, kind, flip, frame=None):
     im = Image.open(os.path.join(root, 'units', n, 'attack.png')).convert('RGBA')
     f = REL_FRAME.get(kind, 3) if frame is None else frame

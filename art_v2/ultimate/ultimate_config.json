@@ -160,7 +160,9 @@
   "cryomancer": {
    "element": "ice",
    "skill": "Glacial Burst",
-   "hits": 4
+   "hits": 4,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "deathknight": {
    "element": "dark",
@@ -186,7 +188,9 @@
   "elementalist": {
    "element": "fire",
    "skill": "Elemental Fury",
-   "hits": 5
+   "hits": 5,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "engineer": {
    "element": "lightning",
@@ -267,7 +271,9 @@
   "pyromancer": {
    "element": "fire",
    "skill": "Inferno",
-   "hits": 5
+   "hits": 5,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "ranger": {
    "element": "poison",
@@ -310,7 +316,9 @@
   "stormcaller": {
    "element": "lightning",
    "skill": "Tempest",
-   "hits": 6
+   "hits": 6,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "summoner": {
    "element": "dark",

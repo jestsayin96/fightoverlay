@@ -57,8 +57,8 @@
   },
   "cryomancer": {
    "k": [
-    "cast",
-    "cast"
+    "frostshard",
+    "iceline"
    ]
   },
   "deathknight": {
@@ -81,8 +81,8 @@
   },
   "elementalist": {
    "k": [
-    "cast",
-    "cast"
+    "gemorb",
+    "elemtrio"
    ],
    "muzzle": [
     36,
@@ -177,8 +177,8 @@
   },
   "pyromancer": {
    "k": [
-    "cast",
-    "cast"
+    "emberbolt",
+    "flamewave"
    ]
   },
   "ranger": {
@@ -223,8 +223,8 @@
   },
   "stormcaller": {
    "k": [
-    "cast",
-    "cast"
+    "sparkbolt",
+    "chainbolt"
    ]
   },
   "streamer_jester": {
