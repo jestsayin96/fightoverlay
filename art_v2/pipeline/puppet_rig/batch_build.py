@@ -71,6 +71,14 @@ def build_one(name):
     if fam == 'hum':
         arch = 'humanoid_caster' if name in CASTER else 'humanoid_melee'; A = importlib.import_module('archetypes.' + arch); cfg = copy.deepcopy(A.CFG)
         if spec: A = US.patch(A, spec)
+        if os.environ.get('ATK_ALT') and not spec:   # spec-less humanoid monster: secondary motion = bigger wind-up, heavier strike
+            def _row(i, r):
+                r = list(r); h = r[-1]
+                if i in (1, 2): r = [v * 1.5 for v in r[:-1]] + [h]
+                elif i in (3, 4, 5): r = [v * .8 for v in r[:-1]] + [h]
+                return tuple(r)
+            A.ATK = [_row(i, r) for i, r in enumerate(A.ATK)]; A.ATK[1] = A.ATK[1][:-1] + (240,); A.ATK[2] = A.ATK[2][:-1] + (200,); A.ATK[3] = A.ATK[3][:-1] + (40,)
+            A.ATTACK_HOLDS = [a[-1] for a in A.ATK]
         fg = m > 0.3; ys, xs = np.where(fg); lg = fg[:, 430:700]; lys = np.where(lg.any(1))[0]; gy = int(np.percentile(lys, 99.5)) if len(lys) else int(np.percentile(ys, 99.7)); body = fg.copy(); body[:, :420] = False
         by, bx = np.where(body); top = int(by.min()) if len(by) else int(ys.min())
         foot = fg[gy - 45:gy + 1, 400:700]; fx_ = np.where(foot.any(0))[0]; gx = int(400 + fx_.mean()) if len(fx_) else 535

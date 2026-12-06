@@ -3,6 +3,28 @@ make(fam, mask01) -> namespace with CFG + idle/walk/attack/death tables (same in
 import math, numpy as np
 from types import SimpleNamespace as NS
 ATK_HOLDS = [110, 260, 60, 45, 120, 150, 150]
+import os
+ALT = bool(os.environ.get('ATK_ALT'))          # ATK_ALT=1 builds the secondary (attack2) motion: a bigger wind-up, a jump/rear-up/dive, a heavier follow-through
+ALT_HOLDS = [100, 240, 200, 40, 90, 160, 150]
+def _alt(atk, fam):
+    if not ALT: return atk
+    o = []
+    for i, r in enumerate(atk):
+        r = list(r)
+        if i in (1, 2): r = [v * 1.5 for v in r]
+        elif i in (3, 4, 5): r = [v * .8 for v in r]
+        if fam == 'blob':    # (rot,dx,dy,sx,sy): squash then leap
+            if i == 2: r[2] -= .14; r[4] = 1.25; r[3] = .85
+            if i == 4: r[2] += .02
+        elif fam == 'beast': # (dy,dx,ln,lf,lb,hd,tl): rear up, then slam down
+            if i == 2: r[0] -= .12; r[2] += 14
+            if i == 4: r[0] += .03; r[2] -= 4
+        elif fam == 'flyer': # (f,dx,dy,ln): climb, then dive
+            if i == 2: r[2] -= .12
+            if i == 4: r[2] += .12; r[3] += 8
+        o.append(tuple(r))
+    return o
+if ALT: ATK_HOLDS = ALT_HOLDS
 def _bbox(m):
     ys, xs = np.where(m > 0.3); return xs.min(), ys.min(), xs.max(), ys.max()
 def _base(m, canvas=(1800, 1250, 330, 120)):
@@ -23,6 +45,7 @@ def blob(m):
             p = i / 6 * 2 * math.pi; hop = abs(math.sin(p)); o.append(B(4 * math.sin(p), 0, -0.10 * h * hop, 1 + .06 * (1 - hop) - .02, .94 + .10 * hop))
         return o
     atk = [(0, -.04, 0, 1.08, .92), (-4, -.08, 0, 1.12, .86), (0, -.02, -.05, .95, 1.08), (6, .18, -.03, .9, 1.12), (8, .30, 0, 1.12, .88), (5, .25, 0, 1.05, .95), (0, .08, 0, 1, 1)]
+    atk = _alt(atk, 'blob')
     attack = lambda: [B(r, dx * w, dy * h, sx, sy) for r, dx, dy, sx, sy in atk]
     death = lambda: [B(0, -.02 * w, 0, 1.1, .86), B(3, -.05 * w, 0, 1.28, .58), B(0, -.08 * w, 0, 1.55, .32), B(0, -.1 * w, 0, 1.85, .16)]
     return NS(CFG=c, idle=idle, walk=walk, attack=attack, death=death, ATTACK_HOLDS=ATK_HOLDS, SMEAR={}, DEATH_ALPHA=[1, .88, .6, .32])
@@ -40,6 +63,7 @@ def flyer(m):
     idle = lambda: [P(0, 0), P(10, -.02 * h), P(16, -.035 * h), P(8, -.02 * h)]
     walk = lambda: [P(20 * math.sin(i / 6 * 6.283), -.05 * h * (1 + math.sin(i / 6 * 6.283)) / 2) for i in range(6)]
     atk = [(-12, 0, -.03, -4), (-18, -.02 * w, -.05, -6), (6, 0, -.03, 0), (24, .12 * w, .02, 9), (30, .24 * w, .04, 13), (14, .2 * w, .02, 9), (4, .06 * w, 0, 2)]
+    atk = _alt(atk, 'flyer')
     attack = lambda: [P(f, dy * h, dx, lean=ln) for f, dx, dy, ln in atk]
     def death():
         d = []
@@ -64,6 +88,7 @@ def beast(m):
     idle = lambda: [P(0), P(-.012 * h, hd=-1.5, tl=2), P(-.022 * h, hd=-2.5, tl=4), P(-.012 * h, hd=-1.5, tl=2)]
     walk = lambda: [P(-.04 * h * abs(math.sin(i / 6 * 6.283)), 0, 1.5 * math.sin(i / 6 * 6.283), 10 * math.sin(i / 6 * 6.283), -10 * math.sin(i / 6 * 6.283), -2 * math.sin(i / 6 * 6.283), 5 * math.sin(i / 6 * 6.283 + 1)) for i in range(6)]
     atk = [(0, -.04, -3, 0, 0, -4, 0), (.01, -.08, -6, 5, -4, -9, 4), (-.03, 0, 3, -4, 4, 5, -4), (-.02, .16, 10, -9, 8, 14, -8), (0, .30, 13, -11, 10, 16, -10), (0, .26, 8, -7, 7, 8, -6), (0, .08, 3, -2, 2, 2, 0)]
+    atk = _alt(atk, 'beast')
     attack = lambda: [P(dy * h, dx * w, ln, lf, lb, hd, tl) for dy, dx, ln, lf, lb, hd, tl in atk]
     def death():
         d = []
