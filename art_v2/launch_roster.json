@@ -111,11 +111,11 @@
   "witch",
   "wolf",
   "worm",
+  "wraith",
   "wyvern",
   "zombie"
  ],
  "follow_up": {
-  "wraith": "oversized hood, cropped art, hard to read",
   "skeleton_blue_mage": "staff crystal splits during attack (art touches edge)"
  }
 }

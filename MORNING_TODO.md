@@ -41,18 +41,18 @@ Live already has hand-written ultimates for: orc_warrior, skeleton, goblin, trol
 ## To publish (only after your go-ahead)
 Merge `review/recuts` into main, bump BUILD_ID, push, confirm the Pages deploy.
 
-## Published (2026-12-06, build batch9-sound-v26) - supersedes the batch8 notes
-Done since batch8:
-- SOUND tab (setup screen): master volume, sound source (recorded / recorded-only / old beeps), 8 per-category volumes (combat, spells, monsters, hero events, kill streaks, boss and ultimates, loot, ambience), rapid-fire limiter, max sounds at once, pitch, pitch variation, tone, bass boost, room echo, stereo panning, loudness limiter, plus 12 test buttons. All saved, and carried in the OBS link.
-- 19 sound events / 47 .ogg files in art_v2/audio (manifest.json). Made with Music Studio's AI Sound Maker (read-only use; the studio repo was not touched). Missing files fall back to the old beeps.
-- Hooks: melee/heavy hit, spell hit, arrows, spell cast, boss ultimate, heal, monster die/spawn, boss spawn/defeat, hero down/join/level-up, kill streaks 2/3/4, loot, forest ambience loop.
-- boar, crab, eyebeast, hydra, rock_elemental: re-cut at a slightly smaller scale (-8% to -15%) so they have a real secondary strip.
-- druid: now on the rig pipeline (v2) with a real secondary strip; baked ground patch removed from the source mask.
+## Published (2026-12-06, build batch10-final-v27) - supersedes batch8/batch9 notes
+Done:
+- SOUND tab: master volume, sound source (recorded / recorded only / old beeps), 8 per-category volumes, rapid-fire limiter, max sounds at once, pitch, pitch variation, tone, bass boost, room echo, stereo panning, loudness limiter, 12 test buttons. Saved and carried in the OBS link.
+- 19 sound events / 47 .ogg files in art_v2/audio (manifest.json), made with Music Studio's AI Sound Maker (studio repo untouched). Missing files fall back to the old beeps.
+- boar, crab, eyebeast, hydra, rock_elemental: re-cut 8-15% smaller with real secondary strips.
+- druid: on the rig pipeline with a real secondary strip; ground patch removed and boots restored.
+- wraith: new art generated locally (SDXL base + openpose ControlNet + BiRefNet, same as the rest of the roster), rig-built with a real secondary strip, on the v2 pipeline (the old two-figure art is gone).
+- bat, dragon, gargoyle, imp_flyer, wyvern: own secondary strip (long wind-up, hover-lift, snap strike) re-sequenced from their attack frames. No new poses: the wing swing cannot be widened inside the 220x180 cell without shrinking them 34-39%.
+- skeleton_blue_mage: parked on purpose (no source raw, crystal-splits defect, duplicates skeleton_mage). Strips stay in art_v2/units but it is not in launch_roster.
 
-Still open (true edge cases):
+Still true / open:
 - AUDIO LICENSE: Stable Audio Open = Stability Community License (free commercial use under USD 1M/yr revenue). Replace art_v2/audio before large-scale sale if that cap matters.
-- Flyers bat, dragon, gargoyle, imp_flyer, wyvern: wing swing needs 34-39% smaller art to fit the 220x180 cell, so they share the primary strip for the secondary (own timing/VFX only).
-- wraith: the source art is two figures overlapping (giant cloak + small hooded fighter); stays on the old 120px sprite until it is regenerated.
-- skeleton_blue_mage: parked. No source raw, crystal-splits defect, and it duplicates skeleton_mage; not in the roster.
-- Contact sheets 2-6, hero facing and every clip are still unchecked by eye.
-- Sounds were verified by decode/playback tests, not by ear: you pick favourites.
+- Flyer secondaries are tempo/lift variations, not new wing poses. Real new poses need a bigger cell or a different rig.
+- wraith faces front/three-quarter (ambiguous like other front-facing monsters); not in FACES_LEFT.
+- Not checked by eye: contact sheets 2-6, hero facing, every clip, and the sounds by ear (decode/playback tests only).
