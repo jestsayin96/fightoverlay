@@ -147,8 +147,8 @@
   },
   "necromancer": {
    "k": [
-    "cast",
-    "cast"
+    "bonebolt",
+    "graspburst"
    ]
   },
   "ninja": {
@@ -235,8 +235,8 @@
   },
   "summoner": {
    "k": [
-    "cast",
-    "cast"
+    "spiritorb",
+    "summonstrike"
    ]
   },
   "templar": {
@@ -253,14 +253,14 @@
   },
   "warlock": {
    "k": [
-    "cast",
-    "cast"
+    "hexbolt",
+    "hellfire"
    ]
   },
   "witch": {
    "k": [
-    "cast",
-    "cast"
+    "hexorb",
+    "cauldron"
    ]
   },
   "bat": {

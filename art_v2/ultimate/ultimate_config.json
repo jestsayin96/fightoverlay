@@ -240,7 +240,9 @@
   "necromancer": {
    "element": "dark",
    "skill": "Bone Harvest",
-   "hits": 4
+   "hits": 4,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "ninja": {
    "element": "dark",
@@ -323,7 +325,9 @@
   "summoner": {
    "element": "dark",
    "skill": "Summon Legion",
-   "hits": 4
+   "hits": 4,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "templar": {
    "element": "shield",
@@ -342,12 +346,16 @@
   "warlock": {
    "element": "dark",
    "skill": "Hellgate",
-   "hits": 4
+   "hits": 4,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "witch": {
    "element": "poison",
    "skill": "Hex Brew",
-   "hits": 4
+   "hits": 4,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "streamer_jester": {
    "element": "dark",
