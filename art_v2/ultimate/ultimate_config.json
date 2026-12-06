@@ -108,7 +108,9 @@
   "archer": {
    "element": "lightning",
    "skill": "Arrow Storm",
-   "hits": 5
+   "hits": 5,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "assassin": {
    "element": "dark",
@@ -151,7 +153,9 @@
   "crossbowman": {
    "element": "lightning",
    "skill": "Ballista Barrage",
-   "hits": 5
+   "hits": 5,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "cryomancer": {
    "element": "ice",
@@ -206,7 +210,9 @@
   "hunter": {
    "element": "poison",
    "skill": "Venom Volley",
-   "hits": 5
+   "hits": 5,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "lancer": {
    "element": "lightning",
@@ -266,7 +272,9 @@
   "ranger": {
    "element": "poison",
    "skill": "Thornstorm",
-   "hits": 5
+   "hits": 5,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "rogue": {
    "element": "poison",

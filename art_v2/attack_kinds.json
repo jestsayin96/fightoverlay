@@ -10,7 +10,7 @@
   "archer": {
    "k": [
     "bow",
-    "volley"
+    "skyvolley"
    ]
   },
   "assassin": {
@@ -52,7 +52,7 @@
   "crossbowman": {
    "k": [
     "crossbow",
-    "crossbow"
+    "ballista"
    ]
   },
   "cryomancer": {
@@ -110,7 +110,7 @@
   "hunter": {
    "k": [
     "gun",
-    "volley"
+    "deadeye"
    ],
    "muzzle": [
     58,
@@ -184,7 +184,7 @@
   "ranger": {
    "k": [
     "bow",
-    "volley"
+    "thornfan"
    ]
   },
   "rogue": {
