@@ -12,3 +12,7 @@ Contains first-pass rebuilds: archer (REDO, new raw `raw_a2/archer.png` from see
 - Caveat archer redo: cleaned image still has a long arrow/string line crossing the body lower-left and a loose string tail below the bow; please judge the video. 81004/81006 are alternates (arrow direction worse).
 - bard/sage isolated (see above).
 - Approve -> merge `review/recuts` into main, bump BUILD_ID, push.
+
+## IMPORTANT - found during night capture
+- The monster elite/boss ultimate registration (`registerMobUlts`) was accidentally placed INSIDE the generated V2 block and got wiped on the next `gen_v2_table.py` run, so LIVE main (`batch7c-docs-v24`) is missing the new generic elite/boss monster ultimates (hand-written ones such as skeleton, orc_warrior, goblin, troll, bosses remain). Fixed on branch `review/recuts` (commit 65627c6): now placed after `/*V2_ATK_END*/`, survives regeneration, bosses get an extra epic finisher on top of existing ults. Banner check (cut-in frames @2fps): skeleton 5, ogre 4, dragon 3, lich 4, minotaur 3, demonking 3, hydra 3, golem 4, werewolf 4, bandit_boss 4; heroes archer 6, engineer 5, monk 7, frost_assassin 5, alchemist 4.
+- To publish: merge `review/recuts` into main, bump BUILD_ID, push (not done - waiting on your review).
