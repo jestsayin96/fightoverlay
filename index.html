@@ -107,11 +107,11 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;
 #bossbar .fil{height:100%;width:100%;background:linear-gradient(90deg,#ff7a18,var(--boss));
   transition:width .15s linear}
 
-#toast{position:absolute;left:50%;top:170px;transform:translateX(-50%) translateY(-8px);
-  font-size:30px;letter-spacing:.06em;opacity:0;text-align:center;
-  text-shadow:0 3px 18px rgba(0,0,0,.95);transition:opacity .22s,transform .22s;
-  background:rgba(6,11,15,.85);padding:8px 18px;border-radius:6px;
-  border:1px solid rgba(255,255,255,.12);max-width:80vw}
+#toast{position:absolute;left:50%;top:104px;transform:translateX(-50%) translateY(-6px);
+  font-size:18px;line-height:1.15;letter-spacing:.07em;opacity:0;text-align:center;white-space:nowrap;
+  text-shadow:0 2px 10px rgba(0,0,0,.95);transition:opacity .22s,transform .22s;
+  background:rgba(6,11,15,.82);padding:4px 14px;border-radius:5px;
+  border:1px solid rgba(255,255,255,.12);max-width:min(760px,92vw);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 body.dkcine #toast{display:none}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -4669,7 +4669,7 @@ defSprite("mob_goblin", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:67, holds:{"i
    python3 art_v2/tools/gen_v2_table.py after editing overlay_scale.json.
    Frame holds come from each unit's sprite_meta.json (ms; only ratios matter).
    ================================================================== */
-const BUILD_ID = "batch10-final-v27";
+const BUILD_ID = "batch10-hud-v28";
 try{ const bt=document.getElementById("buildtag"); if(bt) bt.textContent="build "+BUILD_ID; console.log("Jester's Village build", BUILD_ID); }catch(_){}
 const V2_ON = !/[?&]v2=0\b/.test(location.search);
 const V2_RENDER_SCALE = (()=>{ const m=/[?&]v2scale=([\d.]+)/.exec(location.search); return m?Math.min(2,Math.max(.5,+m[1])):1; })();
@@ -7078,6 +7078,11 @@ function hud(dt){
       : "linear-gradient(90deg,#ff7a18,var(--boss))";
   } else bb.classList.remove("on");
   if (toastT>0){ toastT-=dt; if(toastT<=0) $("toast").classList.remove("on"); }
+  /* the callout hangs 8px under whatever top banner is showing (boss bar, minigame line), else sits at the top */
+  { let bot = 40; const bbE=$("bossbar"), mgE=$("mg");
+    if (bbE.classList.contains("on")) bot = Math.max(bot, bbE.offsetTop + bbE.offsetHeight);
+    if (mgE.classList.contains("on")) bot = Math.max(bot, mgE.offsetTop + mgE.offsetHeight);
+    const ty = bot + 8; if (ty !== hud._ty){ hud._ty = ty; $("toast").style.top = ty + "px"; } }
   const mg=$("mg");
   let label="";
   if (MG.kind==="royale-join") label="BATTLE ROYALE — TYPE !JOIN   "+Math.ceil(Math.max(0,MG.until-V.t))+"s";
