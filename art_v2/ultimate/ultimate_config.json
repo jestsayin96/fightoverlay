@@ -257,7 +257,9 @@
   "samurai": {
    "element": "ice",
    "skill": "Moonlit Iaido",
-   "hits": 4
+   "hits": 4,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "shaman": {
    "element": "poison",
