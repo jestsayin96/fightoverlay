@@ -41,10 +41,18 @@ Live already has hand-written ultimates for: orc_warrior, skeleton, goblin, trol
 ## To publish (only after your go-ahead)
 Merge `review/recuts` into main, bump BUILD_ID, push, confirm the Pages deploy.
 
-## Published (2026-12-06, build batch8-recuts-v25)
-review/recuts merged into main on Mr. E's go-ahead; no further clips rendered.
-Not rebuilt (no source art in the rig pipeline; fall back to their primary attack):
-- druid, wraith: legacy defSprite units, no raw art / rig spec; need new local generation.
-- skeleton_blue_mage: unused in game (no references).
-- 10 monsters with primary-copy secondary: bat, boar, crab, dragon, eyebeast, gargoyle, hydra, imp_flyer, rock_elemental, wyvern.
-Still unchecked by eye: contact sheets 2-4 and heroes 1-2, hero facing, targeted close-ups.
+## Published (2026-12-06, build batch9-sound-v26) - supersedes the batch8 notes
+Done since batch8:
+- SOUND tab (setup screen): master volume, sound source (recorded / recorded-only / old beeps), 8 per-category volumes (combat, spells, monsters, hero events, kill streaks, boss and ultimates, loot, ambience), rapid-fire limiter, max sounds at once, pitch, pitch variation, tone, bass boost, room echo, stereo panning, loudness limiter, plus 12 test buttons. All saved, and carried in the OBS link.
+- 19 sound events / 47 .ogg files in art_v2/audio (manifest.json). Made with Music Studio's AI Sound Maker (read-only use; the studio repo was not touched). Missing files fall back to the old beeps.
+- Hooks: melee/heavy hit, spell hit, arrows, spell cast, boss ultimate, heal, monster die/spawn, boss spawn/defeat, hero down/join/level-up, kill streaks 2/3/4, loot, forest ambience loop.
+- boar, crab, eyebeast, hydra, rock_elemental: re-cut at a slightly smaller scale (-8% to -15%) so they have a real secondary strip.
+- druid: now on the rig pipeline (v2) with a real secondary strip; baked ground patch removed from the source mask.
+
+Still open (true edge cases):
+- AUDIO LICENSE: Stable Audio Open = Stability Community License (free commercial use under USD 1M/yr revenue). Replace art_v2/audio before large-scale sale if that cap matters.
+- Flyers bat, dragon, gargoyle, imp_flyer, wyvern: wing swing needs 34-39% smaller art to fit the 220x180 cell, so they share the primary strip for the secondary (own timing/VFX only).
+- wraith: the source art is two figures overlapping (giant cloak + small hooded fighter); stays on the old 120px sprite until it is regenerated.
+- skeleton_blue_mage: parked. No source raw, crystal-splits defect, and it duplicates skeleton_mage; not in the roster.
+- Contact sheets 2-6, hero facing and every clip are still unchecked by eye.
+- Sounds were verified by decode/playback tests, not by ear: you pick favourites.

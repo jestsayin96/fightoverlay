@@ -26,6 +26,7 @@
   "dire_wolf",
   "dragon",
   "drake",
+  "druid",
   "duelist",
   "dwarf_warrior",
   "elementalist",
@@ -114,7 +115,6 @@
   "zombie"
  ],
  "follow_up": {
-  "druid": "baked green ground blob at feet in art",
   "wraith": "oversized hood, cropped art, hard to read",
   "skeleton_blue_mage": "staff crystal splits during attack (art touches edge)"
  }

@@ -22,5 +22,5 @@
 Per-unit element/skill/hits and all timings live in `art_v2/ultimate/ultimate_config.json`.
 
 ## Known follow-ups
-druid, wraith and skeleton_blue_mage are not launch-ready (see LAUNCH_ROSTER.md) and still use old art or are not in rotation.
+druid is now launch-ready. wraith still uses old art (source art needs regenerating) and skeleton_blue_mage is parked (see MORNING_TODO.md).
 Old third-party-era art remains for any key with no v2 equivalent: see PROVENANCE_AND_LICENSING.md.

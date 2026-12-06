@@ -1,0 +1,87 @@
+{
+ "amb_forest": [
+  "amb_forest_1.ogg"
+ ],
+ "boss_down": [
+  "boss_down_1.ogg",
+  "boss_down_2.ogg"
+ ],
+ "boss_spawn": [
+  "boss_spawn_1.ogg",
+  "boss_spawn_2.ogg"
+ ],
+ "heal": [
+  "heal_1.ogg",
+  "heal_2.ogg",
+  "heal_3.ogg"
+ ],
+ "hero_down": [
+  "hero_down_1.ogg",
+  "hero_down_2.ogg",
+  "hero_down_3.ogg"
+ ],
+ "hero_join": [
+  "hero_join_1.ogg",
+  "hero_join_2.ogg"
+ ],
+ "hit_heavy": [
+  "hit_heavy_1.ogg",
+  "hit_heavy_2.ogg",
+  "hit_heavy_3.ogg"
+ ],
+ "hit_melee": [
+  "hit_melee_1.ogg",
+  "hit_melee_2.ogg",
+  "hit_melee_3.ogg"
+ ],
+ "hit_spell": [
+  "hit_spell_1.ogg",
+  "hit_spell_2.ogg",
+  "hit_spell_3.ogg"
+ ],
+ "level_up": [
+  "level_up_1.ogg",
+  "level_up_2.ogg",
+  "level_up_3.ogg"
+ ],
+ "loot": [
+  "loot_1.ogg",
+  "loot_2.ogg",
+  "loot_3.ogg"
+ ],
+ "mob_die": [
+  "mob_die_1.ogg",
+  "mob_die_2.ogg",
+  "mob_die_3.ogg"
+ ],
+ "mob_spawn": [
+  "mob_spawn_1.ogg",
+  "mob_spawn_2.ogg"
+ ],
+ "shoot": [
+  "shoot_1.ogg",
+  "shoot_2.ogg",
+  "shoot_3.ogg"
+ ],
+ "spell_cast": [
+  "spell_cast_1.ogg",
+  "spell_cast_2.ogg",
+  "spell_cast_3.ogg"
+ ],
+ "streak_2": [
+  "streak_2_1.ogg",
+  "streak_2_2.ogg"
+ ],
+ "streak_3": [
+  "streak_3_1.ogg",
+  "streak_3_2.ogg"
+ ],
+ "streak_4": [
+  "streak_4_1.ogg",
+  "streak_4_2.ogg"
+ ],
+ "ult_boss": [
+  "ult_boss_1.ogg",
+  "ult_boss_2.ogg"
+ ]
+}
