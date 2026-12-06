@@ -103,7 +103,9 @@
   "alchemist": {
    "element": "poison",
    "skill": "Toxic Flask",
-   "hits": 4
+   "hits": 4,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "archer": {
    "element": "lightning",
@@ -199,7 +201,9 @@
   "engineer": {
    "element": "lightning",
    "skill": "Tesla Surge",
-   "hits": 5
+   "hits": 5,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "frost_assassin": {
    "element": "ice",

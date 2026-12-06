@@ -3,8 +3,8 @@
  "units": {
   "alchemist": {
    "k": [
-    "throw",
-    "lob"
+    "flaskhurl",
+    "brewburst"
    ]
   },
   "archer": {
@@ -91,8 +91,8 @@
   },
   "engineer": {
    "k": [
-    "gun",
-    "lob"
+    "steamshot",
+    "gearmines"
    ]
   },
   "frost_assassin": {
@@ -266,163 +266,163 @@
   "bat": {
    "k": [
     "bite",
-    "claw"
+    "m2_bat"
    ]
   },
   "boar": {
    "k": [
     "bite",
-    "claw"
+    "m2_boar"
    ]
   },
   "crocodile": {
    "k": [
     "bite",
-    "claw"
+    "m2_crocodile"
    ]
   },
   "dire_wolf": {
    "k": [
     "bite",
-    "claw"
+    "m2_dire_wolf"
    ]
   },
   "lion": {
    "k": [
     "bite",
-    "claw"
+    "m2_lion"
    ]
   },
   "panther": {
    "k": [
     "bite",
-    "claw"
+    "m2_panther"
    ]
   },
   "rat": {
    "k": [
     "bite",
-    "claw"
+    "m2_rat"
    ]
   },
   "serpent": {
    "k": [
     "bite",
-    "claw"
+    "m2_serpent"
    ]
   },
   "hydra": {
    "k": [
     "bite",
-    "claw"
+    "m2_hydra"
    ]
   },
   "wolf": {
    "k": [
     "bite",
-    "claw"
+    "m2_wolf"
    ]
   },
   "werewolf": {
    "k": [
     "bite",
-    "claw"
+    "m2_werewolf"
    ]
   },
   "worm": {
    "k": [
     "bite",
-    "claw"
+    "m2_worm"
    ]
   },
   "wyvern": {
    "k": [
     "bite",
-    "claw"
+    "m2_wyvern"
    ]
   },
   "spider": {
    "k": [
     "bite",
-    "claw"
+    "m2_spider"
    ]
   },
   "scorpion": {
    "k": [
     "bite",
-    "claw"
+    "m2_scorpion"
    ]
   },
   "crab": {
    "k": [
     "bite",
-    "claw"
+    "m2_crab"
    ]
   },
   "vampire": {
    "k": [
     "bite",
-    "claw"
+    "m2_vampire"
    ]
   },
   "wasp": {
    "k": [
     "bite",
-    "claw"
+    "m2_wasp"
    ]
   },
   "bigzombie": {
    "k": [
     "slam",
-    "claw"
+    "m2_bigzombie"
    ]
   },
   "bear": {
    "k": [
     "slam",
-    "claw"
+    "m2_bear"
    ]
   },
   "cyclops": {
    "k": [
     "slam",
-    "claw"
+    "m2_cyclops"
    ]
   },
   "ogre": {
    "k": [
     "slam",
-    "claw"
+    "m2_ogre"
    ]
   },
   "golem": {
    "k": [
     "slam",
-    "claw"
+    "m2_golem"
    ]
   },
   "fire_golem": {
    "k": [
     "slam",
-    "claw"
+    "m2_fire_golem"
    ]
   },
   "ice_golem": {
    "k": [
     "slam",
-    "claw"
+    "m2_ice_golem"
    ]
   },
   "iron_golem": {
    "k": [
     "slam",
-    "claw"
+    "m2_iron_golem"
    ]
   },
   "minotaur": {
    "k": [
     "slam",
-    "claw"
+    "m2_minotaur"
    ]
   },
   "troll": {
@@ -434,121 +434,121 @@
   "treant": {
    "k": [
     "slam",
-    "claw"
+    "m2_treant"
    ]
   },
   "mummy": {
    "k": [
     "slam",
-    "claw"
+    "m2_mummy"
    ]
   },
   "rock_elemental": {
    "k": [
     "slam",
-    "claw"
+    "m2_rock_elemental"
    ]
   },
   "zombie": {
    "k": [
     "slam",
-    "claw"
+    "m2_zombie"
    ]
   },
   "ghoul": {
    "k": [
     "slam",
-    "claw"
+    "m2_ghoul"
    ]
   },
   "bandit_boss": {
    "k": [
     "slam",
-    "claw"
+    "m2_bandit_boss"
    ]
   },
   "beetle": {
    "k": [
     "slam",
-    "claw"
+    "m2_beetle"
    ]
   },
   "slime": {
    "k": [
     "spit",
-    "slam"
+    "m2_slime"
    ]
   },
   "ooze": {
    "k": [
     "spit",
-    "slam"
+    "m2_ooze"
    ]
   },
   "jelly": {
    "k": [
     "spit",
-    "slam"
+    "m2_jelly"
    ]
   },
   "mushroom": {
    "k": [
     "spit",
-    "slam"
+    "m2_mushroom"
    ]
   },
   "swampy": {
    "k": [
     "spit",
-    "slam"
+    "m2_swampy"
    ]
   },
   "toad": {
    "k": [
     "spit",
-    "slam"
+    "m2_toad"
    ]
   },
   "pumpkin": {
    "k": [
     "spit",
-    "slam"
+    "m2_pumpkin"
    ]
   },
   "eyebeast": {
    "k": [
     "cast",
-    "claw"
+    "m2_eyebeast"
    ]
   },
   "flamesprite": {
    "k": [
     "cast",
-    "claw"
+    "m2_flamesprite"
    ]
   },
   "wisp": {
    "k": [
     "cast",
-    "claw"
+    "m2_wisp"
    ]
   },
   "lich": {
    "k": [
     "cast",
-    "claw"
+    "m2_lich"
    ]
   },
   "goblin_shaman": {
    "k": [
     "cast",
-    "claw"
+    "m2_goblin_shaman"
    ]
   },
   "skeleton_mage": {
    "k": [
     "cast",
-    "claw"
+    "m2_skeleton_mage"
    ]
   },
   "skeleton_blue_mage": {
@@ -560,19 +560,19 @@
   "iceelem": {
    "k": [
     "cast",
-    "claw"
+    "m2_iceelem"
    ]
   },
   "ghost": {
    "k": [
     "cast",
-    "claw"
+    "m2_ghost"
    ]
   },
   "shade": {
    "k": [
     "cast",
-    "claw"
+    "m2_shade"
    ]
   },
   "wraith": {
@@ -584,37 +584,37 @@
   "phoenix": {
    "k": [
     "cast",
-    "claw"
+    "m2_phoenix"
    ]
   },
   "mimic": {
    "k": [
     "cast",
-    "claw"
+    "m2_mimic"
    ]
   },
   "dragon": {
    "k": [
     "breath",
-    "claw"
+    "m2_dragon"
    ]
   },
   "drake": {
    "k": [
     "breath",
-    "claw"
+    "m2_drake"
    ]
   },
   "demon": {
    "k": [
     "chop",
-    "breath"
+    "m2_demon"
    ]
   },
   "demonking": {
    "k": [
     "chop",
-    "breath"
+    "m2_demonking"
    ]
   },
   "goblin": {
@@ -626,7 +626,7 @@
   "kobold": {
    "k": [
     "thrust",
-    "throw"
+    "m2_kobold"
    ]
   },
   "orc_warrior": {
@@ -638,19 +638,19 @@
   "masked_orc": {
    "k": [
     "chop",
-    "throw"
+    "m2_masked_orc"
    ]
   },
   "gnoll": {
    "k": [
     "chop",
-    "throw"
+    "m2_gnoll"
    ]
   },
   "lizardman": {
    "k": [
     "chop",
-    "throw"
+    "m2_lizardman"
    ]
   },
   "skeleton": {
@@ -662,43 +662,43 @@
   "imp": {
    "k": [
     "claw",
-    "cast"
+    "m2_imp"
    ]
   },
   "imp_flyer": {
    "k": [
     "claw",
-    "cast"
+    "m2_imp_flyer"
    ]
   },
   "chort": {
    "k": [
     "chop",
-    "throw"
+    "m2_chort"
    ]
   },
   "harpy_warrior": {
    "k": [
     "chop",
-    "throw"
+    "m2_harpy_warrior"
    ]
   },
   "gargoyle": {
    "k": [
     "slam",
-    "claw"
+    "m2_gargoyle"
    ]
   },
   "scarecrow": {
    "k": [
     "claw",
-    "slam"
+    "m2_scarecrow"
    ]
   },
   "harpy": {
    "k": [
     "claw",
-    "throw"
+    "m2_harpy"
    ]
   },
   "druid": {
