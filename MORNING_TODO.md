@@ -40,3 +40,11 @@ Live already has hand-written ultimates for: orc_warrior, skeleton, goblin, trol
 
 ## To publish (only after your go-ahead)
 Merge `review/recuts` into main, bump BUILD_ID, push, confirm the Pages deploy.
+
+## Published (2026-12-06, build batch8-recuts-v25)
+review/recuts merged into main on Mr. E's go-ahead; no further clips rendered.
+Not rebuilt (no source art in the rig pipeline; fall back to their primary attack):
+- druid, wraith: legacy defSprite units, no raw art / rig spec; need new local generation.
+- skeleton_blue_mage: unused in game (no references).
+- 10 monsters with primary-copy secondary: bat, boar, crab, dragon, eyebeast, gargoyle, hydra, imp_flyer, rock_elemental, wyvern.
+Still unchecked by eye: contact sheets 2-4 and heroes 1-2, hero facing, targeted close-ups.
