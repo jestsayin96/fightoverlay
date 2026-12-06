@@ -39,8 +39,8 @@
   },
   "berserker": {
    "k": [
-    "chop",
-    "throw"
+    "rchop",
+    "frenzy"
    ]
   },
   "cleric": {
@@ -169,8 +169,8 @@
   },
   "pirate": {
    "k": [
-    "chop",
-    "gun"
+    "cutlass",
+    "lunge"
    ]
   },
   "priest": {
@@ -245,14 +245,14 @@
   },
   "templar": {
    "k": [
-    "chop",
-    "cast"
+    "hsword",
+    "smite"
    ]
   },
   "viking": {
    "k": [
-    "chop",
-    "throw"
+    "vchop",
+    "thunderslam"
    ]
   },
   "warlock": {

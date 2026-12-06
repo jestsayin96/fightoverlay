@@ -135,7 +135,9 @@
   "berserker": {
    "element": "fire",
    "skill": "Bloodrage",
-   "hits": 5
+   "hits": 5,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "cleric": {
    "element": "heal",
@@ -227,7 +229,9 @@
   "pirate": {
    "element": "fire",
    "skill": "Broadside",
-   "hits": 4
+   "hits": 4,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "priest": {
    "element": "heal",
@@ -284,12 +288,16 @@
   "templar": {
    "element": "shield",
    "skill": "Holy Bulwark",
-   "hits": 3
+   "hits": 3,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "viking": {
    "element": "lightning",
    "skill": "Thor's Wrath",
-   "hits": 4
+   "hits": 4,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "warlock": {
    "element": "dark",
