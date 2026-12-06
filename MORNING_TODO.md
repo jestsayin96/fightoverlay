@@ -26,5 +26,17 @@ Live already has hand-written ultimates for: orc_warrior, skeleton, goblin, trol
 - archer_REDO.
 - Skeleton BONE RATTLE banner.
 
+## Carried over from round 1 (these were dropped from the round-2 rewrite)
+- Heroes rebuilt on the branch: archer_REDO, bard_REDO and sage_REDO (re-rolled raws, seed 82004 for both, small beret / snug hood), engineer_RECUT_b (built from the engineer_b raw; the 6D engineer raw was not used), monk_RECUT_b (monk_b raw), frost_assassin_RECUT_b (frost_assassin_b raw), alchemist (6D raw). Live main still has the older bard/sage/alchemist strips with a primary-copy secondary until you merge.
+- monk and frost_assassin raws are tall full-body figures, not chibi. Gates pass, but judge the look.
+- archer alternates 81004 / 81006 were worse (arrow direction); not used.
+- Banner cut-in frames seen per clip (2 fps): every one of the 34 new clips shows the banner (14-35 frames at capture rate). Skeleton's banner is worth a look because its round-1 clip predated the final ultimate code.
+- Parade-only change: monsters are flagged elite/boss in the test parade so their ultimates appear in captures. Test mode only; it does not affect the live game.
+
+## Not verified by me
+- I opened only a few of the 34 clips frame by frame (troll, priest, dragon). The rest were checked by script (banner frames present, no right-drift in position data), not by eye. In particular I have not eyeballed monk and frost_assassin edge clipping, or the sage/shaman/medic heal numbers.
+- Hero facing (right) was not re-audited beyond the clips I opened; only monster sheets were audited against raw frames.
+- The manifest's "SHOWS" column still carries some round-1 wording (for example "review branch" notes); the STATUS column is the current one.
+
 ## To publish (only after your go-ahead)
 Merge `review/recuts` into main, bump BUILD_ID, push, confirm the Pages deploy.
