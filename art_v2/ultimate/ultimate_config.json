@@ -123,7 +123,9 @@
   "barbarian": {
    "element": "fire",
    "skill": "Berserk Roar",
-   "hits": 4
+   "hits": 4,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "bard": {
    "element": "heal",

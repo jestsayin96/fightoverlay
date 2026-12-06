@@ -27,8 +27,8 @@
   },
   "barbarian": {
    "k": [
-    "chop",
-    "throw"
+    "axechop",
+    "groundslam"
    ]
   },
   "bard": {
