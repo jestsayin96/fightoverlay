@@ -4,3 +4,11 @@
 - Hero batch 6D (bard, sage, alchemist, engineer): code/kinds in place; strips pending ComfyUI raws (`log_c4c.txt`).
 - Recuts engineer_b, archer_a, monk_b, frost_assassin_b: scope unclear; not done.
 - 6D heroes bard/sage/alchemist/engineer: attack2 temporarily reuses primary strip (fallback so build is consistent); bespoke secondary strips pending ComfyUI raws.
+- bard & sage 6D rebuild ISOLATED: idle_2 head seam gap 14-18 px (>12) after 2+ fixes (neck sweep, extended head poly); oversized hat/hood heads. Live units keep prior strips + fallback attack2. Raws: raw_c4c on PC.
+
+## Review branch `review/recuts` (LOCAL ONLY, NOT PUSHED; main/live = batch7c-docs-v24)
+Contains first-pass rebuilds: archer (REDO, new raw `raw_a2/archer.png` from seed 81002, cleaned via ESRGAN+Canny), engineer (= engineer_b raw), monk (= monk_b raw), frost_assassin (= frost_assassin_b raw), alchemist (6D raw from raw_c4c). Each has new primary + secondary (`attack2`) strips; seam <=12 px and face coverage <=4% pass on both. Parade now flags monsters elite/boss so their ultimates appear in capture videos (test mode only).
+- NOTE: engineer rebuilt from engineer_b; the 6D `engineer` raw (raw_c4c) was not used. Recut specs are the same files as the units' specs.
+- Caveat archer redo: cleaned image still has a long arrow/string line crossing the body lower-left and a loose string tail below the bow; please judge the video. 81004/81006 are alternates (arrow direction worse).
+- bard/sage isolated (see above).
+- Approve -> merge `review/recuts` into main, bump BUILD_ID, push.
