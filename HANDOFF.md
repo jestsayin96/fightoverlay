@@ -40,3 +40,11 @@ copy the strips and sprite_meta.json into `art_v2/units/<unit>/`, regenerate tab
 - `scale_overrides.json` for per-unit size fixes.
 - Art pipeline (local only): SDXL + OpenPose side-view pose reference + Canny ControlNet cleanup, RealESRGAN anime x4 upscaler (never 1.5x latent denoise), BiRefNet masks, SAM 2 point prompts when faster. Auto-pick cleanest seed, save candidate sheets to morning_review.
 - Known gaps: see MORNING_TODO.md (monster/6D secondary strips reuse primary body motion).
+
+## Lessons / tooling added (Dec 2026 overnight)
+- NEVER put hand-written code inside the generated blocks (`V2_TABLE`, `V2_FX`, `V2_ULT`, `V2_ATK`); `gen_v2_table.py` rewrites them. Monster ultimates live in `registerMobUlts`, placed after `/*V2_ATK_END*/`.
+- Recut workflow: raw (right-facing chibi, 1024², `<unit>.png` + `<unit>_mask.png`) -> hand-traced spec (head poly, face ellipse, weapon caps, armR poly, neck/shoulder/fist/ground/tip) -> `/tmp/tune.py`-style neck sweep (raise `neck` until idle_2/attack_4 seam <=12 px) -> secondary build with `SPEC_ATTACK` (windup x1.3, hold list [100,170,160,60,100,120,150]) -> install as attack/attack2 -> `gen_v2_table.py` -> `verify.js`.
+- Oversized hats/hoods fail the seam gap; re-roll with "small tight cap / snug hood" in the prompt rather than fighting the rig.
+- Spec-less monsters: `ATK_ALT=1 python3 batch_build.py <unit>` builds an alternate attack strip for attack2. Gate on final_scale within 2% of the unit's existing strip; otherwise pin with `scale_overrides.json`.
+- `?parade=monsters` flags monsters elite/boss so their ultimates play in capture videos.
+- Review flow: close-ups from `/tmp/zoom/caph.sh` / `capm.sh`, banner check counts cut-in frames.

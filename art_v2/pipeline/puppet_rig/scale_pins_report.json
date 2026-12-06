@@ -1,0 +1,43 @@
+{
+ "note": "secondary (attack2) strips built with SCALE_PIN=1: scale held at the unit existing final_scale, motion damped by ALT_DAMP until nothing clips",
+ "installed": [
+  "bandit_boss",
+  "crocodile",
+  "dire_wolf",
+  "flamesprite",
+  "ghost",
+  "golem",
+  "harpy",
+  "iceelem",
+  "lich",
+  "lizardman",
+  "mimic",
+  "minotaur",
+  "mushroom",
+  "ogre",
+  "ooze",
+  "phoenix",
+  "pumpkin",
+  "shade",
+  "skeleton_mage",
+  "slime",
+  "swampy",
+  "toad",
+  "treant",
+  "wasp",
+  "wisp",
+  "worm"
+ ],
+ "kept_primary_copy": {
+  "bat": "clips at pinned scale even at 10% motion",
+  "boar": "clips at pinned scale even at 10% motion",
+  "crab": "clips at pinned scale even at 10% motion",
+  "dragon": "clips at pinned scale even at 10% motion",
+  "eyebeast": "clips at pinned scale even at 10% motion",
+  "gargoyle": "clips at pinned scale even at 10% motion",
+  "hydra": "clips at pinned scale even at 10% motion",
+  "imp_flyer": "clips at pinned scale even at 10% motion",
+  "rock_elemental": "clips at pinned scale even at 10% motion",
+  "wyvern": "clips at pinned scale even at 10% motion"
+ }
+}
