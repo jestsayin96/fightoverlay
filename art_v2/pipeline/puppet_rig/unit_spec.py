@@ -1,3 +1,4 @@
+import os
 """Anchor-driven per-unit cut ("rig v3").
 A spec (specs/<unit>.json) describes ONE painted raw image in raw-pixel coordinates:
   flip      : true if the raw faces left (the rig mirrors it so the cut always faces right)
@@ -68,15 +69,21 @@ def qa(rig, spec, W, H):
         if share > .015: out.append(f'piece {k} cuts the face ({share:.0%})')
     return out
 
+SEAM_LIMIT = 12   # px (raw 1024 space): how far the head's cut line may slide off the torso in any pose
 def qa_frames(rig, spec, A, W, H, limit=.04):
     """Per-frame: no piece drawn above the head may cover more than `limit` of the face in any idle/walk/attack/death pose."""
     fe = face_ellipse(spec, W); out = []
     if not fe: return out
     yy, xx = np.mgrid[0:H, 0:W]; cx, cy, rx, ry = fe; e = (((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1) & (rig.alpha > 0.3)
+    SEAM = os.environ.get('SEAM_REPORT')
+    base_gap = {}
     for name in ('idle', 'walk', 'attack', 'death'):
         for i, s in enumerate(getattr(A, name)()):
+            if SEAM: print('seam', name, i, rig.seam_gap(s))
             v = rig.face_cover(s, e)
             if v > limit: out.append(f'{name}_{i} covers the face ({v:.0%})')
+            g = rig.seam_gap(s) if name != 'death' else 0   # a collapse is meant to throw the head
+            if g > SEAM_LIMIT: out.append(f'{name}_{i} head seam gap ({g}px)')
     return out
 
 # attack-kind frame tables: (tr,dx,arm,wp,head,cape,cdx,armL,hold_ms). Frame 4 is the release/impact frame the engine times shots and hits to.

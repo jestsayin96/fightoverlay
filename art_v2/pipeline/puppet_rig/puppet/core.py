@@ -1,6 +1,6 @@
 """Generic 2D puppet rig: cut ONE painted source into pieces, pose them, render fixed-anchor cells.
 Archetype modules (archetypes/*.py) only supply a config dict + animation tables."""
-import math, numpy as np, cv2
+import os, math, numpy as np, cv2
 from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
@@ -134,6 +134,30 @@ class Rig:
         tot = max(int(f.sum()), 1); cov = np.zeros_like(f)
         for k in z[z.index('head') + 1:]: cov |= (W_(self.a[k], k) > .5)
         return int((f & cov).sum()) / tot
+
+
+    def seam_gap(self, spec):
+        """How far the head's cut line slides off the body: for points on the head piece's edge that touch the body in the rest
+        pose, the 90th-percentile distance (raw px) between where the head carries them and where the torso carries them."""
+        c = self.cfg
+        if not hasattr(self, '_joint'):
+            Hm = (self.a['head'] > .5).astype(np.uint8); B = np.zeros_like(Hm)
+            for k in self.a:
+                if k in ('torso', 'cape', 'wing'): B |= (self.a[k] > .5).astype(np.uint8)
+            edge = Hm & (1 - cv2.erode(Hm, np.ones((3, 3), np.uint8)))
+            near = cv2.dilate(B, np.ones((13, 13), np.uint8))
+            ys, xs = np.nonzero(edge & near)
+            self._joint = np.stack([xs, ys, np.ones_like(xs)]).astype(float) if len(xs) else None
+        if self._joint is None or 'torso' not in c['pivot']: return 0
+        cache = {}
+        rr, rdx, rdy = spec.get('_root', (0, 0, 0)); R0 = xf(rr, rdx, rdy, c.get('root_pivot', (0, 0)))
+        def T(k):
+            if k in cache: return cache[k]
+            r, dx, dy, *sc = spec.get(k, (0, 0, 0)); m = xf(r, dx, dy, c['pivot'][k], *sc)
+            p = c['parent'].get(k)
+            cache[k] = (T(p) @ m) if p else ((np.eye(3) if k in c.get('root_exclude', ()) else R0) @ m); return cache[k]
+        d = (T('head') @ self._joint)[:2] - (T('torso') @ self._joint)[:2]
+        return int(round(float(np.percentile(np.hypot(d[0], d[1]), 90))))
 
     def world_point(self, spec, piece, pt):
         c = self.cfg; r = {}
