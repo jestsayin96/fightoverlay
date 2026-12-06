@@ -33,8 +33,8 @@
   },
   "bard": {
    "k": [
-    "heal",
-    "cast"
+    "notebolt",
+    "healbard"
    ]
   },
   "berserker": {
@@ -45,8 +45,8 @@
   },
   "cleric": {
    "k": [
-    "heal",
-    "cast"
+    "sunbolt",
+    "healcleric"
    ]
   },
   "crossbowman": {
@@ -131,8 +131,8 @@
   },
   "medic": {
    "k": [
-    "heal",
-    "throw"
+    "syringe",
+    "healmedic"
    ],
    "muzzle": [
     38,
@@ -171,8 +171,8 @@
   },
   "priest": {
    "k": [
-    "heal",
-    "cast"
+    "smitebolt",
+    "healpriest"
    ]
   },
   "pyromancer": {
@@ -195,8 +195,8 @@
   },
   "sage": {
    "k": [
-    "heal",
-    "cast"
+    "sagebolt",
+    "healsage"
    ],
    "muzzle": [
     40,
@@ -211,8 +211,8 @@
   },
   "shaman": {
    "k": [
-    "heal",
-    "cast"
+    "leafdart",
+    "healshaman"
    ]
   },
   "spearman": {

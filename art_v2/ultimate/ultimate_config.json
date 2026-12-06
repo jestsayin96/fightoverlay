@@ -136,7 +136,9 @@
   "bard": {
    "element": "heal",
    "skill": "Anthem of Heroes",
-   "hits": 3
+   "hits": 3,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "berserker": {
    "element": "fire",
@@ -148,7 +150,9 @@
   "cleric": {
    "element": "heal",
    "skill": "Sunlit Mend",
-   "hits": 3
+   "hits": 3,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "crossbowman": {
    "element": "lightning",
@@ -228,7 +232,9 @@
   "medic": {
    "element": "heal",
    "skill": "Field Hospital",
-   "hits": 3
+   "hits": 3,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "monk": {
    "element": "fire",
@@ -268,7 +274,9 @@
   "priest": {
    "element": "heal",
    "skill": "Divine Judgment",
-   "hits": 3
+   "hits": 3,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "pyromancer": {
    "element": "fire",
@@ -294,7 +302,9 @@
   "sage": {
    "element": "heal",
    "skill": "Sage Light",
-   "hits": 3
+   "hits": 3,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "samurai": {
    "element": "ice",
@@ -306,7 +316,9 @@
   "shaman": {
    "element": "poison",
    "skill": "Spirit Bloom",
-   "hits": 4
+   "hits": 4,
+   "hold_ms": 1500,
+   "charge_ms": 900
   },
   "spearman": {
    "element": "shield",
