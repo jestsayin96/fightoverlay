@@ -77,7 +77,9 @@ def build_one(name):
                 if i in (1, 2): r = [v * 1.5 for v in r[:-1]] + [h]
                 elif i in (3, 4, 5): r = [v * .8 for v in r[:-1]] + [h]
                 return tuple(r)
+            _D = float(os.environ.get('ALT_DAMP', '1')); _o = [tuple(r) for r in A.ATK]
             A.ATK = [_row(i, r) for i, r in enumerate(A.ATK)]; A.ATK[1] = A.ATK[1][:-1] + (240,); A.ATK[2] = A.ATK[2][:-1] + (200,); A.ATK[3] = A.ATK[3][:-1] + (40,)
+            if _D != 1: A.ATK = [tuple([o_ + (v - o_) * _D for o_, v in zip(o[:-1], r[:-1])] + [r[-1]]) for o, r in zip(_o, A.ATK)]
             A.ATTACK_HOLDS = [a[-1] for a in A.ATK]
         fg = m > 0.3; ys, xs = np.where(fg); lg = fg[:, 430:700]; lys = np.where(lg.any(1))[0]; gy = int(np.percentile(lys, 99.5)) if len(lys) else int(np.percentile(ys, 99.7)); body = fg.copy(); body[:, :420] = False
         by, bx = np.where(body); top = int(by.min()) if len(by) else int(ys.min())
@@ -90,13 +92,18 @@ def build_one(name):
     else:
         arch = 'auto_' + fam; A = auto_families.MAKERS[fam](m); cfg = A.CFG; x0, y0, x1, y1 = cfg['bbox']
         cfg['scale'] = min(FH[r['size']] / max(y1 - y0, 100), 150 / max(x1 - x0, 100))
-    rig = Rig(cfg, img, m); s0 = cfg['scale']; clipped = []
+    pin = None
+    if os.environ.get('SCALE_PIN'):   # secondary strips: hold the unit's existing fit scale so attack2 never pops in size vs attack; damp the motion instead of shrinking if it clips
+        try: pin = json.load(open(f'{os.path.dirname(os.path.abspath(__file__))}/../../units/{name}/sprite_meta.json'))['final_scale']; cfg['scale'] = pin
+        except Exception: pin = None
+    rig = Rig(cfg, img, m); s0 = cfg['scale']; clipped = []; damp = 1.0
     if spec: warn += ['QA ' + w for w in US.qa(rig, spec, W, H)] + ['QA ' + w for w in US.qa_frames(rig, spec, A, W, H)]
     for it in range(10):
         cells = B.render_cells(rig, A, cfg)
         if fam != 'flyer': cells = shift_all(cells, 170 - ground_row(cells['idle'][0]))
         cells = settle(cells); rep = B.clip_report(cells); clipped = [k for k, v in rep.items() if v['clipped']]
         if not clipped: break
+        if pin: break            # pinned: never shrink; the driver retries with a smaller ALT_DAMP
         cfg['scale'] *= .92
     out = f'{OUT}/{name}'; os.makedirs(out, exist_ok=True)
     # foot / anchor QC: lowest opaque row of idle+walk should sit on y=170 (+-4)

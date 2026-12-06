@@ -18,8 +18,8 @@ old = {m.group(1): int(m.group(2)) for m in re.finditer(r'defSprite\("([\w]+)", 
 V2_HEIGHT_OVERRIDES = {}
 _so = os.path.join(root, 'scale_overrides.json')
 SCALE_OV = json.load(open(_so))['units'] if os.path.exists(_so) else {}
-# sheets whose art natively faces LEFT (checked by eye in the overlay, 2026-12-05); drawn mirrored
-FACES_LEFT = {'bear','boar','chort','cyclops','demon','demonking','ghoul','gnoll','goblin','ice_golem','imp','kobold','lich','lion','lizardman','mimic','minotaur','orc_warrior','panther','skeleton','swampy','toad','troll','vampire','wolf','worm'}
+# sheets whose art natively faces LEFT (re-checked against the raw idle frames, 2026-12-06: bear/boar/demonking/lich/minotaur/lion/wolf/worm face RIGHT and were removed; crocodile/dire_wolf/dragon/drake/hydra/serpent/scorpion/rat/phoenix/wyvern face LEFT and were added); drawn mirrored
+FACES_LEFT = {'chort','cyclops','demon','ghoul','gnoll','ice_golem','imp','kobold','lizardman','mimic','panther','swampy','toad','vampire','crocodile','dire_wolf','dragon','drake','hydra','serpent','scorpion','rat','phoenix','wyvern'}
 # units whose raw art was mirrored by the rig (specs/<unit>.json "flip") already face right in their strips
 def _rig_flipped(n):
     try: return json.load(open(os.path.join(root, 'units', n, 'sprite_meta.json'))).get('facing') == 'right'

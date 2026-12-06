@@ -6,11 +6,12 @@ ATK_HOLDS = [110, 260, 60, 45, 120, 150, 150]
 import os
 ALT = bool(os.environ.get('ATK_ALT'))          # ATK_ALT=1 builds the secondary (attack2) motion: a bigger wind-up, a jump/rear-up/dive, a heavier follow-through
 ALT_HOLDS = [100, 240, 200, 40, 90, 160, 150]
+ALT_DAMP = float(os.environ.get('ALT_DAMP', '1'))   # <1 pulls the alternate motion back toward the primary (used with SCALE_PIN when the full motion would clip)
 def _alt(atk, fam):
     if not ALT: return atk
     o = []
     for i, r in enumerate(atk):
-        r = list(r)
+        r = list(r); r0 = list(r)
         if i in (1, 2): r = [v * 1.5 for v in r]
         elif i in (3, 4, 5): r = [v * .8 for v in r]
         if fam == 'blob':    # (rot,dx,dy,sx,sy): squash then leap
@@ -22,6 +23,7 @@ def _alt(atk, fam):
         elif fam == 'flyer': # (f,dx,dy,ln): climb, then dive
             if i == 2: r[2] -= .12
             if i == 4: r[2] += .12; r[3] += 8
+        if ALT_DAMP != 1: r = [b + (v - b) * ALT_DAMP for b, v in zip(r0, r)]
         o.append(tuple(r))
     return o
 if ALT: ATK_HOLDS = ALT_HOLDS
