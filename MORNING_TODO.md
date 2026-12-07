@@ -56,3 +56,7 @@ Still true / open:
 - Flyer secondaries are tempo/lift variations, not new wing poses. Real new poses need a bigger cell or a different rig.
 - wraith faces front/three-quarter (ambiguous like other front-facing monsters); not in FACES_LEFT.
 - Not checked by eye: contact sheets 2-6, hero facing, every clip, and the sounds by ear (decode/playback tests only).
+
+## batch11 (v30 memory, v31 subs)
+- Memory: unit sheets load on demand and unload after 90 s unused; dyed copies and portrait cut-ins expire the same way (`?memgc=0` turns it off). The 5 s load-everything warm-up is gone, so a unit's first appearance can pop in a beat late.
+- Subs and the streamer are permanent (HEROES tab: SUBSCRIBERS STAY, MAX PERMANENT SUBS, SUB GOLD GLOW, STREAMER ALWAYS IN). Subs are recognised from their Twitch badge the first time they chat after this update, then remembered.

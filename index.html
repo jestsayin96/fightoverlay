@@ -397,6 +397,7 @@ const T = {
                        //   left 60% of the frame empty for 40 seconds.
   engage:     64,      // how close before they stop and swing
   maxHeroes:  26,
+  subsStay: true, subsMax: 12, streamerStay: true, subGold: true,   // subs and the streamer are permanent; subs glow gold
   maxMobs:    84,
   march:      210,     // px/sec. At 78 the fight was 95% commute: paired
                        //   fighters sat a median 846px apart against a
@@ -1038,11 +1039,39 @@ function findHero(name){ const k=name.toLowerCase();
   return V.ents.find(e=>e.alive && e.side===1 && e.key===k); }
 
 /* ---------- heroes: anyone who talks in chat ---------- */
-function joinHero(name, chatColor, guest){
+/* The streamer and subscribers never leave the village: no idle walk-off, never
+   the one bumped when the field is full, and put back if anything removes them.
+   Subs are remembered from their Twitch badge (rec.subCrown), so a sub is
+   recognised from the first message after this update and kept across streams. */
+const PIN = { last:0 };
+function streamerKey(){ return (CFG.channel||"").toLowerCase().replace(/^#/,""); }
+function isPinned(e){
+  if (!e || e.side!==1 || e.guest) return false;
+  if (e.key && e.key === streamerKey() && T.streamerStay) return true;
+  return !!(T.subsStay && e.rec && e.rec.subCrown);
+}
+function pinMaintain(){
+  const want = [];
+  const sk = streamerKey();
+  if (sk && T.streamerStay) want.push(sk);
+  if (T.subsStay){
+    const subs = Object.values(Save.d).filter(r=>r.subCrown && !r.hidden && !FAKE_SET.has((r.name||"").toLowerCase()) && (r.name||"").toLowerCase()!==sk)
+                   .sort((a,b)=>b.msgs-a.msgs).slice(0, T.subsMax);
+    for (const r of subs) want.push(r.name.toLowerCase());
+  }
+  for (const k of want){
+    const r = Save.d[k] || Object.values(Save.d).find(x=>(x.name||"").toLowerCase()===k);
+    if (r && r.hidden) continue;
+    const a = findHero(k);
+    if (a){ a.lastSeen = V.t; continue; }          // present: keep it fresh so nothing else treats it as idle
+    joinHero(r ? r.name : (k===sk ? CFG.channel.replace(/^#/,"") : k), null, false, true);
+  }
+}
+function joinHero(name, chatColor, guest, quiet){
   let a = findHero(name);
   if (a){ if(!guest) a.lastSeen = V.t; return a; }
   if (!guest && heroes().length >= T.maxHeroes){
-    const q = heroes().sort((p,r)=>p.lastSeen-r.lastSeen)[0];
+    const q = heroes().filter(h=>!isPinned(h)).sort((p,r)=>p.lastSeen-r.lastSeen)[0];
     if (q) retire(q);
   }
   const rec = Save.get(name);
@@ -1072,7 +1101,7 @@ function joinHero(name, chatColor, guest){
   a.abcd  = rnd(0.5, a.ab.cd*0.5);
   a.isNew = true;
   V.ents.push(a);
-  if (guest) return a;      /* a follower borrowed for a match: no welcome fanfare */
+  if (guest || quiet) return a;      /* a follower borrowed for a match, or a pinned regular put back: no welcome fanfare */
 
   /* ── FIRST-JOIN WELCOME ──
      A new hero gets a visible entrance so the streamer and chat notice
@@ -4175,7 +4204,7 @@ function step(dt){
     }
 
     /* heroes who go quiet for a long time walk off the left edge */
-    if (e.side===1 && V.t - e.lastSeen > T.idleFor){ retire(e); continue; }
+    if (e.side===1 && V.t - e.lastSeen > T.idleFor && !isPinned(e)){ retire(e); continue; }
 
     if (e.cast > 0) e.cast -= dt;
     if (e.slow > 0) e.slow -= dt;
@@ -4669,7 +4698,7 @@ defSprite("mob_goblin", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:67, holds:{"i
    python3 art_v2/tools/gen_v2_table.py after editing overlay_scale.json.
    Frame holds come from each unit's sprite_meta.json (ms; only ratios matter).
    ================================================================== */
-const BUILD_ID = "batch11-memory-v30";
+const BUILD_ID = "batch11-subs-v31";
 try{ const bt=document.getElementById("buildtag"); if(bt) bt.textContent="build "+BUILD_ID; console.log("Jester's Village build", BUILD_ID); }catch(_){}
 const V2_ON = !/[?&]v2=0\b/.test(location.search);
 const V2_RENDER_SCALE = (()=>{ const m=/[?&]v2scale=([\d.]+)/.exec(location.search); return m?Math.min(2,Math.max(.5,+m[1])):1; })();
@@ -5563,6 +5592,7 @@ function drawSprite(c, e, set){
      lean-and-rotate faking below applies, and the drawn arc would double
      up on the blade's own smear. */
   if (e.elite){ c.scale(1.22,1.22); c.shadowColor="#ff3b3b"; c.shadowBlur=16; }
+  else if (T.subGold && e.side===1 && e.rec && e.rec.subCrown){ c.shadowColor="#ffc83a"; c.shadowBlur=14; }
   const faceDir = e.face * (set.flipX || 1);  // invert for left-facing sheets
   if (r.real){
     if (set.v2){ const bo = atkBodyOffset(e); if (bo) c.translate(e.face*bo, 0); }
@@ -8764,6 +8794,14 @@ const OPTLIST = [
     ch:[["0","Off"],["0.025","Very slow (40x)"],["0.04","Slow (25x, default)"],["0.1","Medium (10x)"],["1","Old speed"]], set:v=>{ T.ultOn = +v > 0; T.burstRate = +v || 1; }},
   {tab:"heroes", k:"home", label:"SILENT HEROES LEAVE", hint:"After no chat for this long", def:"1800",
     ch:[["600","10 minutes"],["1800","30 minutes (default)"],["7200","2 hours"],["999999999","Never"]], set:v=>{ T.idleFor = +v; }},
+  {tab:"heroes", k:"substay", label:"SUBSCRIBERS STAY", hint:"Subs stay in the village for good, so it never looks empty", def:"1",
+    ch:[["1","Always here (default)"],["0","Only while chatting"]], set:v=>{ T.subsStay = v==="1"; }},
+  {tab:"heroes", k:"submax", label:"MAX PERMANENT SUBS", hint:"Most active subs first, by messages", def:"12",
+    ch:[["6","6"],["12","12 (default)"],["20","20"],["30","30"]], set:v=>{ T.subsMax = +v; }},
+  {tab:"heroes", k:"subgold", label:"SUB GOLD GLOW", hint:"Subscribers glow gold, like elites glow red", def:"1",
+    ch:[["1","On (default)"],["0","Off"]], set:v=>{ T.subGold = v==="1"; }},
+  {tab:"heroes", k:"hoststay", label:"STREAMER ALWAYS IN", hint:"Your character stays in without typing", def:"1",
+    ch:[["1","On (default)"],["0","Off"]], set:v=>{ T.streamerStay = v==="1"; }},
   {tab:"heroes", k:"levels", label:"VIEWER LEVELS", hint:"Lv tag on name plates", def:"1",
     ch:[["1","Show"],["0","Hide"]], set:v=>{ T.showLevels = v==="1"; }},
   /* DISPLAY */
@@ -8953,6 +8991,7 @@ addEventListener("keydown",e=>{
   const all=Object.values(Save.d).filter(r=>!FAKE_SET.has((r.name||"").toLowerCase()) && !r.hidden)
                                  .sort((a,b)=>b.msgs-a.msgs).slice(0,8);
   for(const r of all) joinHero(r.name);
+  pinMaintain();
   for(let i=0;i<3;i++) spawnMonster(null);
   if(all.length) log([{t:"The regulars are back — ",c:"c-v"},{t:all.length+" heroes",c:"c-t"}]);
   else log([{t:"Monsters approach from the east…",c:"c-v"}]);
@@ -8963,7 +9002,8 @@ let last=performance.now();
   let dt=Math.min((now-last)/1000,.05)*T.speed; last=now;
   if (V.hitstop > 0){ V.hitstop -= dt; dt *= .05; }   // hit-stop: a few frames of near-freeze on a heavy landing
   try {
-    MEM.now = now/1000; if (MEM.now - MEM.lastSweep > MEM.sweepEvery){ MEM.lastSweep = MEM.now; memGC(); }
+    MEM.now = now/1000; if (MEM.now - PIN.last > 10){ PIN.last = MEM.now; pinMaintain(); }
+    if (MEM.now - MEM.lastSweep > MEM.sweepEvery){ MEM.lastSweep = MEM.now; memGC(); }
     step(dt); stepSocial(dt); stepCue(); demoTick(dt); render(); hud(dt);
     stepHint(dt); stepLog();
   } catch (err) {
