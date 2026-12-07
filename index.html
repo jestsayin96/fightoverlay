@@ -4698,7 +4698,7 @@ defSprite("mob_goblin", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:67, holds:{"i
    python3 art_v2/tools/gen_v2_table.py after editing overlay_scale.json.
    Frame holds come from each unit's sprite_meta.json (ms; only ratios matter).
    ================================================================== */
-const BUILD_ID = "batch11-subs-v31";
+const BUILD_ID = "batch11-subs-v32";
 try{ const bt=document.getElementById("buildtag"); if(bt) bt.textContent="build "+BUILD_ID; console.log("Jester's Village build", BUILD_ID); }catch(_){}
 const V2_ON = !/[?&]v2=0\b/.test(location.search);
 const V2_RENDER_SCALE = (()=>{ const m=/[?&]v2scale=([\d.]+)/.exec(location.search); return m?Math.min(2,Math.max(.5,+m[1])):1; })();
@@ -5592,7 +5592,16 @@ function drawSprite(c, e, set){
      lean-and-rotate faking below applies, and the drawn arc would double
      up on the blade's own smear. */
   if (e.elite){ c.scale(1.22,1.22); c.shadowColor="#ff3b3b"; c.shadowBlur=16; }
-  else if (T.subGold && e.side===1 && e.rec && e.rec.subCrown){ c.shadowColor="#ffc83a"; c.shadowBlur=14; }
+  else if (T.subGold && e.side===1 && e.rec && e.rec.subCrown){
+    /* a soft gold aura behind the body plus a tight gold rim: the rim alone
+       disappears on bright armour, the aura carries it */
+    const fh = set.fh || 60, pl = .8 + .2*Math.sin(V.t*3 + e.x*.01);
+    c.save(); c.translate(0, -fh*.5); c.scale(.72, 1);
+    const g = c.createRadialGradient(0,0,2,0,0,fh*.85);
+    g.addColorStop(0,"rgba(255,214,64,"+(.62*pl).toFixed(3)+")"); g.addColorStop(.55,"rgba(255,190,20,"+(.3*pl).toFixed(3)+")"); g.addColorStop(1,"rgba(255,180,0,0)");
+    c.fillStyle = g; c.beginPath(); c.arc(0,0,fh*.85,0,6.283); c.fill(); c.restore();
+    c.shadowColor="#ffd23a"; c.shadowBlur=26;
+  }
   const faceDir = e.face * (set.flipX || 1);  // invert for left-facing sheets
   if (r.real){
     if (set.v2){ const bo = atkBodyOffset(e); if (bo) c.translate(e.face*bo, 0); }
@@ -6095,7 +6104,8 @@ function plate(c,e,top,fs,s, drawX, label){
   c.textAlign="center"; c.textBaseline="bottom";
   c.lineJoin="round"; c.lineWidth=4; c.strokeStyle="rgba(0,0,0,.94)";
   c.strokeText(txt, x, top);
-  c.fillStyle = e.isBoss ? "#ffb224" : e.side===1 ? "#ffffff" : "#ff8fa3";
+  const goldSub = T.subGold && e.side===1 && e.rec && e.rec.subCrown;
+  c.fillStyle = e.isBoss ? "#ffb224" : goldSub ? "#ffd23a" : e.side===1 ? "#ffffff" : "#ff8fa3";
   c.fillText(txt, x, top);
   if (e.pos && e.soc && (MG.kind==="soccer"||MG.kind==="hoop")){
     const pf=Math.max(9,fs*0.8);
@@ -7193,7 +7203,7 @@ let closeSetupOnConnect=false, ircRetryTimer=null;
    was then wiped by the chat connection succeeding a moment later, so a
    misconfigured overlay looked exactly like a healthy one. They get a line
    each, and neither can erase the other. */
-const ST = {chat:"", events:""};
+const ST = {chat:"", events:"", subs:""};
 function esc(t){ return String(t).replace(/[&<>"']/g,
   c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function paint(m,bad){
@@ -7201,11 +7211,12 @@ function paint(m,bad){
          (bad?"</span>":"</b>");
 }
 function renderStat(){
-  $("status").innerHTML = [ST.chat, ST.events].filter(Boolean).join("<br>");
+  $("status").innerHTML = [ST.chat, ST.events, ST.subs].filter(Boolean).join("<br>");
 }
 function stat(m,bad){ ST.chat = paint(m,bad); renderStat();
   const cs=$("connStat"); if(cs) cs.innerHTML=paint(m,bad); }
 function statEvents(m,bad){ ST.events = paint(m,bad); renderStat(); }
+function statSubs(m,bad){ ST.subs = paint(m,bad); renderStat(); }
 
 /* Ask to join, and keep asking until Twitch confirms. A JOIN can be lost
    without any error, and an overlay that is silently in no room looks
@@ -7505,6 +7516,49 @@ async function fetchFollowers(){
     if (!after) break;
   }
 }
+/* The subscriber list comes straight from Twitch (Get Broadcaster Subscriptions),
+   so subs are in the village from the moment it starts, not only after they
+   chat. It needs the broadcaster's own sign-in with the subscriptions
+   permission; without it subs are still crowned from their chat badge. */
+async function fetchSubscribers(){
+  if (!TW.bid) return;
+  try{
+    const names = new Set(); let after=null, full=true;
+    for (let i=0;i<40;i++){
+      const p={broadcaster_id:TW.bid, first:100}; if (after) p.after=after;
+      const j=await helix("subscriptions", p);
+      for (const r of (j.data||[])){
+        if (r.user_id === TW.bid) continue;                       // the broadcaster lists themself
+        names.add(r.user_name || r.user_login);
+      }
+      after = j.pagination && j.pagination.cursor;
+      if (!after) break;
+      if (i===39) full=false;
+    }
+    const mine = new Set([...names].map(n=>n.toLowerCase()));
+    let n=0;
+    for (const nm of names){
+      const rec = Save.get(nm); n++;
+      if (!rec.subCrown){ rec.subCrown = true; if (!rec.hatChosen) rec.hat = "crown"; }
+      const a = findHero(nm); if (a && a.look && !a.rec.hatChosen) a.look.hat = "crown";
+    }
+    if (full) for (const r of Object.values(Save.d)){            // lapsed subs lose the glow
+      if (r.subCrown && !mine.has((r.name||"").toLowerCase())){
+        r.subCrown = false;
+        if (!(r.owned||[]).includes("crown") && r.hat==="crown") r.hat = "none";
+        const a = findHero(r.name||""); if (a && a.look && r.hat==="none") a.look.hat = "none";
+      }
+    }
+    Save.put(); pinMaintain();
+    statSubs("Subscribers: "+n+" loaded from Twitch");
+  }catch(e){
+    const code = (String(e.message).match(/(\d{3})$/)||[])[1];
+    statSubs("Subscribers OFF - " + (code==="401" ? "sign in with Twitch again as the broadcaster (S), with the subscriptions permission"
+                                  : code==="403" ? "this token is missing the subscriptions permission: sign in with Twitch again (S)"
+                                  : e.message) + ". Subs still get crowned when they chat.", true);
+  }
+}
+let SUBTIMER = 0;
 const GUEST_FALLBACK = ["Squire","Peasant","Miller","Tanner","Cooper","Fletcher","Thatcher","Mason","Weaver","Brewer"];
 function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function makeGuest(name){
@@ -8628,6 +8682,8 @@ async function eventsubConnect(){
     if(!TW.bid) throw new Error("channel not found");
     esOpen("wss://eventsub.wss.twitch.tv/ws?keepalive_timeout_seconds=30");
     fetchFollowers().catch(()=>{});      /* the guest pool for team games */
+    fetchSubscribers();
+    if (!SUBTIMER) SUBTIMER = setInterval(fetchSubscribers, 600000);   /* keep the list fresh through a long stream */
   }catch(e){ statEvents("Follows/points OFF - "+e.message,true); }
 }
 function esOpen(url){
@@ -8686,6 +8742,7 @@ const PLATFORMS = {
     connect(cfg){
       chatConnect();                                   // anonymous, no token
       if (cfg.clientId && cfg.token) eventsubConnect(); // optional extras
+      else statSubs("Subscriber list needs the Twitch sign-in (Client ID + token, press S). Until then subs appear once they chat.", true);
     },
   },
   // youtube: { label:"YouTube", connect(cfg){ ... Game.chat(...) ... } },
