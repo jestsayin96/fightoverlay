@@ -4481,7 +4481,7 @@ function defSprite(key, files, geo){
       im.src = a.src;
     };
     set[anim]=a;
-    if (!g.lazy){ a.load(); a.load = null; }   // lazy sets (v2) load on first use, see ensureSet
+    if (!g.lazy){ a.load(); a.load = null; }   // lazy sets (v2) load on first use, see ensureSet; the loader stays so memGC can drop and re-load them
   }
   set.lazy = !!g.lazy;
   SPRITES[key]=set;
@@ -4669,7 +4669,7 @@ defSprite("mob_goblin", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:67, holds:{"i
    python3 art_v2/tools/gen_v2_table.py after editing overlay_scale.json.
    Frame holds come from each unit's sprite_meta.json (ms; only ratios matter).
    ================================================================== */
-const BUILD_ID = "batch10-debug-v29";
+const BUILD_ID = "batch11-memory-v30";
 try{ const bt=document.getElementById("buildtag"); if(bt) bt.textContent="build "+BUILD_ID; console.log("Jester's Village build", BUILD_ID); }catch(_){}
 const V2_ON = !/[?&]v2=0\b/.test(location.search);
 const V2_RENDER_SCALE = (()=>{ const m=/[?&]v2scale=([\d.]+)/.exec(location.search); return m?Math.min(2,Math.max(.5,+m[1])):1; })();
@@ -4831,7 +4831,8 @@ function v2UltInfo(e){
 }
 function v2Portrait(name){
   let o = V2CUT.imgs[name];
-  if (!o){ o = V2CUT.imgs[name] = { img:new Image(), ready:false };
+  if (o) o.last = MEM.now;
+  if (!o){ o = V2CUT.imgs[name] = { img:new Image(), ready:false, last:MEM.now };
     o.img.onload = ()=>{ o.ready = true; }; o.img.onerror = ()=>{ o.fail = true; };
     o.img.src = "art_v2/ultimate/portraits/"+name+".png"; }
   return o;
@@ -4971,12 +4972,7 @@ function drawV2Cutin(c){
   c.fillStyle = "#ffffff"; c.fillText(sub, tx, sy2);
   c.restore();
 }
-/* warm the cache in the background: heroes and bosses first, a unit every 1.2s, starting after 6s */
-if (V2_ON){
-  const q = Object.keys(V2_TABLE).sort((a,b)=>(a.startsWith("mob_")?1:0)-(b.startsWith("mob_")?1:0));
-  let qi = 0;
-  setTimeout(function warm(){ if (qi < q.length){ ensureSet(SPRITES[q[qi++]]); setTimeout(warm, 1200); } }, 6000);
-}
+/* (no background warm-up any more: loading every unit up front is what filled memory; sets load when first used) */
 /* fallback Ultimates for the new heroes (originals keep theirs) */
 const V2_ULT_FN = {
   fire:     (h,col)=>(e,f,A)=>{ ultRain(e,f.x,200,h,A*1.3,col,.9); ultNova(e,150,A*1.0,col); },
@@ -5139,7 +5135,37 @@ defSprite("mob_sc_slime",
    first time something wearing it exists (a background trickle warms the rest) */
 function ensureSet(set){
   if (!set || !set.lazy) return;
-  for (const k of ["idle","walk","attack","attack2","death"]){ const a=set[k]; if (a && a.load){ a.load(); a.load=null; } }
+  set.last = MEM.now;
+  for (const k of ["idle","walk","attack","attack2","death"]){ const a=set[k]; if (a && a.load && !a.img){ a.load(); } }
+}
+/* ---- memory manager -------------------------------------------------
+   A long stream used to creep up to over a gig and start to stutter: every
+   unit sheet stayed decoded forever and every viewer colour added more dyed
+   copies. Now a sheet is loaded when something wearing it appears, and unloaded
+   once nothing has worn it for MEM.idle seconds. Dyed copies and portrait
+   cut-ins are dropped on the same rule. Everything reloads on demand. */
+const MEM = { now:0, idle:90, sweepEvery:15, lastSweep:0, evicted:0 };
+window.__memStats = ()=>{ let sets=0; for (const k in SPRITES){ const st=SPRITES[k]; if (st.lazy && st.idle && st.idle.ready) sets++; } return {sets, dye:DYE.size, cuts:Object.keys(V2CUT.imgs).length, evicted:MEM.evicted, ents:V.ents.length}; };
+const MEMOFF = /[?&]memgc=0\b/.test(location.search);
+function memGC(){
+  if (MEMOFF) return;
+  const live = new Set();
+  for (const e of V.ents) if (e.spriteKey) live.add(e.spriteKey);
+  let freed = 0;
+  for (const key in SPRITES){
+    const set = SPRITES[key];
+    if (!set.lazy || live.has(key) || MEM.now - (set.last||0) < MEM.idle) continue;
+    for (const k of ["idle","walk","attack","attack2","death"]){
+      const a = set[k]; if (!a || !a.img || !a.ready || !a.load) continue;
+      a.img = null; a.ready = false; freed++;
+      const pre = a.src + "|";
+      for (const dk of DYE.keys()) if (dk.startsWith(pre)) { DYE.delete(dk); DYEUSE.delete(dk); }
+    }
+  }
+  /* dyed copies of a sheet that is still loaded but whose colour nobody wears */
+  for (const [dk, t] of DYEUSE) if (MEM.now - t > MEM.idle){ DYE.delete(dk); DYEUSE.delete(dk); freed++; }
+  for (const n in V2CUT.imgs){ const o = V2CUT.imgs[n]; if (o.ready && MEM.now - (o.last||0) > MEM.idle && !(V2CUT.cur && V2CUT.cur.m && V2CUT.cur.m.portrait===o)){ delete V2CUT.imgs[n]; freed++; } }
+  MEM.evicted += freed;
 }
 function spriteSetFor(e){
   const set = SPRITES[e.spriteKey];
@@ -5240,7 +5266,7 @@ function animOf(e, set){
    Armor is the dominant saturated hue on the sheet. Everything near that
    hue is remapped toward the viewer's color; plumes, skin, hair and the
    black outline stay so the class is still readable. */
-const DYE = new Map();
+const DYE = new Map(), DYEUSE = new Map();
 function rgbToHsv(r,g,b){
   r/=255; g/=255; b/=255;
   const max=Math.max(r,g,b), min=Math.min(r,g,b), d=max-min;
@@ -5302,7 +5328,7 @@ function dyedSource(anim, absHue){
   if (absHue==null) return anim.img;
   const key=anim.src+"|"+absHue;
   const hit=DYE.get(key);
-  if (hit) return hit;
+  if (hit){ DYEUSE.set(key, MEM.now); return hit; }
   if (anim.domHue==null) anim.domHue=sheetHue(anim.img);
   if (anim.domHue==null){ DYE.set(key, anim.img); return anim.img; }
   let dh=Math.abs(anim.domHue-absHue); if (dh>180) dh=360-dh;
@@ -5327,7 +5353,7 @@ function dyedSource(anim, absHue){
     d[i]=rgb[0]; d[i+1]=rgb[1]; d[i+2]=rgb[2];
   }
   g.putImageData(im,0,0);
-  DYE.set(key,c);
+  DYE.set(key,c); DYEUSE.set(key, MEM.now);
   return c;
 }
 
@@ -8937,6 +8963,7 @@ let last=performance.now();
   let dt=Math.min((now-last)/1000,.05)*T.speed; last=now;
   if (V.hitstop > 0){ V.hitstop -= dt; dt *= .05; }   // hit-stop: a few frames of near-freeze on a heavy landing
   try {
+    MEM.now = now/1000; if (MEM.now - MEM.lastSweep > MEM.sweepEvery){ MEM.lastSweep = MEM.now; memGC(); }
     step(dt); stepSocial(dt); stepCue(); demoTick(dt); render(); hud(dt);
     stepHint(dt); stepLog();
   } catch (err) {
