@@ -1578,12 +1578,12 @@ function drawDemonKingCutscene(c){
   const pointP = t>=F.fire;
   const seated = t<F.eyes+1.0;
   const kScale = S*0.92*(0.82+0.18*rise) + (t>=F.rise&&t<F.roar ? Math.sin(t*28)*0.05 : 0);
-  const sink = (1-rise)*70;                     /* slumped on the throne, then up */
+  const sink = 0;                               /* feet stay on the dais: the v2 sprite is foot-anchored, so lifting it made him float */
   let sheet = set && set.idle, fr = 0;
   if (t>=F.rise){ sheet = set.attack; fr = (t<F.roar) ? 1+((t*7)|0)%2 : (t<F.fire ? 2 : 1); }
   else if (sheet) fr = ((t*2)|0)%2;
   if (sheet && sheet.ready){
-    const mouthX = kx - 2*kScale, mouthY = base - sink - (set.ay-48)*kScale;
+    const fhU = set.fh || 134, mouthX = kx - 4*kScale, mouthY = base - sink - fhU*0.68*kScale;   /* face height measured from the feet, not the old 160px cell */
     /* aura */
     c.save(); const ag=c.createRadialGradient(kx,base-sink-240,20,kx,base-sink-240,420);
     ag.addColorStop(0,"rgba(255,50,20,"+(0.28+0.12*Math.sin(t*5))+")"); ag.addColorStop(1,"rgba(255,50,20,0)");
@@ -1632,7 +1632,7 @@ function drawDemonKingCutscene(c){
       const ea = dkSeg(t,F.eyes-0.4,F.eyes+0.5);
       for (const ex of [-6,6]){
         c.save(); c.globalAlpha=ea; c.shadowColor="#ff2a10"; c.shadowBlur=36; c.fillStyle="#ff4a1c";
-        c.fillRect(kx+ex*kScale-14, base-sink-(set.ay-40)*kScale-6, 28, 12); c.restore();
+        c.fillRect(kx+(ex-4)*kScale-14, base-sink-(set.fh||134)*0.72*kScale-6, 28, 12); c.restore();
       }
     }
     /* roar: shock rings leave the mouth */
@@ -4698,7 +4698,7 @@ defSprite("mob_goblin", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:67, holds:{"i
    python3 art_v2/tools/gen_v2_table.py after editing overlay_scale.json.
    Frame holds come from each unit's sprite_meta.json (ms; only ratios matter).
    ================================================================== */
-const BUILD_ID = "batch11-subs-v32";
+const BUILD_ID = "batch12-dk-v33";
 try{ const bt=document.getElementById("buildtag"); if(bt) bt.textContent="build "+BUILD_ID; console.log("Jester's Village build", BUILD_ID); }catch(_){}
 const V2_ON = !/[?&]v2=0\b/.test(location.search);
 const V2_RENDER_SCALE = (()=>{ const m=/[?&]v2scale=([\d.]+)/.exec(location.search); return m?Math.min(2,Math.max(.5,+m[1])):1; })();
