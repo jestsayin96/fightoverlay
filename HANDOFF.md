@@ -48,3 +48,9 @@ copy the strips and sprite_meta.json into `art_v2/units/<unit>/`, regenerate tab
 - Spec-less monsters: `ATK_ALT=1 python3 batch_build.py <unit>` builds an alternate attack strip for attack2. Gate on final_scale within 2% of the unit's existing strip; otherwise pin with `scale_overrides.json`.
 - `?parade=monsters` flags monsters elite/boss so their ultimates play in capture videos.
 - Review flow: close-ups from `/tmp/zoom/caph.sh` / `capm.sh`, banner check counts cut-in frames.
+
+## Battle Game mode (batch12-game-v33)
+- Standalone: `game.html` + `game/{art,game,hud}.js` + generated `game/roster.js` (read-only copy of the V2 unit rows/FX meta for the units the game uses; regenerate it if `art_v2` scales change). `index.html` only has the `?mode=game` hand-off in `<head>`, the setup mode toggle, and `BUILD_ID`. The OBS code path is byte-for-byte unchanged.
+- `node tools/verify.js` now also runs the game in both aspects with simulated events, a live bridge test and the hand-off test (`--no-game` skips them). The pre-commit hook runs it when `game.html`, `game/*` or the bridge change too.
+- Bridge + TikFinity/Streamer.bot setup: `tools/BRIDGE.md`. `tools/tiktok-bridge.js` has no dependencies except the optional `tiktok-live-connector`; the live-TikTok path was not run against a real stream.
+- BUILD_ID lives in two places that verify keeps in step: `index.html` and `JV.BUILD` in `game/game.js`.

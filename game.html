@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!-- Jester's Village - Copyright (c) 2026 Jose Luis Estrada (JestSayin96). All rights reserved. Proprietary; see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jester's Village - Battle Game</title>
+<style>
+  html,body{margin:0;height:100%;background:#05060f;overflow:hidden;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;color:#e8ecff}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #game{display:block;background:#000;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  button{font:inherit;cursor:pointer}
+  /* simulator */
+  #sim{position:fixed;left:8px;top:8px;width:230px;background:rgba(10,12,28,.92);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px;font-size:12px;z-index:5;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  #sim h3{margin:0 0 6px;font-size:12px;letter-spacing:.12em;color:#ffd23f;display:flex;justify-content:space-between;align-items:center}
+  #sim h3 button{background:none;border:0;color:#9aa3c7;font-size:14px;padding:0 4px}
+  #sim input[type=text],#sim select{width:100%;box-sizing:border-box;background:#161a38;border:1px solid #2c3366;color:#fff;border-radius:7px;padding:5px 7px;font-size:12px;margin-bottom:5px}
+  #sim-btns{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:4px 0 7px}
+  #sim-btns button,#sim-aspect{background:#1d2250;border:1px solid #3a4390;color:#fff;border-radius:7px;padding:6px 4px;font-size:11.5px}
+  #sim-btns button:hover,#sim-aspect:hover{background:#2a3275}
+  #sim-btns button.hot{grid-column:1/3;background:#5a2a10;border-color:#ff9a3d}
+  #sim label{display:flex;align-items:center;gap:6px;margin:3px 0;color:#c9d0ff}
+  #sim-aspect{width:100%;margin-top:6px}
+  #sim .row{display:flex;gap:5px}
+  #sim .row select{flex:1}
+  /* setup */
+  #setup{position:fixed;inset:0;background:rgba(3,4,12,.72);display:flex;align-items:center;justify-content:center;z-index:9}
+  #setup .card{width:min(460px,92vw);background:#0f1330;border:1px solid #333c80;border-radius:16px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  #setup h1{margin:0 0 2px;font-size:20px;letter-spacing:.1em;color:#ffd23f}
+  #setup .sub{color:#8f9ad0;font-size:12px;margin:0 0 14px}
+  #setup label.l{display:block;font-size:11px;letter-spacing:.1em;color:#8f9ad0;margin:12px 0 5px}
+  #setup input[type=text],#setup input[type=number]{width:100%;box-sizing:border-box;background:#161a38;border:1px solid #2c3366;color:#fff;border-radius:8px;padding:8px 10px;font-size:14px}
+  .seg{display:flex;gap:6px}
+  .seg button{flex:1;background:#161a38;border:1px solid #2c3366;color:#b8c0f0;border-radius:8px;padding:9px 6px;font-size:13px}
+  .seg button.on{background:#ffd23f;color:#1b1630;border-color:#ffd23f;font-weight:700}
+  .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:#c9d0ff}
+  #setup .go{display:flex;gap:8px;margin-top:18px}
+  #st-go{flex:2;background:#ffd23f;border:0;color:#1b1630;font-weight:800;border-radius:10px;padding:12px;font-size:15px}
+  #st-url{flex:1.4;background:#161a38;border:1px solid #2c3366;color:#c9d0ff;border-radius:10px;font-size:12px}
+  #setup p.note{font-size:11.5px;color:#7f8ac2;margin:12px 0 0;line-height:1.45}
+  #gear{position:fixed;right:8px;bottom:22px;z-index:6;background:rgba(10,12,28,.85);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:9px;padding:6px 10px;font-size:12px}
+  #build{position:fixed;right:10px;bottom:6px;font-size:10px;color:rgba(255,255,255,.3);pointer-events:none}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game" width="1080" height="1920"></canvas></div>
+
+<div id="sim">
+  <h3><span>EVENT SIMULATOR</span><button id="sim-hide" title="hide (S)">&times;</button></h3>
+  <input type="text" id="sim-name" value="SimViewer" spellcheck="false" autocomplete="off" title="simulated viewer name">
+  <select id="sim-cmd">
+    <option>!join</option><option>!red</option><option>!blue</option><option>!warrior</option><option>!mage</option><option>!archer</option><option>!druid</option><option>!ult</option><option>!heal</option><option>go team!</option>
+  </select>
+  <div id="sim-btns"></div>
+  <label><input type="checkbox" id="sim-bots"> AI bot auto-battle</label>
+  <label><input type="checkbox" id="sim-demo"> demo crowd (fake viewers)</label>
+  <div class="row"><select id="sim-speed"><option value="1">speed 1x</option><option value="2">speed 2x</option><option value="4">speed 4x</option></select></div>
+  <button id="sim-aspect">Aspect</button>
+</div>
+
+<button id="gear" title="setup (G)">SETUP</button>
+
+<div id="setup" style="display:none">
+  <div class="card">
+    <h1>JESTER'S VILLAGE</h1>
+    <p class="sub">Choose how the village runs. Both modes share the same art; the OBS overlay is untouched.</p>
+    <label class="l">MODE</label>
+    <div class="seg"><button id="st-mode-obs">OBS OVERLAY</button><button class="on" id="st-mode-game">BATTLE GAME</button></div>
+    <label class="l">ASPECT</label>
+    <div class="seg"><button id="st-aspect-v">9:16 VERTICAL (TikTok)</button><button id="st-aspect-l">16:9 LANDSCAPE</button></div>
+    <label class="l">TIKTOK EVENT BRIDGE (WebSocket)</label>
+    <input type="text" id="st-ws" spellcheck="false" autocomplete="off" placeholder="ws://localhost:21213">
+    <label class="chk"><input type="checkbox" id="st-conn"> connect to the bridge</label>
+    <label class="chk"><input type="checkbox" id="st-bots"> AI bots keep the battle running</label>
+    <label class="l">BOTS PER SIDE</label>
+    <input type="number" id="st-botn" min="0" max="40">
+    <div class="go"><button id="st-go">START</button><button id="st-url">COPY CAPTURE URL</button></div>
+    <p class="note">Keys: <b>S</b> simulator &middot; <b>G</b> setup &middot; <b>A</b> aspect &middot; <b>P</b> pause &middot; <b>H</b> hide all panels. Capture URL hides every panel for TikTok LIVE Studio / OBS. See tools/BRIDGE.md.</p>
+  </div>
+</div>
+<div id="build"></div>
+
+<script src="game/roster.js"></script>
+<script src="game/art.js"></script>
+<script src="game/game.js"></script>
+<script src="game/hud.js"></script>
+</body>
+</html>

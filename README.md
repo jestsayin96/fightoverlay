@@ -4,6 +4,14 @@ A Twitch stream overlay for [JestSayin96](https://twitch.tv/JestSayin96). Viewer
 talk in chat become adventurers who march in from the left. Monsters and bosses come
 from the right. They meet in the middle and fight.
 
+## Battle Game mode (TikTok LIVE)
+
+A separate, full-screen interactive mode lives in `game.html` (also reachable as `index.html?mode=game`, or with the **BATTLE GAME**
+button in the overlay's setup). It has a painted multi-lane battlefield, vertical 9:16 and landscape 16:9 layouts, an on-screen action
+legend, a top-3 MVP board, castle HP bars, a boss bar, and viewer mechanics for chat commands, likes, follows/shares and three gift tiers.
+Events arrive over a local WebSocket (`ws://localhost:21213`), with a built-in simulator and AI bots for offline play.
+The OBS overlay is untouched and remains the default. Setup, URLs and bridge instructions: [tools/BRIDGE.md](tools/BRIDGE.md).
+
 ## Running it
 
 **In OBS:** add a Browser source pointing at

@@ -15,6 +15,8 @@
  *   node tools/verify.js --seconds 60
  */
 const path = require('path');
+const fs = require('fs');
+const { spawn } = require('child_process');
 const { chromium } = require('playwright');
 
 const arg = (k, d) => { const i = process.argv.indexOf(k);
@@ -24,6 +26,95 @@ const fileArg = (() => { const i = process.argv.indexOf('--file');
                          return i > -1 ? process.argv[i+1] : null; })();
 const FILE = 'file://' + (fileArg ? path.resolve(fileArg)
                                   : path.resolve(__dirname, '..', 'index.html'));
+
+
+/* ---- Battle Game (game.html) -------------------------------------------------
+ * Runs only when game.html sits next to the overlay being checked. It exercises the
+ * viewer mechanics with simulated TikTok events in BOTH aspects, the WebSocket bridge
+ * end to end, and the ?mode=game hand-off from index.html. The OBS checks above are
+ * unchanged and still decide their own result. */
+async function gameChecks(browser, indexFile) {
+  const dir = path.dirname(indexFile), gameHtml = path.join(dir, 'game.html');
+  if (!fs.existsSync(gameHtml)) { console.log('\n(game.html not found beside the overlay - game checks skipped)'); return true; }
+  console.log('\nBattle Game');
+  let ok = true;
+  const say = (name, pass, detail) => { console.log((pass ? 'ok   ' : 'FAIL ') + name.padEnd(40) + detail); if (!pass) ok = false; };
+  const idxBuild = (fs.readFileSync(indexFile, 'utf8').match(/const BUILD_ID = "([^"]+)"/) || [])[1];
+
+  for (const aspect of ['vertical', 'landscape']) {
+    const pg = await browser.newPage({ viewport: aspect === 'vertical' ? { width: 540, height: 960 } : { width: 960, height: 540 } });
+    const errs = []; pg.on('pageerror', e => errs.push(e.message));
+    await pg.goto('file://' + gameHtml + '?aspect=' + aspect + '&connect=0&start=1&sim=0&bots=1');
+    await pg.waitForTimeout(2500);
+    const r = await pg.evaluate(async () => {
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const U = n => ({ id: 'v:' + n, name: n }), ev = o => JV.event(o), S = JV.S;
+      const hero = n => JV.viewerFor(U(n)).hero;
+      ev({ type: 'chat', user: U('Ann'), text: '!join' }); ev({ type: 'chat', user: U('Bo'), text: 'hi all' });
+      ev({ type: 'chat', user: U('Cy'), text: '!red' }); ev({ type: 'chat', user: U('Cy'), text: '!mage' });
+      ev({ type: 'chat', user: U('Di'), text: '!blue' }); ev({ type: 'chat', user: U('Di'), text: '!druid' });
+      await sleep(1200);
+      const joined = ['Ann', 'Bo', 'Cy', 'Di'].filter(n => { const h = hero(n); return h && h.alive; }).length;
+      const cy = JV.viewerFor(U('Cy')), di = JV.viewerFor(U('Di'));
+      ev({ type: 'like', user: U('Ann'), likeCount: 45 });
+      ev({ type: 'follow', user: U('Bo') }); ev({ type: 'share', user: U('Cy') });
+      await sleep(1500);
+      const elites = S.units.filter(u => u.elite && u.alive).length, supp = JV.viewerFor(U('Ann')).support;
+      const lv0 = hero('Ann').lvl;
+      ev({ type: 'gift', user: U('Ann'), giftName: 'Rose', diamonds: 1, repeat: 10 });
+      await sleep(500);
+      const h = hero('Ann'), rose = { dl: h.lvl - lv0, full: h.hp >= h.max - 0.01 };
+      ev({ type: 'gift', user: U('Bo'), giftName: 'Doughnut', diamonds: 30, repeat: 1 });
+      await sleep(800);
+      const champs = S.units.filter(u => u.kind === 'champ' && u.alive).length;
+      ev({ type: 'gift', user: U('Cy'), giftName: 'Galaxy', diamonds: 1000, repeat: 1 });
+      await sleep(900);
+      const boss = S.boss && S.boss.alive ? { max: S.boss.max, hid: !!(cy.hero && cy.hero.hidden) } : null;
+      S.speed = 4;
+      let frames = 0, raf = 0; const t0 = performance.now(); const tick = () => { raf++; if (performance.now() - t0 < 5000) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+      await sleep(5000);
+      return { W: JV.L.W, H: JV.L.H, joined, cyTeam: cy.team, cyCls: cy.cls, diTeam: di.team, diCls: di.cls, elites, supp, rose, champs, boss,
+               deaths: S.deaths, fps: raf / 5, err: window.__jvErr || null, build: JV.BUILD, units: S.units.length };
+    });
+    const tag = ' [' + aspect + ']';
+    const want = aspect === 'vertical' ? [1080, 1920] : [1920, 1080];
+    say('canvas size' + tag, r.W === want[0] && r.H === want[1], r.W + 'x' + r.H);
+    say('chat/join spawns heroes' + tag, r.joined === 4, r.joined + '/4');
+    say('!red/!blue + class swap' + tag, r.cyTeam === 1 && r.cyCls === 'mage' && r.diTeam === 0 && r.diCls === 'druid', 'cy ' + r.cyTeam + '/' + r.cyCls + ' di ' + r.diTeam + '/' + r.diCls);
+    say('likes + follow + share' + tag, r.supp > 0 && r.elites >= 3, 'support ' + Math.round(r.supp) + ', ' + r.elites + ' elites');
+    say('1-coin: heal + levels' + tag, r.rose.dl >= 10 && r.rose.full, '+' + r.rose.dl + ' lv, full hp ' + r.rose.full);
+    say('mid gift: champion' + tag, r.champs >= 1, r.champs + ' champion(s)');
+    say('100+ coins: titan boss' + tag, !!r.boss && r.boss.hid, r.boss ? Math.round(r.boss.max) + ' hp' : 'none');
+    say('units fight and die' + tag, r.deaths > 0, r.deaths + ' deaths');
+    say('no errors' + tag, !r.err && errs.length === 0, r.err || errs[0] || 'none');
+    say('frame rate' + tag, r.fps >= 20, r.fps.toFixed(1) + ' fps');
+    if (aspect === 'vertical') say('BUILD matches index.html', r.build === idxBuild, r.build + ' vs ' + idxBuild);
+    await pg.close();
+  }
+
+  // bridge -> game, end to end (fake feed from the bridge's own --demo mode)
+  const bridge = path.resolve(dir, 'tools', 'tiktok-bridge.js');
+  if (fs.existsSync(bridge)) {
+    const port = 21397 + (process.pid % 200);
+    const child = spawn(process.execPath, [bridge, '--demo', '--quiet', '--port', String(port)], { stdio: 'ignore' });
+    await new Promise(r => setTimeout(r, 900));
+    const pg = await browser.newPage({ viewport: { width: 540, height: 960 } });
+    await pg.goto('file://' + gameHtml + '?aspect=vertical&ws=ws://localhost:' + port + '&start=1&sim=0');
+    await pg.waitForTimeout(4500);
+    const b = await pg.evaluate(() => ({ conn: JV.S.conn, ev: JV.S.evCount, err: window.__jvErr || null }));
+    say('bridge feeds the game', b.conn === 'live' && b.ev > 0 && !b.err, b.conn + ', ' + b.ev + ' events');
+    await pg.close(); child.kill();
+  }
+
+  // ?mode=game on index.html hands off to the game and never boots the OBS overlay
+  const pg = await browser.newPage({ viewport: { width: 540, height: 960 } });
+  await pg.goto('file://' + indexFile + '?mode=game&connect=0&sim=0&start=1');
+  await pg.waitForTimeout(2500);
+  const h = await pg.evaluate(() => ({ page: location.pathname.split('/').pop(), game: typeof JV !== 'undefined', obs: typeof V !== 'undefined' }));
+  say('?mode=game hand-off', h.page === 'game.html' && h.game && !h.obs, h.page + (h.obs ? ' (OBS booted!)' : ''));
+  await pg.close();
+  return ok;
+}
 
 (async () => {
   const browser = await chromium.launch();
@@ -98,6 +189,7 @@ const FILE = 'file://' + (fileArg ? path.resolve(fileArg)
     console.log((pass ? 'ok   ' : 'FAIL ') + name.padEnd(22) + detail);
     if (!pass) ok = false;
   }
+  if (!process.argv.includes('--no-game')) { const gOk = await gameChecks(browser, FILE.replace(/^file:\/\//, '')); ok = ok && gOk; }
   await browser.close();
   console.log(ok ? '\nVERIFY PASSED' : '\nVERIFY FAILED');
   process.exit(ok ? 0 : 1);

@@ -13,7 +13,7 @@ if [ -n "$SKIP_VERIFY" ]; then
   exit 0
 fi
 
-if ! git diff --cached --name-only | grep -q '^index\.html$'; then
+if ! git diff --cached --name-only | grep -Eq '^(index\.html|game\.html|game/.*|tools/tiktok-bridge\.js)$'; then
   exit 0
 fi
 
@@ -22,7 +22,7 @@ echo "pre-commit: index.html changed - verifying the overlay still works..."
 # exactly what it would ship.
 tmp=$(mktemp -d)
 git show :index.html > "$tmp/index.html" || exit 1
-for d in sprites tools; do [ -e "$d" ] && ln -s "$(pwd)/$d" "$tmp/$d"; done
+for d in sprites tools art_v2 game game.html; do [ -e "$d" ] && ln -s "$(pwd)/$d" "$tmp/$d"; done
 
 if node tools/verify.js --seconds 20 --file "$tmp/index.html"; then
   rm -rf "$tmp"

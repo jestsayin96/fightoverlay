@@ -33,6 +33,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* Battle Game hand-off (additive): ?mode=game opens the standalone game with the same query string.
+   Without that parameter nothing below this block behaves any differently. */
+(function(){try{var q=new URLSearchParams(location.search);if(q.get("mode")==="game"){q.delete("mode");var r=q.toString();
+document.open();document.write("<!doctype html><title>Battle Game</title>");document.close();location.replace("game.html"+(r?"?"+r:""));}}catch(e){}})();
+</script>
 <title>Jester's Village — Viewer Avatars</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -189,6 +195,11 @@ button:hover{filter:brightness(1.12)}
   text-shadow:0 1px 6px rgba(0,0,0,.8);transition:opacity .4s}
 @media (prefers-reduced-motion:reduce){#feed .row{animation:none;opacity:1;transform:none}}
 </style>
+<style>/* Battle Game mode switch (setup card only) */
+.modesw{display:flex;gap:6px;margin:0 0 12px}
+.modesw button{flex:1;font:inherit;letter-spacing:.08em;font-size:11px;padding:7px 6px;border-radius:6px;border:1px solid #1d3a40;background:transparent;color:var(--dim);cursor:pointer}
+.modesw button.on{background:var(--teal);color:#06201c;border-color:var(--teal);cursor:default}
+</style>
 </head>
 <body>
 
@@ -233,6 +244,7 @@ button:hover{filter:brightness(1.12)}
 <div id="setup">
   <div class="card">
     <div class="head"><h1>JESTER'S VILLAGE</h1><span class="tag">SETUP</span><span class="tag" id="buildtag" style="margin-left:6px;opacity:.7"></span></div>
+    <div class="modesw"><button type="button" class="on" id="mode-obs">OBS OVERLAY</button><button type="button" id="mode-game" title="Full-screen interactive battle for TikTok LIVE (opens game.html)">BATTLE GAME</button></div>
     <div class="tabs" role="tablist">
       <button type="button" class="tab on" data-tab="connect">CONNECT</button>
       <button type="button" class="tab" data-tab="battle">BATTLE</button>
@@ -4698,7 +4710,7 @@ defSprite("mob_goblin", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:67, holds:{"i
    python3 art_v2/tools/gen_v2_table.py after editing overlay_scale.json.
    Frame holds come from each unit's sprite_meta.json (ms; only ratios matter).
    ================================================================== */
-const BUILD_ID = "batch11-subs-v32";
+const BUILD_ID = "batch12-game-v33";
 try{ const bt=document.getElementById("buildtag"); if(bt) bt.textContent="build "+BUILD_ID; console.log("Jester's Village build", BUILD_ID); }catch(_){}
 const V2_ON = !/[?&]v2=0\b/.test(location.search);
 const V2_RENDER_SCALE = (()=>{ const m=/[?&]v2scale=([\d.]+)/.exec(location.search); return m?Math.min(2,Math.max(.5,+m[1])):1; })();
@@ -9093,6 +9105,10 @@ if (Q.get("review")==="1"){
 if(CFG.demo) startDemo();
 else if(CFG.channel){ PLATFORM.connect(CFG); }
 else openSetup();
+</script>
+<script>
+/* Battle Game mode switch: only navigates; the overlay itself is not touched. */
+(function(){var b=document.getElementById("mode-game");if(b)b.addEventListener("click",function(){location.href="game.html";});})();
 </script>
 </body>
 </html>
