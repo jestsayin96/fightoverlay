@@ -60,3 +60,8 @@ Still true / open:
 ## batch11 (v30 memory, v31 subs)
 - Memory: unit sheets load on demand and unload after 90 s unused; dyed copies and portrait cut-ins expire the same way (`?memgc=0` turns it off). The 5 s load-everything warm-up is gone, so a unit's first appearance can pop in a beat late.
 - Subs and the streamer are permanent (HEROES tab: SUBSCRIBERS STAY, MAX PERMANENT SUBS, SUB GOLD GLOW, STREAMER ALWAYS IN). Subs are recognised from their Twitch badge the first time they chat after this update, then remembered.
+
+## game.html (TikTok LIVE battle game) - built Dec 10
+- Standalone; `index.html` untouched. See TIKTOK_GAME.md. Try `game.html?aspect=vertical&sim=1`.
+- Needs a real-stream test with TikFinity (event field names are parsed tolerantly; tell me if anything is ignored).
+- Overlay perf note (not applied, per your instruction): shadowBlur on elites/gold subs was ~40% of frame time in a headless test.

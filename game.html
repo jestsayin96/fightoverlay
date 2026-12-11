@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jester's Village - Live War</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="game/game.css">
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="hud">
+    <div id="top">
+      <div class="castle red"><div class="cn">RED CASTLE</div><div class="bar"><i id="hpR"></i></div><div class="cvv" id="hpRt"></div></div>
+      <div id="round">ROUND 1<small id="wins"></small></div>
+      <div class="castle blue"><div class="cn">BLUE CASTLE</div><div class="bar"><i id="hpB"></i></div><div class="cvv" id="hpBt"></div></div>
+    </div>
+    <div id="mvp"><div class="mh">TOP 3 MVP &middot; MOST KILLS</div><ol id="mvpl"></ol></div>
+    <div id="banner"></div>
+    <div id="boss"><div class="bn"><span id="bossname"></span><span id="bosst"></span></div><div class="bar"><i id="bosshp"></i></div></div>
+    <div id="ult"><div class="uimg"><img id="ultimg" alt=""></div><div class="ut"><div id="ultskill"></div><div id="ultwho"></div></div></div>
+    <div id="legend"><span><b>Chat</b> = Join</span><u>|</u><span><b>Tap/Likes</b> = Heal &amp; Buff</span><u>|</u><span><b>Rose</b> = Level Up &amp; Skill</span><u>|</u><span><b>Big Gift</b> = Become Raid Boss</span></div>
+  </div>
+  <button id="gear" title="Setup / simulator (S)">&#9881;</button>
+  <div id="drawer">
+    <div class="dh"><b>SETUP &amp; SIMULATOR</b><button id="dclose">&times;</button></div>
+    <div class="ds">
+      <h4>Screen shape</h4>
+      <div class="row"><button class="seg" id="aV">Vertical 9:16</button><button class="seg" id="aL">Landscape 16:9</button></div>
+      <h4>TikTok LIVE (TikFinity)</h4>
+      <div class="row"><input id="wsurl" spellcheck="false"><button id="wsbtn">Connect</button></div>
+      <div id="wsstat" class="stat">Not connected</div>
+      <h4>Game</h4>
+      <label class="chk"><input type="checkbox" id="tBots"> AI bot war (plays non-stop, fills the armies)</label>
+      <label class="chk"><input type="checkbox" id="tAuto"> Random likes / gifts / follows from bots</label>
+      <label class="chk"><input type="checkbox" id="tMember"> Viewers who enter the stream join the war</label>
+      <label class="chk"><input type="checkbox" id="tSfx"> Sound effects</label>
+      <label class="chk"><input type="checkbox" id="tAmb"> Ambient sound</label>
+      <label>Volume <input type="range" id="rVol" min="0" max="1" step="0.05"></label>
+      <label>Bots per army <input type="number" id="nBots" min="0" max="60"></label>
+      <label>Max viewer heroes on field <input type="number" id="nMax" min="20" max="200"></label>
+      <label>Likes per tap-drop <input type="number" id="nLike" min="1" max="200"></label>
+      <h4>Event simulator</h4>
+      <div class="grid" id="sim"></div>
+      <div class="hint">Keys: S setup &middot; H hide HUD &middot; add <code>?hud=0</code> to the link for a clean capture</div>
+    </div>
+  </div>
+</div></div>
+<script src="game/catalog.js"></script>
+<script src="game/core.js"></script>
+<script src="game/world.js"></script>
+<script src="game/sim.js"></script>
+<script src="game/ui.js"></script>
+<script src="game/net.js"></script>
+<script src="game/main.js"></script>
+</body>
+</html>
