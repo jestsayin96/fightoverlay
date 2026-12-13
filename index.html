@@ -4698,7 +4698,7 @@ defSprite("mob_goblin", FILES4, {cw:120, ch:120, ax:60, ay:112, fh:67, holds:{"i
    python3 art_v2/tools/gen_v2_table.py after editing overlay_scale.json.
    Frame holds come from each unit's sprite_meta.json (ms; only ratios matter).
    ================================================================== */
-const BUILD_ID = "batch12-dk-v33";
+const BUILD_ID = "perf-v34";
 try{ const bt=document.getElementById("buildtag"); if(bt) bt.textContent="build "+BUILD_ID; console.log("Jester's Village build", BUILD_ID); }catch(_){}
 const V2_ON = !/[?&]v2=0\b/.test(location.search);
 const V2_RENDER_SCALE = (()=>{ const m=/[?&]v2scale=([\d.]+)/.exec(location.search); return m?Math.min(2,Math.max(.5,+m[1])):1; })();
@@ -5567,8 +5567,39 @@ function atkOverlay(c, e, set, kind, k){
 }
 
 /* one cell at its anchor; v2 sets carry their own scale and want smoothing */
+/* Elite red glow / sub gold glow.
+   This used to be ctx.shadowBlur on the live draw. A blur is recomputed on
+   every drawImage, so with a third of the monsters elite and the subs gold
+   it cost half the frame rate once chat got busy (50 viewers: ~19 fps; the
+   same scene with the blur off: ~34). The glow is now rendered ONCE per
+   sheet cell into a small cached canvas and drawn under the sprite as a
+   plain image - same look, no per-frame blur. Capped so memory stays flat. */
+const GLOWPAD = 40, GLOWCACHE = new Map(), GLOWMAX = 220;
+let SMOOTH = false;
+let GLOW = null;                       /* [colour, blur] while drawing a glowing unit */
+function glowCell(src, f, set, col, blur){
+  const key = (src.__gid || (src.__gid = ++glowCell.n)) + "|" + f + "|" + col + "|" + blur;
+  let g = GLOWCACHE.get(key);
+  if (g) return g;
+  const w = set.cw + GLOWPAD*2, h = set.ch + GLOWPAD*2;
+  g = document.createElement("canvas"); g.width = w; g.height = h;
+  const x = g.getContext("2d");
+  x.imageSmoothingEnabled = false;
+  /* draw the cell far off-canvas and let only its shadow land inside */
+  x.shadowColor = col; x.shadowBlur = blur; x.shadowOffsetX = w + 200;
+  x.drawImage(src, f*set.cw, 0, set.cw, set.ch, GLOWPAD - (w + 200), GLOWPAD, set.cw, set.ch);
+  if (GLOWCACHE.size >= GLOWMAX) GLOWCACHE.delete(GLOWCACHE.keys().next().value);
+  GLOWCACHE.set(key, g);
+  return g;
+}
+glowCell.n = 0;
 function drawCell(c, src, f, set){
-  if (set.smooth) c.imageSmoothingEnabled = true;   // painted art, not pixel art
+  /* Smoothing only where the blit is NOT 1:1. The v2 sheets are pre-shrunk to
+     the size they are drawn at, so a plain upright draw is a straight copy and
+     bilinear filtering did nothing but cost about a third of the frame time
+     with a full field. Scaled (elite, boss) or tilted draws still get it. */
+  c.imageSmoothingEnabled = !!(set.smooth && SMOOTH);   // painted art, not pixel art
+  if (GLOW) c.drawImage(glowCell(src, f, set, GLOW[0], GLOW[1]), -set.ax - GLOWPAD, -set.ay - GLOWPAD);
   c.drawImage(src, f*set.cw, 0, set.cw, set.ch, -set.ax, -set.ay, set.cw, set.ch);
 }
 
@@ -5591,7 +5622,17 @@ function drawSprite(c, e, set){
   /* r.real means the sheet has a genuine clip for this beat: none of the
      lean-and-rotate faking below applies, and the drawn arc would double
      up on the blade's own smear. */
-  if (e.elite){ c.scale(1.22,1.22); c.shadowColor="#ff3b3b"; c.shadowBlur=16; }
+  GLOW = null;
+  if (e.elite){
+    /* red aura: one cheap gradient behind the body. It was a shadowBlur on
+       the sprite itself, and a third of all monsters are elite. */
+    const eh = (set.fh || 60) * 1.22;
+    c.save(); c.translate(0, -eh*.5); c.scale(.72, 1);
+    const g = c.createRadialGradient(0,0,2,0,0,eh*.8);
+    g.addColorStop(0,"rgba(255,59,59,.5)"); g.addColorStop(.6,"rgba(255,40,40,.2)"); g.addColorStop(1,"rgba(255,30,30,0)");
+    c.fillStyle = g; c.beginPath(); c.arc(0,0,eh*.8,0,6.283); c.fill(); c.restore();
+    c.scale(1.22,1.22);
+  }
   else if (T.subGold && e.side===1 && e.rec && e.rec.subCrown){
     /* a soft gold aura behind the body plus a tight gold rim: the rim alone
        disappears on bright armour, the aura carries it */
@@ -5600,9 +5641,11 @@ function drawSprite(c, e, set){
     const g = c.createRadialGradient(0,0,2,0,0,fh*.85);
     g.addColorStop(0,"rgba(255,214,64,"+(.62*pl).toFixed(3)+")"); g.addColorStop(.55,"rgba(255,190,20,"+(.3*pl).toFixed(3)+")"); g.addColorStop(1,"rgba(255,180,0,0)");
     c.fillStyle = g; c.beginPath(); c.arc(0,0,fh*.85,0,6.283); c.fill(); c.restore();
-    c.shadowColor="#ffd23a"; c.shadowBlur=26;
+    GLOW = ["#ffd23a", 26];
   }
   const faceDir = e.face * (set.flipX || 1);  // invert for left-facing sheets
+  SMOOTH = !!(e.elite || (e.isBoss && bs !== 1) ||
+              (!r.real && (r.fell || r.wind || r.strike != null || r.recover != null || (e.flash > 0 && e.state !== "down"))));
   if (r.real){
     if (set.v2){ const bo = atkBodyOffset(e); if (bo) c.translate(e.face*bo, 0); }
     c.scale(faceDir, 1);
@@ -5610,7 +5653,7 @@ function drawSprite(c, e, set){
                  ? (ATK_KIND[e.spriteKey] || (RANGE[e.spriteKey] ? "cast" : "sword")) : null;
     const ak = kind ? 1 - clamp(e.swing, 0, 1) : 0;
     if (kind) atkBody(c, kind, ak);
-    drawCell(c, src, f, set);
+    drawCell(c, src, f, set); GLOW = null; SMOOTH = false;
     if (kind) atkOverlay(c, e, set, kind, ak);
     c.restore();
     return;
@@ -5641,7 +5684,7 @@ function drawSprite(c, e, set){
     c.translate(0, -Math.abs(Math.sin(e.walk))*1.5);
   }
   c.scale(faceDir, 1);
-  drawCell(c, src, f, set);
+  drawCell(c, src, f, set); GLOW = null; SMOOTH = false;
   if (r.strike != null && r.strike > 0.15 && r.strike < 0.92){
     /* local space: +x is forward after the facing flip */
     c.globalAlpha = 0.9;
@@ -6976,7 +7019,7 @@ function render(){
     const s=depth(e);
     cx.save();
     const hop = e.state==="dance" ? Math.abs(Math.sin(V.t*12 + e.id))*12 : 0;
-    cx.translate(e.x, e.y + e.gy - hop);
+    cx.translate(Math.round(e.x), Math.round(e.y + e.gy - hop));
     cx.globalAlpha*=.3;
     cx.beginPath(); cx.ellipse(0,1,13*s,4*s,0,0,6.283); cx.fillStyle="#000"; cx.fill();
     cx.globalAlpha/=.3;
